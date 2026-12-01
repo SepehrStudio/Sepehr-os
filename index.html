@@ -2,8 +2,10 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="theme-color" content="#1689f8">
+<meta name="description" content="Sepehr OS 26.5 — a polished iOS-inspired web desktop experience">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SepehrSky OS 26 Ultra</title>
+<title>Sepehr OS 26.5</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -36,7 +38,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 .app-item{text-align:center}.app-icon{width:60px;height:60px;margin:auto;border-radius:21px;display:grid;place-items:center;font-size:25px;box-shadow:0 12px 28px #0008;border:1px solid #fff2}.app-label{font-size:10px;font-weight:600;margin-top:6px}
 .page-indicator{display:flex;justify-content:center;gap:6px;margin:8px}.page-dot{width:6px;height:6px;border-radius:50%;background:#fff4}.page-dot.active{width:18px;background:var(--primary);box-shadow:0 0 8px var(--glow)}
 .dock-bar{display:flex;justify-content:space-between;padding:10px 18px;border-radius:35px;background:#ffffff0d;border:1px solid #fff2;backdrop-filter:var(--blur)}
-.nav-bar{position:absolute;bottom:0;inset-inline:0;height:50px;z-index:7000;display:flex;justify-space-around:align-items:center;background:#04070ff5;border-top:1px solid var(--border)}
+.nav-bar{position:absolute;bottom:0;inset-inline:0;height:50px;z-index:7000;display:flex;justify-content:space-around;align-items:center;background:#04070ff5;border-top:1px solid var(--border)}
 .nav-btn{padding:12px 30px;color:#fff9;font-size:18px}
 #app-container{position:absolute;inset:48px 0 50px;z-index:5000;pointer-events:none}
 .app-window{position:absolute;width:min(88%,390px);height:min(78%,650px);top:6%;left:6%;display:flex;flex-direction:column;background:#080d16f7;border:1px solid #fff2;border-radius:25px;overflow:hidden;box-shadow:0 25px 70px #000b;pointer-events:auto;animation:win .3s var(--ease)}
@@ -58,6 +60,17 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.option{padding:14px;border:1px solid #fff2;border-radius:18px;background:#ffffff08;text-align:center}.option.active{border-color:var(--primary);box-shadow:0 0 20px var(--glow)}
 .setup-actions{display:flex;justify-content:space-between;margin-top:22px}.primary{border:0;border-radius:15px;padding:12px 18px;background:var(--primary);color:#001015;font-weight:800}.secondary{border:1px solid #fff2;border-radius:15px;padding:12px 18px;background:#fff1;color:#fff}
 .progress{height:8px;border-radius:10px;background:#fff1;overflow:hidden;margin:16px 0}.progress i{display:block;height:100%;width:0;background:var(--primary);transition:.4s}.logs{font:11px var(--mono);line-height:2;color:#8deaff;min-height:90px}
+/* ===== Enhanced Lock Screen ===== */
+.lock-profile{width:100%;display:flex;flex-direction:column;align-items:center;gap:7px}
+.lock-avatar{
+ width:78px;height:78px;border-radius:28px;display:grid;place-items:center;
+ font-size:30px;font-weight:900;color:#001015;background:var(--primary);
+ box-shadow:0 0 35px var(--glow);margin-bottom:8px
+}
+.lock-user-name{font-size:17px;font-weight:800}
+.lock-time{font-size:72px;font-weight:200;line-height:1;margin-top:4px}
+.lock-unlock-area{display:flex;flex-direction:column;align-items:center;width:100%}
+.lock-hint{font-size:12px;color:#fff9;text-align:center;margin-bottom:8px}
 #lock-screen{position:absolute;inset:0;z-index:9000;background:linear-gradient(#0004,#0009),radial-gradient(circle at 50% 0,#6680ff88,transparent 38%),#080b12;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:90px 25px 70px;transition:.5s var(--ease)}
 #lock-screen.unlocked{transform:translateY(-100%)}
 .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:300px}.pinpad button{height:52px;border-radius:18px;border:1px solid #fff1;background:#fff1;color:#fff;font-size:20px}.pin-dots{display:flex;justify-content:center;gap:9px;margin:12px}.pin-dots i{width:9px;height:9px;border:1px solid #fff;border-radius:50%}.pin-dots i.fill{background:#fff}
@@ -105,7 +118,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}
  box-shadow:0 0 12px var(--glow);animation:sepehrBootLoader 30s linear forwards
 }
 
-/* 0–10s: S | 10–20s: SepehrSky | 20–30s: S + Powered by */
+/* 0–10s: S | 10–20s: Sepehr OS | 20–30s: S + Powered by */
 @keyframes sepehrBootS{
  0%,33.333%{opacity:1;transform:scale(1) rotate(0deg)}
  33.334%,100%{opacity:0;transform:scale(.65) rotate(720deg)}
@@ -143,23 +156,50 @@ button,input,textarea{font:inherit}button{cursor:pointer}
  100%{opacity:0;transform:scale(.72)}
 }
 @keyframes fadeSub{to{opacity:1}}
+
+/* Sepehr OS 26.5 — luminous glass home experience */
+#phone-container{background:#07142d;box-shadow:0 35px 100px #000b,0 0 0 1px #ffffff35}
+#home-screen{padding:64px 18px 78px;justify-content:flex-start;gap:14px;background:linear-gradient(135deg,#83c9f4 0%,#1d7ed2 34%,#082d83 68%,#7046c9 100%);}
+#home-screen:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 18%,#fff8,transparent 28%),radial-gradient(ellipse at 78% 78%,#b5a4ff66,transparent 34%),linear-gradient(125deg,transparent 35%,#27e8d044 36%,transparent 53%);}
+#home-screen>*{position:relative;z-index:1}
+.status-bar{height:48px;color:white;text-shadow:0 1px 5px #0006;font-size:14px}
+.dynamic-island{top:8px;width:118px;height:31px;border:0;background:#050505;box-shadow:0 2px 8px #0005}
+.dynamic-island.expanded{width:min(345px,88%);height:108px;background:#111c2aee;border:1px solid #ffffff44}
+.ios-widget-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.ios-widget{height:168px;border-radius:27px;padding:15px 14px;background:linear-gradient(145deg,#ffffff45,#ffffff16);border:1px solid #ffffff70;box-shadow:0 12px 30px #00234c38,inset 0 1px #ffffff65;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:white;position:relative;overflow:hidden}
+.ios-widget:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:#ffffff24;filter:blur(25px);right:-25px;top:-30px}
+.widget-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.widget-top .fa-sun{color:#ffe66a;font-size:20px}
+.weather-temp{font-size:52px;font-weight:300;line-height:1.15}.weather-desc{font-size:11px;opacity:.95}.widget-foot{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;text-shadow:0 1px 5px #0005}
+.calendar-day{color:#ff737b;font-weight:800;font-size:13px}.calendar-date{font-size:47px;font-weight:300;line-height:1.1}.calendar-event{display:flex;gap:8px;align-items:center;font-size:12px;margin-top:5px}.calendar-event i{height:35px;width:5px;border-radius:8px;background:#5cd9ff}.calendar-event small{opacity:.85}
+.home-clock{display:flex;justify-content:space-between;align-items:center;padding:0 5px;color:#fff;text-shadow:0 1px 8px #0005;font-size:11px}.home-clock b{font-size:14px}
+#desktop-pages{max-height:none;flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:3px 0}
+.app-page{grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:16px 9px;padding:4px 0}
+.app-item{min-width:0;color:#fff;text-shadow:0 1px 5px #0007}
+.app-icon{width:62px;height:62px;border-radius:19px;margin:auto;font-size:28px;border:1px solid #ffffff6b;box-shadow:0 8px 18px #001c3d44,inset 0 1px #ffffff55;position:relative;overflow:hidden}
+.app-icon:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#ffffff48,transparent 48%);pointer-events:none}
+.app-label{font-size:10px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-indicator{margin:0}.page-dot{background:#ffffff75}.page-dot.active{background:#fff;box-shadow:0 0 8px #fff}
+.dock-bar{margin:0 -4px 0;padding:12px 15px;border-radius:31px;background:#ffffff36;border:1px solid #ffffff75;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 10px 28px #001d4b35;min-height:78px;align-items:center}
+.dock-bar .app-icon{width:55px!important;height:55px!important;border-radius:18px!important;font-size:24px!important}
+.nav-bar{background:#071326dd;backdrop-filter:blur(20px)}
+#control-center{background:#dcecffdd;color:#10243f;backdrop-filter:blur(38px);-webkit-backdrop-filter:blur(38px);border:1px solid #ffffff88}
+#control-center h2{color:#10243f}.cc-card{background:#ffffff99;color:#132b4b;border:1px solid #ffffffaa;border-radius:23px}.cc-card.active{background:linear-gradient(135deg,#168dff,#4b62ff);color:white}
+#lock-screen{background:linear-gradient(160deg,#74c9f3aa,#1b58a8cc),url('') center/cover,#143e80;backdrop-filter:blur(30px)}
+.setup{background:linear-gradient(145deg,#8bcdf3,#2768b7 55%,#332a83)}.setup-card{background:#ffffffd9;color:#12243e;border:1px solid #fff;box-shadow:0 25px 80px #09244a55;backdrop-filter:blur(35px)}.setup-card .muted{color:#344d6b;opacity:1}.setup-card .field input,.setup-card .field select{background:#ffffffcc;color:#10243f;border-color:#b9cde3}
+.app-window{background:#f4f7fcf7;color:#15233a;border:1px solid #ffffffaa;border-radius:28px;box-shadow:0 22px 65px #001a3b55;backdrop-filter:blur(25px)}.app-header{background:#e8eff9f5;color:#142744;border-bottom:1px solid #c8d7e8}.app-header .win-controls button{background:#d6e2f1;color:#173253}.app-body{color:#15233a}.app-body .card{background:#e9f1fb;border-color:#d4e0ef}.app-body .muted{color:#526a86;opacity:1}
+.native-app{text-align:center;padding:15px 4px}.native-art{width:105px;height:105px;border-radius:30px;margin:20px auto;display:grid;place-items:center;font-size:54px;font-weight:800;color:#fff;background:linear-gradient(145deg,#55c7ff,#5268e8);box-shadow:0 15px 30px #164c8a35}.native-app .primary{margin:12px auto;background:#1689f8;color:white}.camera-preview{height:300px;border-radius:24px;background:linear-gradient(145deg,#1b2737,#05090e);display:grid;place-content:center;color:white;gap:12px}.camera-preview i{font-size:55px}.dial-display{padding:20px;font-size:28px;min-height:70px}.dial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dial-grid button{height:55px;border:0;border-radius:50%;background:#e0eaf6;color:#173252;font-size:22px}.big-clock{font-size:48px;margin:30px}
+@media(max-height:760px){.ios-widget{height:140px}.weather-temp{font-size:42px}.app-page{gap:10px 8px}.app-icon{width:54px;height:54px;font-size:24px}}
+
 </style>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DQL5YFJGMN"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-DQL5YFJGMN');
-</script>
 </head>
 <body>
-<div id="boot-sequence"><div class="boot-core"><div class="boot-s">S</div><div class="boot-word"><span class="accent">Sepehr</span>Sky</div><div class="boot-powered">Powered by SepehrStudio</div><div class="boot-final">S</div></div><div class="boot-loader"><i></i></div></div>
-<div id="shutdown-sequence" class="hidden"><div class="boot-core"><div class="shutdown-word">SepehrSky</div><div class="shutdown-sub">Shutting down</div></div></div>
+<div id="boot-sequence"><div class="boot-core"><div class="boot-s">S</div><div class="boot-word"><span class="accent">Sepehr</span> OS</div><div class="boot-powered">Powered by SepehrStudio</div><div class="boot-final">S</div></div><div class="boot-loader"><i></i></div></div>
+<div id="shutdown-sequence" class="hidden"><div class="boot-core"><div class="shutdown-word">Sepehr OS</div><div class="shutdown-sub">Shutting down</div></div></div>
 <div id="phone-container">
 <div id="setup-wizard-overlay" class="setup hidden">
  <div class="setup-card">
-  <div id="setup1" class="setup-step active"><h1>SepehrSky OS</h1><p class="muted">Welcome to your first-boot experience.</p><div class="options"><div class="option active" onclick="chooseLocale('fa',this)">🇮🇷<br>فارسی<br><small>RTL</small></div><div class="option" onclick="chooseLocale('en',this)">🇬🇧<br>English<br><small>LTR</small></div></div></div>
-  <div id="setup2" class="setup-step"><h1 data-i18n="personal">Personalization</h1><p class="muted">Configure your virtual device identity.</p><div class="field"><label>User Name</label><input id="setup-name" placeholder="Sepehr"></div><div class="field"><label>Device Hostname</label><input id="setup-host" placeholder="sepehr-sky"></div><div class="field"><label>Avatar</label><div class="options"><div class="option active" onclick="pickAvatar('S',this)">S</div><div class="option" onclick="pickAvatar('🚀',this)">🚀</div><div class="option" onclick="pickAvatar('🌌',this)">🌌</div><div class="option" onclick="pickAvatar('🤖',this)">🤖</div></div></div></div>
+  <div id="setup1" class="setup-step active"><h1>Sepehr OS</h1><p class="muted">Welcome to your first-boot experience.</p><div class="options"><div class="option active" onclick="chooseLocale('fa',this)">🇮🇷<br>فارسی<br><small>RTL</small></div><div class="option" onclick="chooseLocale('en',this)">🇬🇧<br>English<br><small>LTR</small></div></div><div class="field"><label>More languages</label><select onchange="chooseLocale(this.value,this)"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="zh">中文</option></select></div></div>
+  <div id="setup2" class="setup-step"><h1 data-i18n="personal">Personalization</h1><p class="muted">Configure your virtual device identity.</p><div class="field"><label>User Name</label><input id="setup-name" placeholder="Sepehr"></div><div class="field"><label>Device Hostname</label><input id="setup-hostname" placeholder="sepehr-os"></div><div class="field"><label>Avatar</label><div class="options"><div class="option active" onclick="pickAvatar('S',this)">S</div><div class="option" onclick="pickAvatar('🚀',this)">🚀</div><div class="option" onclick="pickAvatar('🌌',this)">🌌</div><div class="option" onclick="pickAvatar('🤖',this)">🤖</div></div></div></div>
   <div id="setup3" class="setup-step"><h1>Security</h1><p class="muted">Choose how this Web OS should unlock.</p><div class="options"><div class="option active" onclick="securityMode('pin',this)">🔢<br>PIN Lock</div><div class="option" onclick="securityMode('direct',this)">⚡<br>Direct Unlock</div></div><div class="field" id="setup-pin-field"><label>4-digit PIN</label><input id="setup-pin" maxlength="4" inputmode="numeric" placeholder="1234"></div></div>
   <div id="setup4" class="setup-step"><h1>Performance & Theme</h1><div class="options"><div class="option active" data-accent="cyan" onclick="chooseAccent('cyan',this)">Cyan Glow</div><div class="option" data-accent="purple" onclick="chooseAccent('purple',this)">Neon Purple</div><div class="option" data-accent="green" onclick="chooseAccent('green',this)">Emerald Green</div><div class="option" data-accent="orange" onclick="chooseAccent('orange',this)">Sunset Orange</div></div><div class="field"><label>Performance Mode</label><select id="setup-performance"><option>Ultra</option><option>Balanced</option><option>Battery Saver</option></select></div></div>
   <div id="setup5" class="setup-step"><h1>Initializing...</h1><div class="progress"><i id="setup-progress"></i></div><div id="setup-logs" class="logs"></div></div>
@@ -171,12 +211,32 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 <div class="status-bar" onclick="toggleControlCenter()"><span id="status-time">00:00</span><span><i id="bootloader-status-icon" class="fa-solid fa-lock"></i>　<i class="fa-solid fa-wifi"></i>　🔋</span></div>
 
 <div id="control-center"><div style="display:flex;justify-content:space-between"><h2 data-i18n="control">Control Center</h2><button class="secondary" onclick="toggleControlCenter()">×</button></div><div class="cc-grid"><div class="cc-card active">📶 <span>Wi‑Fi 6E<br><small>Connected</small></span></div><div class="cc-card active">ᛒ <span>Bluetooth<br><small>On</small></span></div><div class="cc-card">🌙 <span>Dark Mode<br><small>Active</small></span></div><div class="cc-card active">⚡ <span>Performance<br><small id="cc-performance">Ultra</small></span></div></div></div>
-<div class="edge-handle" onclick="toggleEdgePanel()"></div><div id="edge-panel"><b>Power & System</b><button class="edge-btn" onclick="powerCommand('reboot')">↻ Reboot System</button><button class="edge-btn" onclick="powerCommand('recovery')">🛠 Recovery</button><button class="edge-btn" onclick="powerCommand('odin')">⇩ Downloader / Odin</button><button id="edge-install" class="edge-btn hidden" onclick="installPWA()">⬇ Install SepehrSky OS App</button><button class="edge-btn" onclick="powerCommand('poweroff')">⏻ Shut Down</button></div>
+<div class="edge-handle" onclick="toggleEdgePanel()"></div><div id="edge-panel"><b>Power & System</b><button class="edge-btn" onclick="powerCommand('reboot')">↻ Reboot System</button><button class="edge-btn" onclick="powerCommand('recovery')">🛠 Recovery</button><button class="edge-btn" onclick="powerCommand('odin')">⇩ Downloader / Odin</button><button id="edge-install" class="edge-btn hidden" onclick="installPWA()">⬇ Install Sepehr OS App</button><button class="edge-btn" onclick="powerCommand('poweroff')">⏻ Shut Down</button></div>
 
-<div id="home-screen"><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b id="widget-time">00:00</b><div id="widget-date" class="muted"></div></div><div style="text-align:end">☁️ 29°C<br><small>SepehrSky</small></div></div><div><div id="desktop-pages"></div><div id="pageIndicator" class="page-indicator"></div></div><div id="dockBar" class="dock-bar"></div></div>
+<div id="home-screen"><div class="ios-widget-row">
+ <div class="ios-widget weather-widget" onclick="openApp('weather')"><div class="widget-top"><span>Tehran <i class="fa-solid fa-location-arrow"></i></span><i class="fa-solid fa-sun"></i></div><div class="weather-temp">22°</div><div class="weather-desc">Sunny · H:26° L:14°</div><div class="widget-foot">Weather</div></div>
+ <div class="ios-widget calendar-widget" onclick="openApp('calendar')"><div class="calendar-day" id="widget-weekday">TODAY</div><div class="calendar-date" id="widget-day-number">1</div><div class="calendar-event"><i></i><span>Calendar<br><small id="widget-date">Open your events</small></span></div><div class="widget-foot">Calendar</div></div>
+ </div><div class="home-clock"><b id="widget-time">00:00</b><span>Sepehr OS 26.5</span></div><div><div id="desktop-pages"></div><div id="pageIndicator" class="page-indicator"></div></div><div id="dockBar" class="dock-bar"></div></div>
 <div id="app-container"></div>
 
-<div id="lock-screen"><div style="text-align:center"><div id="lock-time" style="font-size:75px;font-weight:200">00:00</div><div id="lock-date" class="muted"></div></div><div><div id="pinTitle" style="text-align:center;margin-bottom:10px">برای باز کردن، PIN را وارد کنید</div><div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pinpad"><button onclick="pinKey(1)">1</button><button onclick="pinKey(2)">2</button><button onclick="pinKey(3)">3</button><button onclick="pinKey(4)">4</button><button onclick="pinKey(5)">5</button><button onclick="pinKey(6)">6</button><button onclick="pinKey(7)">7</button><button onclick="pinKey(8)">8</button><button onclick="pinKey(9)">9</button><button></button><button onclick="pinKey(0)">0</button><button onclick="pinBackspace()">⌫</button></div></div></div>
+<div id="lock-screen">
+ <div class="lock-profile">
+  <div id="lock-avatar" class="lock-avatar">S</div>
+  <div id="lock-user-name" class="lock-user-name">Sepehr</div>
+  <div id="lock-time" class="lock-time">00:00</div>
+  <div id="lock-date" class="muted"></div>
+ </div>
+ <div class="lock-unlock-area">
+  <div id="pinTitle" class="lock-hint">برای باز کردن، PIN را وارد کنید</div>
+  <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+  <div class="pinpad">
+   <button onclick="pinKey(1)">1</button><button onclick="pinKey(2)">2</button><button onclick="pinKey(3)">3</button>
+   <button onclick="pinKey(4)">4</button><button onclick="pinKey(5)">5</button><button onclick="pinKey(6)">6</button>
+   <button onclick="pinKey(7)">7</button><button onclick="pinKey(8)">8</button><button onclick="pinKey(9)">9</button>
+   <button></button><button onclick="pinKey(0)">0</button><button onclick="pinBackspace()">⌫</button>
+  </div>
+ </div>
+</div>
 
 <div id="poweroff-screen" class="overlay-screen hidden"><div style="font-size:75px;margin-top:40%" onclick="turnOnDevice()">⏻</div><p class="muted">Device Off — Tap to Power On</p></div>
 <div id="recovery-screen" class="overlay-screen hidden"><h2>SepehrSky Touch Recovery</h2><button class="rec-btn" onclick="toggleBootloader()">🔑 <span id="bl-unlock-btn">Unlock Bootloader</span></button><button class="rec-btn" onclick="rebootSystem()">1. Reboot System Now</button><button class="rec-btn" onclick="openDownloadMode()">2. Bootloader / Download</button><button class="rec-btn" onclick="openDiagnostics()">3. Touch & Graphics Diagnostic</button><button class="rec-btn" onclick="wipeData()">4. Factory Reset</button><button class="rec-btn" onclick="recAction('Repair VFS')">5. Repair VFS File System</button><button class="rec-btn" onclick="powerOffDevice()">6. Power Off</button></div>
@@ -187,6 +247,40 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 
 <script>
 "use strict";
+
+/* Core runtime helpers added for the 26.5 upgrade */
+let __pinBuffer="";
+function saveState(){try{StorageEngine.set("sepehr_system",state)}catch(e){}}
+function applyLocale(lang){
+ lang=String(lang||"fa");state.locale=lang;document.documentElement.lang=lang;document.documentElement.dir=["fa","ar"].includes(lang)?"rtl":"ltr";
+ const words=L[lang]||L.en;document.querySelectorAll("[data-i18n]").forEach(el=>{let k=el.dataset.i18n;if(words[k])el.textContent=words[k]});saveState();
+}
+function applyAccent(name){let a=accents[name]||accents.cyan;state.accent=accents[name]?name:"cyan";document.documentElement.style.setProperty("--primary",a[0]);document.documentElement.style.setProperty("--glow",a[1]);saveState()}
+function applyWallpapers(){try{if(state.homeWallpaper)document.getElementById("home-screen").style.backgroundImage=`linear-gradient(135deg,#1456a055,#342e8766),url('${state.homeWallpaper}')`;if(state.lockWallpaper)document.getElementById("lock-screen").style.backgroundImage=`linear-gradient(#0003,#0008),url('${state.lockWallpaper}')`}catch(e){}}
+function updateCalendarWidget(){try{let d=new Date(),w=document.getElementById("widget-weekday"),n=document.getElementById("widget-day-number"),t=document.getElementById("widget-date");if(w)w.textContent=d.toLocaleDateString(state.locale==="fa"?"fa-IR":"en-US",{weekday:"short"});if(n)n.textContent=d.toLocaleDateString(state.locale==="fa"?"fa-IR":"en-US",{day:"numeric"});if(t)t.textContent=d.toLocaleDateString(state.locale==="fa"?"fa-IR":"en-US",{month:"short",year:"numeric"})}catch(e){}}
+function updateClock(){let d=new Date(),time=d.toLocaleTimeString(state.locale||"fa",{hour:"2-digit",minute:"2-digit"}),date=d.toLocaleDateString(state.locale||"fa",{weekday:"long",year:"numeric",month:"long",day:"numeric"});["status-time","widget-time","lock-time"].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=time});let ld=document.getElementById("lock-date");if(ld)ld.textContent=date;let wd=document.getElementById("widget-date");if(wd)wd.textContent=date;let dn=document.getElementById("widget-day-number");if(dn)dn.textContent=d.getDate();let nc=document.getElementById("native-clock");if(nc)nc.textContent=d.toLocaleTimeString(state.locale||"fa");let un=document.getElementById("lock-user-name");if(un)un.textContent=state.name||"Sepehr";let av=document.getElementById("lock-avatar");if(av)av.textContent=state.avatar||"S"}
+function updateBootloaderUI(){let e=document.getElementById("bootloader-status-icon");if(e)e.className=isBootloaderUnlocked?"fa-solid fa-lock-open":"fa-solid fa-lock";let b=document.getElementById("bl-unlock-btn");if(b)b.textContent=isBootloaderUnlocked?"Bootloader Unlocked":"Unlock Bootloader"}
+function toggleIsland(){let e=document.getElementById("dynamicIsland");e?.classList.toggle("expanded");document.getElementById("islandControls")?.classList.toggle("hidden")}
+function toggleControlCenter(){document.getElementById("control-center")?.classList.toggle("active")}
+function toggleEdgePanel(){document.getElementById("edge-panel")?.classList.toggle("active")}
+function powerCommand(cmd){toggleEdgePanel();if(cmd==="reboot")rebootSystem();else if(cmd==="recovery")document.getElementById("recovery-screen")?.classList.remove("hidden");else if(cmd==="odin")openDownloadMode();else if(cmd==="poweroff")powerOffDevice()}
+function pinKey(n){if(__pinBuffer.length>=4)return;__pinBuffer+=String(n);paintPin();if(__pinBuffer.length===4){if(__pinBuffer===(String(state.pin||"1234"))){document.getElementById("lock-screen")?.classList.add("unlocked");__pinBuffer="";paintPin()}else{showToast("PIN نادرست است");setTimeout(()=>{__pinBuffer="";paintPin()},500)}}}
+function pinBackspace(){__pinBuffer=__pinBuffer.slice(0,-1);paintPin()}
+function paintPin(){let dots=document.querySelectorAll("#pinDots i");dots.forEach((d,i)=>d.classList.toggle("fill",i<__pinBuffer.length))}
+function unlockPhone(){if(!state.pin){document.getElementById("lock-screen")?.classList.add("unlocked")}else showToast("لطفاً PIN را وارد کنید")}
+function lockNow(){document.getElementById("lock-screen")?.classList.remove("hidden","unlocked");__pinBuffer="";paintPin()}
+function setLockEnabled(v){state.lockEnabled=!!v;saveState()}
+function openTaskManager(){let e=document.getElementById("task-manager");if(!e)return;let ps=windowManager.activeProcesses.filter(p=>!p.closed);e.innerHTML=`<h2>${state.locale==="fa"?"برنامه‌های اخیر":"Recent Apps"}</h2><div class="task-cards">${ps.map(p=>`<div class="task-card"><b>${escapeHTML(p.title)}</b><div class="task-thumb"><i class="fa-solid ${p.icon}"></i></div><button class="secondary" onclick="restoreProcess(${p.pid})">Open</button><button class="secondary" onclick="killProcess(${p.pid})">Close</button></div>`).join("")||"<p class='muted'>No recent apps</p>"}</div><button class="primary" onclick="document.getElementById('task-manager').classList.add('hidden')">Done</button>`;e.classList.remove("hidden")}
+function renderTaskManager(){if(!document.getElementById("task-manager")?.classList.contains("hidden"))openTaskManager()}
+function goHome(){document.querySelectorAll(".app-window").forEach(w=>w.classList.add("minimized"));document.getElementById("task-manager")?.classList.add("hidden");document.getElementById("control-center")?.classList.remove("active");document.getElementById("edge-panel")?.classList.remove("active")}
+function backAction(){let wins=[...document.querySelectorAll(".app-window:not(.minimized)")];if(wins.length)wins[wins.length-1].remove();else{document.getElementById("control-center")?.classList.remove("active");document.getElementById("edge-panel")?.classList.remove("active")}}
+function toggleBootloader(){isBootloaderUnlocked=!isBootloaderUnlocked;StorageEngine.rawSet("sepehr_bl_unlocked",String(isBootloaderUnlocked));updateBootloaderUI();showToast("Virtual bootloader state updated")}
+function cycleAccent(){let names=Object.keys(accents),i=names.indexOf(state.accent);applyAccent(names[(i+1)%names.length])}
+function resetPersonalization(){state=Object.assign({},defaultState,{locale:state.locale});saveState();applyAccent(state.accent);applyWallpapers();showToast("Personalization reset")}
+function uploadWallpaperType(e,type){let f=e.target.files?.[0];if(!f)return;let r=new FileReader();r.onload=()=>{if(type==="home")state.homeWallpaper=r.result;else state.lockWallpaper=r.result;saveState();applyWallpapers();showToast("Wallpaper updated")};r.readAsDataURL(f)}
+function clearWallpaper(type){if(type==="home")state.homeWallpaper="";else state.lockWallpaper="";saveState();applyWallpapers();refreshApp("settings")}
+function setupReset(){StorageEngine.rawSet("sepehr_setup_completed","false");location.reload()}
+
 class StorageEngine{
  static get(k,f=null){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}}
  static set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
@@ -194,13 +288,13 @@ class StorageEngine{
  static rawSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
  static remove(k){try{localStorage.removeItem(k)}catch(e){}}
 }
-const defaultState={locale:"fa",name:"Sepehr",hostname:"sepehr-sky",avatar:"S",security:"pin",pin:"",accent:"cyan",performance:"Ultra",wallpaper:"",volume:80,brightness:100,sound:true};
+const defaultState={locale:"fa",name:"Sepehr",hostname:"sepehr-sky",avatar:"S",security:"pin",pin:"",lockEnabled:true,accent:"cyan",performance:"Ultra",wallpaper:"",homeWallpaper:"",lockWallpaper:"",volume:80,brightness:100,sound:true};
 let state=Object.assign({},defaultState,StorageEngine.get("sepehr_system",{}));
 let isBootloaderUnlocked=StorageEngine.raw("sepehr_bl_unlocked","false")==="true";
 let setupStep=1,setupSecurity="pin",setupAccent="cyan",setupAvatar="S",installPrompt=null;
 const L={
- fa:{personal:"شخصی‌سازی",control:"مرکز کنترل",settings:"تنظیمات",files:"فایل‌ها",notes:"یادداشت‌ها",terminal:"ترمینال",piano:"پیانو",recovery:"ریکاوری"},
- en:{personal:"Personalization",control:"Control Center",settings:"Settings",files:"Files",notes:"Notes",terminal:"Terminal",piano:"Piano",recovery:"Recovery"}
+ fa:{personal:"شخصی‌سازی",control:"مرکز کنترل",settings:"تنظیمات",files:"فایل‌ها",notes:"یادداشت‌ها",terminal:"ترمینال",ai:"Sepehr AI",piano:"پیانو",recovery:"ریکاوری"},
+ en:{personal:"Personalization",control:"Control Center",settings:"Settings",files:"Files",notes:"Notes",terminal:"Terminal",ai:"Sepehr AI",piano:"Piano",recovery:"Recovery"}
 };
 const accents={cyan:["#00f2fe","rgba(0,242,254,.35)"],purple:["#b44cff","rgba(180,76,255,.35)"],green:["#20e38a","rgba(32,227,138,.35)"],orange:["#ff9d3d","rgba(255,157,61,.35)"]};
 const audioCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -213,19 +307,42 @@ class VFS{
  static rename(oldp,newp){try{let fs=this.get();let oldn=oldp.split("/").pop(),newn=newp.split("/").pop();for(const d in fs)if(fs[d][oldn]!==undefined){fs[d][newn]=fs[d][oldn];delete fs[d][oldn];break}this.save(fs)}catch(e){}}
 }
 let appsList=[
-{id:"spbrowser",name:"SP Browser",icon:"fa-globe",bg:"linear-gradient(135deg,#00c6ff,#0072ff)"},
+{id:"sepehrai",name:"Sepehr AI",icon:"fa-robot",bg:"linear-gradient(135deg,#7f00ff,#e100ff)"},
 {id:"piano",name:"Piano Synth",icon:"fa-music",bg:"linear-gradient(135deg,#ec4899,#8b5cf6)"},
+{id:"game",name:"Sky Runner",icon:"fa-gamepad",bg:"linear-gradient(135deg,#00c6ff,#0072ff)"},
 {id:"files",name:"Files VFS",icon:"fa-folder-open",bg:"linear-gradient(135deg,#ff8008,#ffc837)"},
 {id:"terminal",name:"Terminal",icon:"fa-terminal",bg:"#111827"},
 {id:"notes",name:"Notes",icon:"fa-note-sticky",bg:"linear-gradient(135deg,#11998e,#38ef7d)"},
 {id:"settings",name:"Settings",icon:"fa-gear",bg:"#475569"},
 {id:"recovery",name:"Recovery",icon:"fa-microchip",bg:"#334155"},
 {id:"about",name:"About OS",icon:"fa-info-circle",bg:"#991b1b"}];
+
+appsList.push(
+{id:"messages",name:"Messages",icon:"fa-comment-sms",bg:"linear-gradient(145deg,#65f58b,#00a83d)"},
+{id:"photos",name:"Photos",icon:"fa-images",bg:"linear-gradient(145deg,#ff4b78,#ffb52e,#28c7ff)"},
+{id:"camera",name:"Camera",icon:"fa-camera",bg:"linear-gradient(145deg,#d9e0ea,#687487)"},
+{id:"maps",name:"Maps",icon:"fa-map-location-dot",bg:"linear-gradient(145deg,#55d6a5,#2785f5)"},
+{id:"clock",name:"Clock",icon:"fa-clock",bg:"linear-gradient(145deg,#fff,#aab4c2)"},
+{id:"facetime",name:"FaceTime",icon:"fa-video",bg:"linear-gradient(145deg,#55ed83,#00a94b)"},
+{id:"mail",name:"Mail",icon:"fa-envelope",bg:"linear-gradient(145deg,#51c9ff,#0878ef)"},
+{id:"reminders",name:"Reminders",icon:"fa-list-check",bg:"linear-gradient(145deg,#fff,#c8d3df)"},
+{id:"store",name:"App Store",icon:"fa-compass-drafting",bg:"linear-gradient(145deg,#3ecbff,#1263db)"},
+{id:"podcasts",name:"Podcasts",icon:"fa-podcast",bg:"linear-gradient(145deg,#e36cff,#7124d8)"},
+{id:"tv",name:"TV",icon:"fa-tv",bg:"linear-gradient(145deg,#252a35,#050608)"},
+{id:"music",name:"Music",icon:"fa-music",bg:"linear-gradient(145deg,#ff6686,#e51b50)"},
+{id:"health",name:"Health",icon:"fa-heart",bg:"linear-gradient(145deg,#fff,#f8a9c2)"},
+{id:"wallet",name:"Wallet",icon:"fa-wallet",bg:"linear-gradient(145deg,#282d38,#080a10)"},
+{id:"browser",name:"Browser",icon:"fa-compass",bg:"linear-gradient(145deg,#4fd5ff,#0876dc)"},
+{id:"phone",name:"Phone",icon:"fa-phone",bg:"linear-gradient(145deg,#62ed83,#0aa84b)"},
+{id:"contacts",name:"Contacts",icon:"fa-address-book",bg:"linear-gradient(145deg,#dce5ef,#8495aa)"},
+{id:"calendar",name:"Calendar",icon:"fa-calendar-days",bg:"linear-gradient(145deg,#fff,#dce4ef)"},
+{id:"weather",name:"Weather",icon:"fa-cloud-sun",bg:"linear-gradient(145deg,#45c9ff,#2467dc)"}
+);
 try{appsList.push(...StorageEngine.get("sepehr_custom_apps",[]))}catch(e){}
 const windowManager={activeProcesses:[],z:5100};
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showToast(msg){try{const c=document.getElementById("toast-container"),t=document.createElement("div");t.className="toast";t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),2200)}catch(e){}}
-function renderApps(){try{const p=document.getElementById("desktop-pages"),d=document.getElementById("dockBar"),dots=document.getElementById("pageIndicator");p.innerHTML="";d.innerHTML="";dots.innerHTML="";let n=12,total=Math.max(1,Math.ceil(appsList.length/n));for(let i=0;i<total;i++){let page=document.createElement("div");page.className="app-page";appsList.slice(i*n,(i+1)*n).forEach(a=>{let el=document.createElement("div");el.className="app-item";el.onclick=()=>{openApp(a.id);playSound()};el.innerHTML=`<div class="app-icon" style="background:${a.bg}"><i class="fa-solid ${a.icon}"></i></div><div class="app-label">${escapeHTML(a.name)}</div>`;page.appendChild(el)});p.appendChild(page);let dot=document.createElement("div");dot.className="page-dot"+(i===0?" active":"");dots.appendChild(dot)}p.onscroll=()=>{let i=Math.round(p.scrollLeft/p.clientWidth);[...dots.children].forEach((x,j)=>x.classList.toggle("active",i===j))};["spbrowser","piano","notes","settings"].forEach(id=>{let a=appsList.find(x=>x.id===id);if(a){let el=document.createElement("div");el.className="app-item";el.onclick=()=>openApp(id);el.innerHTML=`<div class="app-icon" style="width:50px;height:50px;font-size:20px;background:${a.bg}"><i class="fa-solid ${a.icon}"></i></div>`;d.appendChild(el)}})}catch(e){}}
+function renderApps(){try{const p=document.getElementById("desktop-pages"),d=document.getElementById("dockBar"),dots=document.getElementById("pageIndicator");p.innerHTML="";d.innerHTML="";dots.innerHTML="";let n=12,total=Math.max(1,Math.ceil(appsList.length/n));for(let i=0;i<total;i++){let page=document.createElement("div");page.className="app-page";appsList.slice(i*n,(i+1)*n).forEach(a=>{let el=document.createElement("div");el.className="app-item";el.onclick=()=>{openApp(a.id);playSound()};el.innerHTML=`<div class="app-icon" style="background:${a.bg}"><i class="fa-solid ${a.icon}"></i></div><div class="app-label">${escapeHTML(a.name)}</div>`;page.appendChild(el)});p.appendChild(page);let dot=document.createElement("div");dot.className="page-dot"+(i===0?" active":"");dots.appendChild(dot)}p.onscroll=()=>{let i=Math.round(p.scrollLeft/p.clientWidth);[...dots.children].forEach((x,j)=>x.classList.toggle("active",i===j))};["sepehrai","piano","notes","settings"].forEach(id=>{let a=appsList.find(x=>x.id===id);if(a){let el=document.createElement("div");el.className="app-item";el.onclick=()=>openApp(id);el.innerHTML=`<div class="app-icon" style="width:50px;height:50px;font-size:20px;background:${a.bg}"><i class="fa-solid ${a.icon}"></i></div>`;d.appendChild(el)}})}catch(e){}}
 function makeWindow(id,title,icon,body){let existing=windowManager.activeProcesses.find(p=>p.appId===id&&!p.closed);if(existing){restoreProcess(existing.pid);return existing.win}let pid=Date.now()+Math.floor(Math.random()*1000),win=document.createElement("div");win.className="app-window";win.id="app_win_"+pid;win.dataset.pid=pid;win.style.zIndex=++windowManager.z;win.innerHTML=`<div class="app-header"><div class="title"><i class="fa-solid ${icon}"></i><span>${escapeHTML(title)}</span></div><div class="win-controls"><button data-act="min">−</button><button data-act="max">□</button><button data-act="close">×</button></div></div><div class="app-body">${body}</div>`;document.getElementById("app-container").appendChild(win);let proc={pid,appId:id,title,icon,win,minimized:false,maximized:false,closed:false};windowManager.activeProcesses.push(proc);focusProcess(proc);attachDrag(win,proc);win.querySelector('[data-act="min"]').onclick=e=>{e.stopPropagation();minimizeProcess(pid)};win.querySelector('[data-act="max"]').onclick=e=>{e.stopPropagation();maximizeProcess(pid)};win.querySelector('[data-act="close"]').onclick=e=>{e.stopPropagation();killProcess(pid)};return win}
 function focusProcess(p){try{p.win.style.zIndex=++windowManager.z;p.win.classList.remove("minimized");p.minimized=false}catch(e){}}
 function minimizeProcess(pid){let p=windowManager.activeProcesses.find(x=>x.pid===pid);if(p){p.minimized=true;p.win.classList.add("minimized")}}
@@ -234,90 +351,213 @@ function killProcess(pid){let p=windowManager.activeProcesses.find(x=>x.pid===pi
 function restoreProcess(pid){let p=windowManager.activeProcesses.find(x=>x.pid===pid&&!x.closed);if(p){focusProcess(p);document.getElementById("task-manager").classList.add("hidden")}}
 function attachDrag(win,p){let h=win.querySelector(".app-header"),drag=false,sx=0,sy=0,ox=0,oy=0;h.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;drag=true;h.setPointerCapture(e.pointerId);let r=win.getBoundingClientRect();let pr=document.getElementById("app-container").getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left-pr.left;oy=r.top-pr.top;focusProcess(p)});h.addEventListener("pointermove",e=>{if(!drag||p.maximized)return;let pr=document.getElementById("app-container").getBoundingClientRect(),nw=win.offsetWidth,nh=win.offsetHeight,x=Math.max(0,Math.min(ox+e.clientX-sx,pr.width-nw)),y=Math.max(0,Math.min(oy+e.clientY-sy,pr.height-nh));win.style.left=x+"px";win.style.top=y+"px"});h.addEventListener("pointerup",()=>drag=false)}
 function openApp(id){try{let a=appsList.find(x=>x.id===id);if(!a)return;switch(id){
-case"spbrowser":return openBrowser();case"piano":return openPiano();case"files":return openFiles();case"terminal":return openTerminal();case"notes":return openNotes();case"settings":return openSettings();case"recovery":document.getElementById("recovery-screen").classList.remove("hidden");return;case"about":return makeWindow(id,"About OS","fa-info-circle",`<div style="text-align:center;padding:30px"><div style="font-size:60px;color:var(--primary)">◉</div><h2>SepehrSky OS 26 Ultra</h2><p class="muted">Enterprise Web Runtime • Multi-window Edition</p></div>`);default:return makeWindow(id,a.name,a.icon,`<iframe style="width:100%;height:100%;border:0;background:#fff" srcdoc="${escapeHTML(a.htmlCode||"<h1>Custom Web App</h1>")}"></iframe>`)}}catch(e){showToast("App error")}}
-function openBrowser(){return makeWindow("spbrowser","SP Browser","fa-globe",`<iframe src="https://www.google.com/search?igu=1" style="width:100%;height:100%;border:0;background:#fff"></iframe>`)}
+case"sepehrai":return openAI();case"piano":return openPiano();case"game":return openGame();case"files":return openFiles();case"terminal":return openTerminal();case"notes":return openNotes();case"settings":return openSettings();case"recovery":document.getElementById("recovery-screen").classList.remove("hidden");return;case"about":return makeWindow(id,"About OS","fa-info-circle",`<div style="text-align:center;padding:30px"><div style="font-size:60px;color:var(--primary)">◉</div><h2>Sepehr OS 26.5</h2><p class="muted">Enterprise Web Runtime • Multi-window Edition</p></div>`);default:if(["messages","photos","camera","maps","clock","facetime","mail","reminders","store","podcasts","tv","music","health","wallet","browser","phone","contacts","calendar","weather"].includes(id))return openNativeApp(id);return makeWindow(id,a.name,a.icon,`<iframe style="width:100%;height:100%;border:0;background:#fff" srcdoc="${escapeHTML(a.htmlCode||"<h1>Custom Web App</h1>")}"></iframe>`)}}catch(e){showToast("App error")}}
+
+function localList(key){return StorageEngine.get(key,[])}
+function saveLocalList(key,value){StorageEngine.set(key,value);return value}
+function nativeField(id,placeholder,type="text"){return `<input id="${id}" type="${type}" placeholder="${placeholder}" style="width:100%;padding:12px;border-radius:13px;background:#ffffff12;color:#fff;border:1px solid #ffffff25;margin:6px 0">`}
+function renderCalendar(){
+ const events=localList("sepehr_calendar_events").sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const today=new Date(),date=today.toISOString().slice(0,10);
+ return `<div class="card"><h2>${today.toLocaleDateString(state.locale==="fa"?"fa-IR":"en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}</h2><p class="muted">رویدادهای ذخیره‌شده روی همین دستگاه</p></div>
+ <div class="card"><b>افزودن رویداد جدید</b>${nativeField("cal-title","عنوان رویداد")}${nativeField("cal-date","تاریخ","date")}${nativeField("cal-time","ساعت","time")}<button class="primary" style="width:100%" onclick="addCalendarEvent()">ذخیره رویداد</button></div>
+ <h3 style="margin:14px 4px">برنامه‌ها</h3>${events.length?events.map(e=>`<div class="card" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${escapeHTML(e.title)}</b><small class="muted" style="display:block">${escapeHTML(e.date)} · ${escapeHTML(e.time||"تمام روز")}</small></div><button class="secondary" onclick="deleteCalendarEvent(${e.id})">حذف</button></div>`).join(""):`<div class="card muted">هنوز رویدادی ثبت نشده است. می‌توانی اولین رویدادت را اضافه کنی.</div>`}`;
+}
+function addCalendarEvent(){let title=document.getElementById("cal-title")?.value.trim(),date=document.getElementById("cal-date")?.value,time=document.getElementById("cal-time")?.value;if(!title||!date){showToast("عنوان و تاریخ را وارد کن");return}let a=localList("sepehr_calendar_events");a.push({id:Date.now(),title,date,time});saveLocalList("sepehr_calendar_events",a);refreshApp("calendar")}
+function deleteCalendarEvent(id){saveLocalList("sepehr_calendar_events",localList("sepehr_calendar_events").filter(x=>x.id!==id));refreshApp("calendar")}
+function renderReminders(){let a=localList("sepehr_reminders");return `<h2>یادآورها</h2><div class="card">${nativeField("rem-text","یادآوری جدید")}<button class="primary" style="width:100%" onclick="addReminder()">افزودن</button></div>${a.length?a.map(x=>`<div class="card" style="display:flex;gap:10px;align-items:center"><input type="checkbox" ${x.done?"checked":""} onchange="toggleReminder(${x.id},this.checked)"><span style="flex:1;${x.done?"text-decoration:line-through;opacity:.5":""}">${escapeHTML(x.text)}</span><button class="secondary" onclick="deleteReminder(${x.id})">×</button></div>`).join(""):`<p class="muted">یادآوری‌ای ثبت نشده است.</p>`}`}
+function addReminder(){let t=document.getElementById("rem-text")?.value.trim();if(!t)return;let a=localList("sepehr_reminders");a.push({id:Date.now(),text:t,done:false});saveLocalList("sepehr_reminders",a);refreshApp("reminders")}
+function toggleReminder(id,v){let a=localList("sepehr_reminders");a.forEach(x=>{if(x.id===id)x.done=v});saveLocalList("sepehr_reminders",a);refreshApp("reminders")}
+function deleteReminder(id){saveLocalList("sepehr_reminders",localList("sepehr_reminders").filter(x=>x.id!==id));refreshApp("reminders")}
+function renderContacts(){let a=localList("sepehr_contacts");return `<h2>مخاطبین</h2><div class="card">${nativeField("contact-name","نام مخاطب")}${nativeField("contact-phone","شماره تلفن","tel")}<button class="primary" style="width:100%" onclick="addContact()">ذخیره مخاطب</button></div>${a.map(x=>`<div class="card"><b>${escapeHTML(x.name)}</b><p class="muted">${escapeHTML(x.phone)}</p><button class="secondary" onclick="deleteContact(${x.id})">حذف</button></div>`).join("")||`<p class="muted">مخاطبی ذخیره نشده است.</p>`}`}
+function addContact(){let name=document.getElementById("contact-name")?.value.trim(),phone=document.getElementById("contact-phone")?.value.trim();if(!name||!phone)return showToast("نام و شماره را وارد کن");let a=localList("sepehr_contacts");a.push({id:Date.now(),name,phone});saveLocalList("sepehr_contacts",a);refreshApp("contacts")}
+function deleteContact(id){saveLocalList("sepehr_contacts",localList("sepehr_contacts").filter(x=>x.id!==id));refreshApp("contacts")}
+function openNativeApp(id){
+ const titles={messages:"Messages",photos:"Photos",camera:"Camera",maps:"Maps",clock:"Clock",facetime:"FaceTime",mail:"Mail",reminders:"Reminders",store:"Sepehr Store",podcasts:"Podcasts",tv:"TV",music:"Music",health:"Health",wallet:"Wallet",browser:"Browser",phone:"Phone",contacts:"Contacts",calendar:"Calendar",weather:"Weather"};
+ const icons={messages:"fa-comment-sms",photos:"fa-images",camera:"fa-camera",maps:"fa-map-location-dot",clock:"fa-clock",facetime:"fa-video",mail:"fa-envelope",reminders:"fa-list-check",store:"fa-bag-shopping",podcasts:"fa-podcast",tv:"fa-tv",music:"fa-music",health:"fa-heart",wallet:"fa-wallet",browser:"fa-compass",phone:"fa-phone",contacts:"fa-address-book",calendar:"fa-calendar-days",weather:"fa-cloud-sun"};
+ let body="";
+ if(id==="calendar") body=renderCalendar();
+ else if(id==="reminders") body=renderReminders();
+ else if(id==="contacts") body=renderContacts();
+ else if(id==="browser") body=`<h2>مرورگر</h2><form onsubmit="event.preventDefault();let v=this.q.value.trim();if(v)window.open(/^https?:\\/\\//i.test(v)?v:'https://www.google.com/search?q='+encodeURIComponent(v),'_blank','noopener')">${nativeField("browser-query","جست‌وجو یا نشانی وب")}<button class="primary" style="width:100%">باز کردن</button></form><p class="muted">صفحه در زبانه جدید مرورگر باز می‌شود.</p>`;
+ else if(id==="phone") body=`<h2>شماره‌گیر</h2><div id="dial-display" class="card" style="font-size:26px;min-height:55px"></div><div class="dial-grid">${[1,2,3,4,5,6,7,8,9,"*",0,"#"].map(n=>`<button onclick="document.getElementById('dial-display').textContent+='${n}'">${n}</button>`).join("")}</div><button class="secondary" onclick="document.getElementById('dial-display').textContent=''">پاک کردن</button><p class="muted">این نسخه شماره را ثبت/نمایش می‌دهد و تماس واقعی برقرار نمی‌کند.</p>`;
+ else if(id==="clock") body=`<h2>ساعت</h2><div class="big-clock" id="native-clock"></div><div class="card">زمان محلی دستگاه</div><button class="primary" onclick="startLocalTimer()">شروع تایمر ۱ دقیقه‌ای</button><p id="timer-state" class="muted"></p>`;
+ else if(id==="photos") body=`<h2>تصاویر من</h2><p class="muted">تصاویر انتخابی در همین مرورگر نمایش داده می‌شوند.</p><input type="file" accept="image/*" multiple onchange="previewPhotos(event)"><div id="photo-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px"></div>`;
+ else if(id==="camera") body=`<h2>دوربین</h2><video id="camera-video" autoplay playsinline style="width:100%;border-radius:18px;background:#000"></video><button class="primary" style="width:100%;margin-top:10px" onclick="startCamera()">فعال‌سازی دوربین</button><p class="muted">اجازه دوربین فقط پس از لمس دکمه درخواست می‌شود. در صورت پشتیبانی مرورگر.</p>`;
+ else if(id==="maps") body=`<h2>نقشه</h2><p class="muted">برای مشاهده نقشه، جست‌وجوی مکان در سرویس نقشه باز می‌شود.</p>${nativeField("map-query","نام شهر یا مکان")}<button class="primary" style="width:100%" onclick="window.open('https://www.google.com/maps/search/'+encodeURIComponent(document.getElementById('map-query').value),'_blank','noopener')">نمایش در نقشه</button>`;
+ else if(id==="weather") body=`<h2>آب‌وهوا</h2><p class="muted">برای دریافت وضعیت زنده، سرویس آب‌وهوا را باز کن.</p>${nativeField("weather-city","نام شهر")}<button class="primary" style="width:100%" onclick="window.open('https://www.google.com/search?q='+encodeURIComponent('weather '+document.getElementById('weather-city').value),'_blank','noopener')">بررسی آب‌وهوا</button>`;
+ else if(id==="music") body=`<h2>پخش‌کننده موسیقی</h2><input type="file" accept="audio/*" onchange="loadLocalAudio(event)"><audio id="local-audio" controls style="width:100%;margin-top:15px"></audio><p class="muted">فایل صوتی از حافظه دستگاه انتخاب می‌شود و در همین صفحه پخش می‌شود.</p>`;
+ else if(id==="messages"||id==="mail") body=`<h2>${titles[id]}</h2><p class="muted">پیام‌ها به‌صورت محلی پیش‌نویس می‌شوند؛ ارسال واقعی به سرویس پیام‌رسان/ایمیل نیاز به اتصال حساب دارد.</p>${nativeField("msg-to",id==="mail"?"نشانی ایمیل گیرنده":"نام مخاطب") }<textarea id="msg-body" placeholder="متن پیام" style="width:100%;min-height:110px;padding:12px;border-radius:14px;background:#ffffff12;color:#fff"></textarea><button class="primary" style="width:100%;margin-top:8px" onclick="saveDraft('${id}')">ذخیره پیش‌نویس</button><div id="draft-list"></div>`;
+ else if(id==="store") body=`<h2>فروشگاه Sepehr</h2><p class="muted">مدیریت برنامه‌های نصب‌شده</p>${appsList.map(a=>`<div class="card">${escapeHTML(a.name)} <small class="muted">نصب‌شده</small></div>`).join("")}`;
+ else if(id==="health"||id==="wallet"||id==="facetime"||id==="podcasts"||id==="tv") body=`<h2>${titles[id]}</h2><p class="muted">${id==="wallet"?"بخش کیف پول محلی؛ اطلاعات کارت بانکی ذخیره نمی‌شود.":id==="health"?"ثبت یادداشت‌های عمومی تندرستی روی دستگاه.":id==="facetime"?"تماس تصویری واقعی به سرویس سازگار و مجوزهای مربوط نیاز دارد.": "کتابخانه شخصی شما در این نسخه آماده مدیریت است."}</p>${nativeField("native-entry","عنوان یا یادداشت")}<textarea id="native-detail" placeholder="توضیحات" style="width:100%;min-height:90px;padding:12px;border-radius:14px;background:#ffffff12;color:#fff"></textarea><button class="primary" style="width:100%" onclick="saveNativeEntry('${id}')">ذخیره روی دستگاه</button><div id="native-saved"></div>`;
+ return makeWindow(id,titles[id]||id,icons[id]||"fa-mobile-screen",`<div class="native-app">${body}</div>`);
+}
+function startLocalTimer(){let el=document.getElementById("timer-state"),left=60;if(!el)return;el.textContent="01:00";let timer=setInterval(()=>{left--;if(!document.body.contains(el)){clearInterval(timer);return}el.textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;if(left<=0){clearInterval(timer);el.textContent="پایان تایمر";showToast("تایمر تمام شد")}},1000)}
+async function startCamera(){try{let stream=await navigator.mediaDevices.getUserMedia({video:true});let v=document.getElementById("camera-video");v.srcObject=stream;v.dataset.active="1"}catch(e){showToast("دسترسی دوربین ممکن نشد")}}
+function previewPhotos(e){let box=document.getElementById("photo-grid");if(!box)return;box.innerHTML="";[...e.target.files].forEach(f=>{let u=URL.createObjectURL(f),im=document.createElement("img");im.src=u;im.style.cssText="width:100%;border-radius:12px";box.appendChild(im)})}
+function loadLocalAudio(e){let f=e.target.files[0],a=document.getElementById("local-audio");if(f&&a){a.src=URL.createObjectURL(f);a.play().catch(()=>{})}}
+function saveDraft(id){let to=document.getElementById("msg-to")?.value||"",body=document.getElementById("msg-body")?.value||"";let a=localList("sepehr_drafts");a.unshift({id:Date.now(),type:id,to,body});saveLocalList("sepehr_drafts",a);showToast("پیش‌نویس ذخیره شد")}
+function saveNativeEntry(id){let title=document.getElementById("native-entry")?.value||"",body=document.getElementById("native-detail")?.value||"",a=localList("sepehr_"+id);a.push({id:Date.now(),title,body});saveLocalList("sepehr_"+id,a);document.getElementById("native-saved").textContent="ذخیره شد"}
+
+
+function openAI(){let hist=StorageEngine.get("sepehr_ai_history",[]);let html=`<div style="display:flex;justify-content:space-between"><button class="secondary" onclick="clearAIHistory()">Clear Chat History</button></div><div id="ai-chat-box" style="min-height:70%;display:flex;flex-direction:column;gap:8px;margin:10px 0">${hist.length?hist.map(m=>`<div class="card" style="${m.sender==="user"?"align-self:flex-end;background:var(--primary);color:#001015":""}">${escapeHTML(m.text)}</div>`).join(""):`<div class="card">سلام! من Sepehr AI هستم. چطور کمکت کنم؟</div>`}</div><div style="display:flex;gap:8px"><input id="ai-input" class="field" style="flex:1;padding:12px;background:#0006;border:1px solid #fff2;border-radius:15px;color:#fff" placeholder="پیام..."><button class="primary" onclick="sendAIMessage()">➤</button></div>`;let w=makeWindow("sepehrai","Sepehr AI","fa-robot",html);setTimeout(()=>document.getElementById("ai-input")?.focus(),50);return w}
+function sendAIMessage(){try{let i=document.getElementById("ai-input"),t=i?.value.trim();if(!t)return;let h=StorageEngine.get("sepehr_ai_history",[]);h.push({sender:"user",text:t,timestamp:Date.now()});let r=t.includes("سلام")?"سلام! خوش اومدی 👋":"دستور شما پردازش شد. این یک پاسخ محلی در SepehrSky OS است.";h.push({sender:"ai",text:r,timestamp:Date.now()});StorageEngine.set("sepehr_ai_history",h);openAI()}catch(e){}}
+function clearAIHistory(){StorageEngine.set("sepehr_ai_history",[]);let p=windowManager.activeProcesses.find(x=>x.appId==="sepehrai");if(p)killProcess(p.pid);openAI()}
 function openPiano(){return makeWindow("piano","Piano Synth","fa-music",`<h3>Interactive Web Synth</h3><p class="muted">کلاویه‌ها را لمس کنید.</p><div class="piano-keyboard">${[[261.63,"C4"],[293.66,"D4"],[329.63,"E4"],[349.23,"F4"],[392,"G4"],[440,"A4"],[493.88,"B4"]].map(x=>`<div class="piano-key" onclick="playSound('piano',${x[0]})">${x[1]}</div>`).join("")}</div>`)}
+function openGame(){return makeWindow("game","Sky Runner","fa-gamepad",`<canvas id="gameCanvas" width="280" height="320" style="width:100%;max-width:280px;background:#111827;border:1px solid var(--primary);border-radius:16px;display:block;margin:auto"></canvas><p class="muted" style="text-align:center">Tap to jump</p>`)}
 function openFiles(){let fs=VFS.get();let rows="";for(const d in fs){rows+=`<div class="card"><b>📁 ${escapeHTML(d)}</b>${Object.keys(fs[d]).map(n=>`<div style="padding:8px;display:flex;justify-content:space-between"><span>📄 ${escapeHTML(n)}</span><button class="secondary" onclick="vfsDelete('${escapeHTML(n)}')">Delete</button></div>`).join("")}</div>`}return makeWindow("files","Files VFS","fa-folder-open",`<div style="display:flex;gap:8px"><button class="primary" onclick="vfsCreate(false)">+ File</button><button class="secondary" onclick="vfsCreate(true)">+ Folder</button></div>${rows}`)}
 function vfsCreate(folder){let n=prompt(folder?"Folder name:":"File name:");if(n){VFS.touch(n,folder);refreshApp("files")}}
 function vfsDelete(n){VFS.rm(n);refreshApp("files")}
 function refreshApp(id){let p=windowManager.activeProcesses.find(x=>x.appId===id);if(p)killProcess(p.pid);openApp(id)}
 function openNotes(){let notes=StorageEngine.get("sepehr_notes",[]),note=notes[0]||{id:Date.now(),title:"My Note",body:"",modified:Date.now()};return makeWindow("notes","Notes","fa-note-sticky",`<input id="note-title" value="${escapeHTML(note.title)}" style="width:100%;padding:12px;background:#0006;border:1px solid #fff2;border-radius:14px;color:#fff"><textarea id="note-body" style="width:100%;height:70%;margin-top:10px;padding:14px;background:#0006;color:#fff;border:1px solid #fff2;border-radius:14px">${escapeHTML(note.body)}</textarea><small id="save-state" class="muted">Saved</small>`)}
 function saveNote(){try{let title=document.getElementById("note-title")?.value||"Untitled",body=document.getElementById("note-body")?.value||"",notes=StorageEngine.get("sepehr_notes",[]);notes=[{id:notes[0]?.id||Date.now(),title,body,modified:Date.now()},...notes.filter(x=>x.id!==notes[0]?.id)];StorageEngine.set("sepehr_notes",notes);let s=document.getElementById("save-state");if(s)s.textContent="Saved"}catch(e){}}
-function openTerminal(){return makeWindow("terminal","Terminal Shell","fa-terminal",`<div id="term-out" class="term">SepehrSky Shell v26.0 Ultra\nType 'help' for commands.\n\n</div><div style="display:flex"><span>sepehr@sky:~$ </span><input id="termInput" class="term-input" onkeydown="handleTerminal(event)" autofocus></div>`)}
+function openTerminal(){return makeWindow("terminal","Terminal Shell","fa-terminal",`<div id="term-out" class="term">Sepehr OS Shell v26.5\nType 'help' for commands.\n\n</div><div style="display:flex"><span>sepehr@sky:~$ </span><input id="termInput" class="term-input" onkeydown="handleTerminal(event)" autofocus></div>`)}
 function terminalPrint(s){let o=document.getElementById("term-out");if(o)o.textContent+=s+"\n"}
-function handleTerminal(e){if(e.key!=="Enter")return;let i=e.target,cmd=i.value.trim();i.value="";terminalPrint("sepehr@sky:~$ "+cmd);let a=cmd.split(/\s+/),c=a[0];try{if(c==="help")terminalPrint("help clear ls reboot neofetch tasklist kill set-lang fs-touch fs-rm theme setup-reset");else if(c==="clear")document.getElementById("term-out").textContent="";else if(c==="ls")terminalPrint(Object.keys(VFS.get()).join("  "));else if(c==="reboot")rebootSystem();else if(c==="neofetch")terminalPrint(`OS: SepehrSky OS 26 Ultra\nLocale: ${state.locale}\nPerformance: ${state.performance}`);else if(c==="tasklist")terminalPrint(windowManager.activeProcesses.filter(p=>!p.closed).map(p=>`${p.pid} ${p.title} ${p.minimized?"MIN":"RUN"}`).join("\n")||"No processes");else if(c==="kill"){let pid=Number(a[1]);killProcess(pid);terminalPrint("Process terminated: "+pid)}else if(c==="set-lang"&&(a[1]==="fa"||a[1]==="en")){applyLocale(a[1]);terminalPrint("Language changed.")}else if(c==="fs-touch"&&a[1]){VFS.touch(a[1]);terminalPrint("Created "+a[1])}else if(c==="fs-rm"&&a[1]){VFS.rm(a[1]);terminalPrint("Removed "+a[1])}else if(c==="theme"&&accents[a[1]]){applyAccent(a[1]);terminalPrint("Theme changed.")}else if(c==="setup-reset"){StorageEngine.rawSet("sepehr_setup_completed","false");location.reload()}else terminalPrint("Command not found: "+cmd)}catch(e){terminalPrint("ERR: "+e.message)}}
-function openSettings(){let can=!!installPrompt;return makeWindow("settings","Settings","fa-gear",`<div class="card"><b>${escapeHTML(state.name)}</b><small class="muted">${escapeHTML(state.hostname)}</small></div><div class="card">Accent: ${state.accent}<button class="secondary" onclick="cycleAccent()">Change</button></div><div class="card">Performance: ${state.performance}<select onchange="state.performance=this.value;saveState();document.getElementById('cc-performance').textContent=this.value"><option ${state.performance==="Ultra"?"selected":""}>Ultra</option><option ${state.performance==="Balanced"?"selected":""}>Balanced</option><option ${state.performance==="Battery Saver"?"selected":""}>Battery Saver</option></select></div><div class="card">Volume <input type="range" min="0" max="100" value="${state.volume}" oninput="state.volume=+this.value;saveState()"></div><div class="card">Brightness <input type="range" min="30" max="100" value="${state.brightness}" oninput="state.brightness=+this.value;saveState();document.getElementById('phone-container').style.filter='brightness('+this.value/100+')'"></div>${can?'<button class="primary" onclick="installPWA()">⬇ Install SepehrSky OS App</button>':""}<button class="secondary" onclick="document.getElementById('wallpaperInput').click()">🖼 Wallpaper</button><input id="wallpaperInput" type="file" accept="image/*" class="hidden" onchange="uploadWallpaper(event)"><button class="secondary" onclick="StorageEngine.rawSet('sepehr_setup_completed','false');location.reload()">Run Setup Wizard Again</button>`)}
-function cycleAccent(){let a=["cyan","purple","green","orange"],i=a.indexOf(state.accent);applyAccent(a[(i+1)%a.length])}
-function saveState(){StorageEngine.set("sepehr_system",state)}
-function applyAccent(a){state.accent=a;document.documentElement.style.setProperty("--primary",accents[a][0]);document.documentElement.style.setProperty("--glow",accents[a][1]);saveState()}
-function chooseAccent(a,el){setupAccent=a;document.querySelectorAll("[data-accent]").forEach(x=>x.classList.remove("active"));el.classList.add("active");applyAccent(a)}
-function applyLocale(l){state.locale=l;document.documentElement.lang=l;document.documentElement.dir=l==="fa"?"rtl":"ltr";document.documentElement.style.setProperty("--dir-text-align",l==="fa"?"right":"left");document.documentElement.style.setProperty("--flex-direction-reverse",l==="fa"?"row-reverse":"row");document.querySelectorAll("[data-i18n]").forEach(x=>x.textContent=L[l][x.dataset.i18n]||x.textContent);saveState()}
-function chooseLocale(l,el){applyLocale(l);el.parentElement.querySelectorAll(".option").forEach(x=>x.classList.remove("active"));el.classList.add("active")}
-function pickAvatar(a,el){setupAvatar=a;el.parentElement.querySelectorAll(".option").forEach(x=>x.classList.remove("active"));el.classList.add("active")}
-function securityMode(m,el){setupSecurity=m;el.parentElement.querySelectorAll(".option").forEach(x=>x.classList.remove("active"));el.classList.add("active");document.getElementById("setup-pin-field").classList.toggle("hidden",m!=="pin")}
-function setupShow(n){document.querySelectorAll(".setup-step").forEach(x=>x.classList.remove("active"));document.getElementById("setup"+n).classList.add("active");document.getElementById("setup-back").classList.toggle("hidden",n===1);document.getElementById("setup-next").textContent=n===5?"":n===4?"Finish & Launch":"Continue"}
-function setupNext(){if(setupStep===1){setupStep=2}else if(setupStep===2){state.name=document.getElementById("setup-name").value||"Sepehr";state.hostname=document.getElementById("setup-host").value||"sepehr-sky";state.avatar=setupAvatar;setupStep=3}else if(setupStep===3){let p=document.getElementById("setup-pin").value;if(setupSecurity==="pin"&&!/^\d{4}$/.test(p)){showToast("PIN must be 4 digits");return}state.security=setupSecurity;state.pin=setupSecurity==="pin"?p:"";setupStep=4}else if(setupStep===4){state.performance=document.getElementById("setup-performance").value;setupStep=5;setupShow(5);finalizeSetup();return}setupShow(setupStep)}
-function setupPrev(){if(setupStep>1){setupStep--;setupShow(setupStep)}}
-async function finalizeSetup(){let logs=["Mounting VFS...","Generating System Keys...","Building PWA Cache...","Applying UI Preferences...","Starting Window Manager...","System Ready."];for(let i=0;i<logs.length;i++){document.getElementById("setup-logs").textContent+=logs[i]+"\n";document.getElementById("setup-progress").style.width=((i+1)/logs.length*100)+"%";await new Promise(r=>setTimeout(r,450))}StorageEngine.rawSet("sepehr_setup_completed","true");saveState();playSound("boot");setTimeout(()=>{document.getElementById("setup-wizard-overlay").classList.add("hidden");showLockScreen()},400)}
-function initSetup(){let done=StorageEngine.raw("sepehr_setup_completed","false")==="true";if(!done){document.getElementById("setup-wizard-overlay").classList.remove("hidden");document.getElementById("lock-screen").classList.add("hidden")}else{document.getElementById("setup-wizard-overlay").classList.add("hidden");showLockScreen()}}
-function showLockScreen(){let l=document.getElementById("lock-screen");l.classList.remove("hidden");l.classList.remove("unlocked")}
-function updateClock(){let n=new Date(),t=n.toLocaleTimeString(state.locale==="fa"?"fa-IR":"en-US",{hour:"2-digit",minute:"2-digit",hour12:false}),d=n.toLocaleDateString(state.locale==="fa"?"fa-IR":"en-US",{weekday:"long",month:"short",day:"numeric"});["status-time","widget-time","lock-time"].forEach(id=>{let x=document.getElementById(id);if(x)x.textContent=t});["widget-date","lock-date"].forEach(id=>{let x=document.getElementById(id);if(x)x.textContent=d})}
-let typed="";
-function updatePinDots(){document.querySelectorAll("#pinDots i").forEach((x,i)=>x.classList.toggle("fill",i<typed.length))}
-function pinKey(n){if(state.security==="direct")return unlockNow();if(typed.length>=6)return;typed+=n;updatePinDots();if(state.pin&&typed===state.pin)unlockNow();else if(typed.length===6){typed="";updatePinDots();showToast("PIN اشتباه است")}}
-function pinBackspace(){typed=typed.slice(0,-1);updatePinDots()}
-function unlockNow(){typed="";updatePinDots();document.getElementById("lock-screen").classList.add("unlocked");playSound("fingerprint")}
-function toggleIsland(){document.getElementById("dynamicIsland").classList.toggle("expanded");document.getElementById("islandControls").classList.toggle("hidden");playSound()}
-function toggleControlCenter(){if(!document.getElementById("setup-wizard-overlay").classList.contains("hidden"))return;document.getElementById("control-center").classList.toggle("active")}
-function toggleEdgePanel(){if(!document.getElementById("setup-wizard-overlay").classList.contains("hidden"))return;document.getElementById("edge-panel").classList.toggle("active")}
-function openTaskManager(){if(!windowManager.activeProcesses.length){showToast("No active processes");return}let o=document.getElementById("task-manager");o.classList.remove("hidden");renderTaskManager()}
-function renderTaskManager(){let o=document.getElementById("task-manager");o.innerHTML=`<h2>Recent Apps</h2><div class="task-cards">${windowManager.activeProcesses.filter(p=>!p.closed).map(p=>`<div class="task-card"><b>${escapeHTML(p.title)}</b><div class="task-thumb"><i class="fa-solid ${p.icon}"></i></div><small>${p.minimized?"MINIMIZED":"ACTIVE"}</small><div style="display:flex;gap:5px;margin-top:8px"><button class="primary" onclick="restoreProcess(${p.pid})">Open</button><button class="secondary" onclick="killProcess(${p.pid})">Kill</button></div></div>`).join("")}</div><button class="primary" onclick="clearAllProcesses()">Clear All Processes</button><button class="secondary" style="margin-inline-start:8px" onclick="document.getElementById('task-manager').classList.add('hidden')">Close</button>`}
-function clearAllProcesses(){[...windowManager.activeProcesses].forEach(p=>killProcess(p.pid));document.getElementById("task-manager").classList.add("hidden")}
-function goHome(){windowManager.activeProcesses.forEach(p=>minimizeProcess(p.pid));document.getElementById("lock-screen").classList.add("unlocked")}
-function backAction(){let active=windowManager.activeProcesses.filter(p=>!p.minimized&&!p.closed).sort((a,b)=>b.win.style.zIndex-a.win.style.zIndex)[0];if(active)minimizeProcess(active.pid)}
-function uploadWallpaper(e){try{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{state.wallpaper=r.result;document.getElementById("home-screen").style.backgroundImage=`url("${r.result}")`;saveState()};r.readAsDataURL(f)}catch(e){}}
-function toggleBootloader(){isBootloaderUnlocked=!isBootloaderUnlocked;StorageEngine.rawSet("sepehr_bl_unlocked",String(isBootloaderUnlocked));updateBootloaderUI();playSound("fingerprint")}
-function updateBootloaderUI(){let x=document.getElementById("bootloader-status-icon"),b=document.getElementById("bl-unlock-btn");if(x)x.className=isBootloaderUnlocked?"fa-solid fa-lock-open":"fa-solid fa-lock";if(b)b.textContent=isBootloaderUnlocked?"Relock Bootloader (UNLOCKED)":"Unlock Bootloader (LOCKED)"}
-function powerCommand(c){toggleEdgePanel();if(c==="reboot")rebootSystem();if(c==="recovery")document.getElementById("recovery-screen").classList.remove("hidden");if(c==="odin")openDownloadMode();if(c==="poweroff")powerOffDevice()}
+function handleTerminal(e){if(e.key!=="Enter")return;let i=e.target,cmd=i.value.trim();i.value="";terminalPrint("sepehr@sky:~$ "+cmd);let a=cmd.split(/\s+/),c=a[0];try{if(c==="help")terminalPrint("help clear ls reboot neofetch tasklist kill set-lang fs-touch fs-rm theme setup-reset");else if(c==="clear")document.getElementById("term-out").textContent="";else if(c==="ls")terminalPrint(Object.keys(VFS.get()).join("  "));else if(c==="reboot")rebootSystem();else if(c==="neofetch")terminalPrint(`OS: Sepehr OS 26.5\nLocale: ${state.locale}\nPerformance: ${state.performance}`);else if(c==="tasklist")terminalPrint(windowManager.activeProcesses.filter(p=>!p.closed).map(p=>`${p.pid} ${p.title} ${p.minimized?"MIN":"RUN"}`).join("\n")||"No processes");else if(c==="kill"){let pid=Number(a[1]);killProcess(pid);terminalPrint("Process terminated: "+pid)}else if(c==="set-lang"&&(a[1]==="fa"||a[1]==="en")){applyLocale(a[1]);terminalPrint("Language changed.")}else if(c==="fs-touch"&&a[1]){VFS.touch(a[1]);terminalPrint("Created "+a[1])}else if(c==="fs-rm"&&a[1]){VFS.rm(a[1]);terminalPrint("Removed "+a[1])}else if(c==="theme"&&accents[a[1]]){applyAccent(a[1]);terminalPrint("Theme changed.")}else if(c==="setup-reset"){StorageEngine.rawSet("sepehr_setup_completed","false");location.reload()}else terminalPrint("Command not found: "+cmd)}catch(e){terminalPrint("ERR: "+e.message)}}
+function openSettings(){
+ try{
+  let can=!!installPrompt;
+  let lockOn=state.lockEnabled!==false;
+  let homeSet=!!state.homeWallpaper, lockSet=!!state.lockWallpaper;
+  return makeWindow("settings",state.locale==="fa"?"تنظیمات":"Settings","fa-gear",`
+   <div class="card settings-hero">
+    <div style="display:flex;align-items:center;gap:12px">
+     <div class="app-icon" style="width:54px;height:54px;background:${accents[state.accent][0]}">${escapeHTML(state.avatar||"S")}</div>
+     <div><b>${escapeHTML(state.name)}</b><small class="muted" style="display:block">${escapeHTML(state.hostname)}</small></div>
+    </div>
+   </div>
+
+   <div class="card">
+    <b>${state.locale==="fa"?"زبان سیستم":"System Language"}</b>
+    <select style="width:100%;margin-top:10px" onchange="applyLocale(this.value);refreshApp('settings')">
+     <option value="fa" ${state.locale==="fa"?"selected":""}>فارسی (RTL)</option>
+     <option value="en" ${state.locale==="en"?"selected":""}>English (LTR)</option>
+    </select>
+   </div>
+
+   <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+     <div><b>${state.locale==="fa"?"قفل صفحه":"Lock Screen"}</b><small class="muted" style="display:block">${state.locale==="fa"?"فعال‌سازی قفل هنگام ورود به سیستم":"Enable lock screen on system start"}</small></div>
+     <input type="checkbox" ${lockOn?"checked":""} onchange="setLockEnabled(this.checked)">
+    </div>
+    <button class="secondary" style="margin-top:10px;width:100%" onclick="lockNow()">${state.locale==="fa"?"🔒 همین حالا قفل کن":"🔒 Lock Now"}</button>
+   </div>
+
+   <div class="card">
+    <b>${state.locale==="fa"?"والپیپر هوم":"Home Wallpaper"}</b>
+    <small class="muted" style="display:block;margin:5px 0 10px">${homeSet?(state.locale==="fa"?"تنظیم شده":"Set"):(state.locale==="fa"?"تنظیم نشده":"Not set")}</small>
+    <input id="homeWallpaperInput" type="file" accept="image/*" class="hidden" onchange="uploadWallpaperType(event,'home')">
+    <button class="secondary" style="width:100%" onclick="document.getElementById('homeWallpaperInput').click()">🖼 ${state.locale==="fa"?"انتخاب والپیپر هوم":"Choose Home Wallpaper"}</button>
+    ${homeSet?`<button class="secondary" style="width:100%;margin-top:7px" onclick="clearWallpaper('home')">✕ ${state.locale==="fa"?"حذف والپیپر هوم":"Remove Home Wallpaper"}</button>`:""}
+   </div>
+
+   <div class="card">
+    <b>${state.locale==="fa"?"والپیپر لاک‌اسکرین":"Lock Screen Wallpaper"}</b>
+    <small class="muted" style="display:block;margin:5px 0 10px">${lockSet?(state.locale==="fa"?"تنظیم شده":"Set"):(state.locale==="fa"?"تنظیم نشده":"Not set")}</small>
+    <input id="lockWallpaperInput" type="file" accept="image/*" class="hidden" onchange="uploadWallpaperType(event,'lock')">
+    <button class="secondary" style="width:100%" onclick="document.getElementById('lockWallpaperInput').click()">🔐 ${state.locale==="fa"?"انتخاب والپیپر لاک‌اسکرین":"Choose Lock Wallpaper"}</button>
+    ${lockSet?`<button class="secondary" style="width:100%;margin-top:7px" onclick="clearWallpaper('lock')">✕ ${state.locale==="fa"?"حذف والپیپر لاک":"Remove Lock Wallpaper"}</button>`:""}
+   </div>
+
+   <div class="card">
+    <b>${state.locale==="fa"?"رنگ رابط":"Accent Theme"}</b>
+    <button class="secondary" style="width:100%;margin-top:10px" onclick="cycleAccent();refreshApp('settings')">${state.accent} · ${state.locale==="fa"?"تغییر رنگ":"Change Accent"}</button>
+   </div>
+
+   <div class="card">
+    <b>${state.locale==="fa"?"حالت عملکرد":"Performance"}</b>
+    <select style="width:100%;margin-top:10px" onchange="state.performance=this.value;saveState();document.getElementById('cc-performance').textContent=this.value">
+     <option ${state.performance==="Ultra"?"selected":""}>Ultra</option>
+     <option ${state.performance==="Balanced"?"selected":""}>Balanced</option>
+     <option ${state.performance==="Battery Saver"?"selected":""}>Battery Saver</option>
+    </select>
+   </div>
+
+   <div class="card">Volume <input type="range" min="0" max="100" value="${state.volume}" oninput="state.volume=+this.value;saveState()"></div>
+   <div class="card">Brightness <input type="range" min="30" max="100" value="${state.brightness}" oninput="state.brightness=+this.value;saveState();document.getElementById('phone-container').style.filter='brightness('+this.value/100+')'"></div>
+
+   ${can?'<button class="primary" style="width:100%;margin-bottom:8px" onclick="installPWA()">⬇ Install Sepehr OS App</button>':""}
+   <button class="secondary" style="width:100%;margin-bottom:8px" onclick="StorageEngine.rawSet('sepehr_setup_completed','false');location.reload()">⚙ ${state.locale==="fa"?"اجرای دوباره Setup":"Run Setup Wizard Again"}</button>
+   <button class="secondary" style="width:100%" onclick="resetPersonalization()">↺ ${state.locale==="fa"?"بازنشانی شخصی‌سازی":"Reset Personalization"}</button>
+  `);
+ }catch(e){showToast("Settings error")}
+}
+
+let __bootRunning=false;
 function bootBrandSequence(done){
  try{
+  if(__bootRunning)return;
+  __bootRunning=true;
   const b=document.getElementById("boot-sequence");
-  if(!b){done?.();return}
+  if(!b){__bootRunning=false;done?.();return}
   b.classList.remove("hidden");
-  b.style.opacity="1";
-
+  b.style.display="grid"; b.style.opacity="1";
   b.querySelectorAll(".boot-s,.boot-word,.boot-final,.boot-powered,.boot-loader i").forEach(el=>{
-   el.style.animation="none";
-   void el.offsetWidth;
-   el.style.animation="";
+   el.style.animation="none"; void el.offsetWidth; el.style.animation="";
   });
-
-  clearTimeout(window.__sepehrBootTimer);
-  window.__sepehrBootTimer=setTimeout(()=>{
+  window.clearTimeout(window.__bootTimer);
+  window.__bootTimer=window.setTimeout(()=>{
    b.style.opacity="0";
-   setTimeout(()=>{
-    b.classList.add("hidden");
-    b.style.opacity="1";
-    done?.();
+   window.setTimeout(()=>{
+    b.classList.add("hidden"); b.style.display="none"; b.style.opacity="1";
+    __bootRunning=false;
+    if(typeof done==="function")done();
    },700);
   },30000);
- }catch(e){
-  console.error("Boot sequence error",e);
-  done?.();
- }
+ }catch(e){console.error(e);__bootRunning=false;if(typeof done==="function")done()}
 }
+function initSetup(){
+ try{
+  applyWallpapers();
+  const overlay=document.getElementById("setup-wizard-overlay");
+  const lock=document.getElementById("lock-screen");
+  const completed=StorageEngine.raw("sepehr_setup_completed","false")==="true";
+  if(!completed){
+   overlay?.classList.remove("hidden"); lock?.classList.add("hidden");
+  }else if(state.lockEnabled!==false && state.security!=="direct"){
+   lock?.classList.remove("unlocked"); lock?.classList.remove("hidden");
+  }else{
+   lock?.classList.add("hidden"); lock?.classList.add("unlocked");
+  }
+ }catch(e){console.error("setup init",e)}
+}
+function chooseLocale(lang,el){
+ try{state.locale=lang||"fa";saveState();applyLocale(state.locale);document.querySelectorAll(".setup-step .option").forEach(x=>x.classList.remove("active"));el?.classList.add("active")}catch(e){}
+}
+function chooseAccent(accent,el){
+ try{if(accents[accent]){state.accent=accent;applyAccent(accent);saveState()}document.querySelectorAll("[data-accent]").forEach(x=>x.classList.remove("active"));el?.classList.add("active")}catch(e){}
+}
+function securityMode(mode,el){
+ try{state.security=mode;document.querySelectorAll("#setup3 .option").forEach(x=>x.classList.remove("active"));el?.classList.add("active");const f=document.getElementById("setup-pin-field");if(f)f.style.display=mode==="pin"?"block":"none"}catch(e){}
+}
+let setupPage=1;
+function setupNext(){
+ try{
+  if(setupPage===2){state.name=document.getElementById("setup-name")?.value.trim()||"Sepehr";state.hostname=document.getElementById("setup-hostname")?.value.trim()||"sepehr-sky";state.avatar=document.getElementById("setup-avatar")?.value||"S"}
+  if(setupPage===3){let pin=document.getElementById("setup-pin")?.value||"";if(state.security==="pin"&&!/^\d{4}$/.test(pin)){showToast("Enter a 4-digit PIN");return}state.pin=pin}
+  if(setupPage===4){state.performance=document.getElementById("setup-performance")?.value||"Ultra"}
+  if(setupPage<5){document.getElementById("setup"+setupPage)?.classList.remove("active");setupPage++;document.getElementById("setup"+setupPage)?.classList.add("active");return}
+  state.lockEnabled=true;saveState();StorageEngine.rawSet("sepehr_setup_completed","true");
+  document.getElementById("setup-wizard-overlay")?.classList.add("hidden");initSetup();
+ }catch(e){console.error(e)}
+}
+function setupPrev(){
+ try{if(setupPage>1){document.getElementById("setup"+setupPage)?.classList.remove("active");setupPage--;document.getElementById("setup"+setupPage)?.classList.add("active")}}catch(e){}
+}
+function pickAvatar(v,el){try{state.avatar=v;document.querySelectorAll("#setup2 .option").forEach(x=>x.classList.remove("active"));el?.classList.add("active")}catch(e){}}
+function setupReset(){try{localStorage.removeItem("sepehr_setup_completed");location.reload()}catch(e){}}
 function shutdownBrandSequence(done){try{const s=document.getElementById("shutdown-sequence");if(!s){done?.();return}s.classList.remove("hidden");s.style.opacity="1";setTimeout(()=>{s.style.opacity="0";setTimeout(()=>{s.classList.add("hidden");done?.()},700)},1900)}catch(e){done?.()}}
 function powerOffDevice(){try{document.getElementById("recovery-screen")?.classList.add("hidden");document.getElementById("odin-screen")?.classList.add("hidden");shutdownBrandSequence(()=>document.getElementById("poweroff-screen")?.classList.remove("hidden"));playSound()}catch(e){}}
-function turnOnDevice(){try{document.getElementById("poweroff-screen")?.classList.add("hidden");playSound("boot");bootBrandSequence(()=>{showLockScreen()});}catch(e){}}
+function turnOnDevice(){try{document.getElementById("poweroff-screen")?.classList.add("hidden");playSound("boot");bootBrandSequence(()=>{});}catch(e){}}
 function rebootSystem(){try{sessionStorage.setItem("sepehr_boot_after_reload","1");location.reload()}catch(e){location.reload()}}
 function openDownloadMode(){document.getElementById("recovery-screen").classList.add("hidden");document.getElementById("odin-screen").classList.remove("hidden")}
 function recAction(n){showToast("Recovery: "+n)}
-function wipeData(){if(confirm("Factory reset SepehrSky OS?")){localStorage.clear();location.reload()}}
+function wipeData(){if(confirm("Reset Sepehr OS settings and setup? Your notes and files will be kept.")){["sepehr_state","sepehr_setup_completed","sepehr_bl_unlocked"].forEach(k=>localStorage.removeItem(k));location.reload()}}
 function openDiagnostics(){let html=`<h3>Hardware Diagnostics</h3><p class="muted">Canvas multi-touch tracker</p><canvas id="touchCanvas" width="330" height="180" style="width:100%;background:#020408;border:1px solid #a3e635;border-radius:15px;touch-action:none"></canvas><p id="fpsMeter" class="card">GPU FPS: measuring...</p><div id="webglTest" class="card"></div>`;let w=makeWindow("diagnostics","Hardware Diagnostics","fa-microchip",html);setTimeout(()=>{let c=document.getElementById("touchCanvas"),ctx=c?.getContext("2d");if(c&&ctx){c.onpointermove=e=>{ctx.clearRect(0,0,c.width,c.height);let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.strokeStyle="#a3e635";ctx.stroke()}}let gl=c?.getContext("webgl");document.getElementById("webglTest").textContent=gl?"WebGL: PASS":"WebGL: unavailable";let st=performance.now(),frames=0;function loop(){frames++;if(performance.now()-st>1000){document.getElementById("fpsMeter").textContent="GPU FPS: "+frames;frames=0;st=performance.now()}requestAnimationFrame(loop)}loop()},50);return w}
 async function flashHtmlPackage(e){try{let f=e.target.files[0];if(!f)return;let html=await f.text(),a={id:"custom_html_"+Date.now(),name:f.name.replace(/\.html$/i,""),icon:"fa-globe",bg:"linear-gradient(135deg,#00c6ff,#0072ff)",htmlCode:html};let arr=StorageEngine.get("sepehr_custom_apps",[]);arr.push(a);StorageEngine.set("sepehr_custom_apps",arr);appsList.push(a);renderApps();document.getElementById("odinLog").textContent+="\nHTML App Installed: "+a.name;showToast("App installed") }catch(e){showToast("HTML install error")}}
 async function flashZipPackage(e){try{let f=e.target.files[0];if(!f||!window.JSZip)return;let z=await JSZip.loadAsync(f),a={id:"custom_app_"+Date.now(),name:f.name.replace(/\.zip$/i,""),icon:"fa-box-open",bg:"linear-gradient(135deg,#10b981,#059669)"};let files=Object.keys(z.files).length;let arr=StorageEngine.get("sepehr_custom_apps",[]);arr.push(a);StorageEngine.set("sepehr_custom_apps",arr);appsList.push(a);renderApps();document.getElementById("odinLog").textContent=`ZIP parsed successfully. ${files} entries found.\nVirtual package registered: ${a.name}`;showToast("ZIP package registered")}catch(e){showToast("Invalid ZIP package")}}
-function createManifest(){try{let m={name:"SepehrSky OS 26 Ultra",short_name:"SepehrSky OS",display:"standalone",start_url:".",background_color:"#020408",theme_color:"#00f2fe",icons:[]},u=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"})),l=document.createElement("link");l.rel="manifest";l.href=u;document.head.appendChild(l)}catch(e){}}
-function registerSW(){try{if(!("serviceWorker"in navigator)||location.protocol==="file:")return;let sw=`const CACHE='sephersky-v26';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css','https://fonts.googleapis.com/css2?family=Vazirmatn','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js']).catch(()=>{})));self.skipWaiting()});self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>r)))})`;let u=URL.createObjectURL(new Blob([sw],{type:"text/javascript"}));navigator.serviceWorker.register(u).catch(()=>{})}catch(e){}}
+function createManifest(){try{let m={name:"Sepehr OS 26.5",short_name:"Sepehr OS",display:"standalone",start_url:".",background_color:"#020408",theme_color:"#00f2fe",icons:[]},u=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"})),l=document.createElement("link");l.rel="manifest";l.href=u;document.head.appendChild(l)}catch(e){}}
+function registerSW(){try{if(!("serviceWorker"in navigator)||location.protocol==="file:")return;let sw=`const CACHE='sepehros-26-5';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css','https://fonts.googleapis.com/css2?family=Vazirmatn','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js']).catch(()=>{})));self.skipWaiting()});self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>r)))})`;let u=URL.createObjectURL(new Blob([sw],{type:"text/javascript"}));navigator.serviceWorker.register(u).catch(()=>{})}catch(e){}}
 function installPWA(){try{if(installPrompt){installPrompt.prompt();installPrompt.userChoice.finally(()=>installPrompt=null)}else showToast("Install prompt is not available in this browser")}catch(e){}}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;document.getElementById("edge-install").classList.remove("hidden")});
 document.addEventListener("input",e=>{if(e.target.id==="note-body"||e.target.id==="note-title"){let s=document.getElementById("save-state");if(s)s.textContent="Saving...";clearTimeout(window.noteTimer);window.noteTimer=setTimeout(saveNote,350)}});
@@ -330,19 +570,22 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementByI
 
   applyLocale(state.locale);
   applyAccent(state.accent);
-  if(state.wallpaper)document.getElementById("home-screen").style.backgroundImage=`url("${state.wallpaper}")`;
+  applyWallpapers();
   renderApps();
   updateClock();
   updateBootloaderUI();
   setInterval(updateClock,1000);
+  setInterval(updateCalendarWidget,60000);
   createManifest();
   registerSW();
 
+  // One boot animation per page load/reboot. After 30s continue to Setup or Lock Screen.
   bootBrandSequence(()=>{
    try{initSetup()}catch(e){console.error("Post-boot init error",e)}
   });
  }catch(e){console.error("System init error",e)}
 })();
 </script>
+<!-- Sepehr OS 26.5 Full Edition. Legacy storage namespace intentionally retained for upgrade compatibility. -->
 </body>
-</html>
+ </html>
