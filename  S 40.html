@@ -1,0 +1,3294 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#4285f4">
+<meta name="description" content="S35 Pro — Smooth Pixel-inspired glass web operating system with Quantum Edition">
+<meta name="keywords" content="S35 Pro, Web OS, Online Operating System, Web Desktop, Pixel UI, Glass UI">
+<meta name="author" content="SepehrStudio">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>S35 Pro</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --primary:#4285f4;
+  --primary-soft:rgba(66,133,244,.32);
+  --glow:rgba(66,133,244,.3);
+  --pixel-pill:rgba(255,255,255,.22);
+  --pixel-card:rgba(255,255,255,.26);
+  --bg:#0b0f17;
+  --glass:rgba(255,255,255,.18);
+  --glass-strong:rgba(255,255,255,.28);
+  --glass-dark:rgba(16,22,36,.65);
+  --border:rgba(255,255,255,.35);
+  --border-soft:rgba(255,255,255,.2);
+  --text:#f8faff;
+  --text-muted:rgba(248,250,255,.76);
+  --blur:blur(42px) saturate(180%);
+  --blur-strong:blur(56px) saturate(190%);
+  --radius-lg:32px;
+  --radius-md:24px;
+  --radius-sm:16px;
+  --icon-radius:21px;
+  --icon-size:58px;
+  --sans:"Plus Jakarta Sans","Vazirmatn",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --bounce:cubic-bezier(.34,1.38,.64,1);
+  --shadow-soft:0 12px 34px rgba(10,20,45,.2);
+  --shadow-float:0 24px 64px rgba(8,16,38,.36);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--sans);user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#070a10}
+body{
+  display:grid;place-items:center;color:var(--text);
+  background:
+    radial-gradient(circle at 15% 15%,rgba(124,179,255,.18),transparent 42%),
+    radial-gradient(circle at 85% 20%,rgba(168,230,207,.14),transparent 40%),
+    radial-gradient(circle at 70% 88%,rgba(208,188,255,.16),transparent 45%),
+    #080c14;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:transparent;transition:transform .22s var(--bounce),background .24s var(--ease),box-shadow .24s var(--ease)}
+button:active{transform:scale(.94)}
+.hidden{display:none!important}
+
+#phone-container{
+  position:relative;width:100%;height:100%;max-width:430px;max-height:910px;
+  overflow:hidden;background:#0d1629;
+  box-shadow:0 36px 110px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.18),0 0 0 12px #141923;
+  transition:filter .3s ease,transform .4s var(--ease);
+}
+@media(min-width:480px){
+  #phone-container{height:96vh;border-radius:52px}
+}
+#phone-container.xray-mode *{
+  outline:1px dashed rgba(52,211,153,.55)!important;
+}
+#phone-container.focus-aura .pixel-glance,
+#phone-container.focus-aura .pixel-widget-grid,
+#phone-container.focus-aura .dock-bar{
+  opacity:.32;filter:grayscale(.55);transition:.45s var(--ease);
+}
+#phone-container.neon-theme .app-icon{
+  box-shadow:0 0 18px var(--glow),0 8px 20px rgba(10,25,65,.28),inset 0 1px 0 rgba(255,255,255,.65);
+}
+#phone-container.neon-theme .pixel-card,
+#phone-container.neon-theme .pixel-glance,
+#phone-container.neon-theme .dock-bar{
+  border-color:var(--primary);
+  box-shadow:0 0 22px var(--primary-soft),0 12px 30px rgba(10,30,75,.2);
+}
+
+#home-screen{
+  position:absolute;inset:0;
+  padding:56px 18px 74px;
+  display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(155deg,#a9d8ff 0%,#6ea6ff 38%,#5e7ef8 72%,#9e8bf7 100%);
+  background-size:cover;background-position:center;
+  transition:background .85s var(--ease);
+}
+#home-screen:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 22% 14%,rgba(255,255,255,.46),transparent 36%),
+    radial-gradient(circle at 82% 24%,rgba(255,244,214,.32),transparent 38%),
+    radial-gradient(circle at 65% 82%,rgba(167,243,208,.24),transparent 42%);
+  animation:ambientShift 12s ease-in-out infinite alternate;
+}
+@keyframes ambientShift{
+  0%{opacity:.85;transform:scale(1)}
+  100%{opacity:1;transform:scale(1.06)}
+}
+#home-screen>*{position:relative;z-index:1}
+
+.status-bar{
+  position:absolute;top:0;inset-inline:0;height:46px;
+  padding:0 22px;display:flex;justify-content:space-between;align-items:center;
+  z-index:8000;font-size:12.5px;font-weight:700;
+  color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.24);
+}
+.dynamic-island{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  min-width:128px;height:30px;border-radius:999px;
+  background:#0a0d14;z-index:9001;
+  border:1px solid rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:0 14px;transition:.42s var(--bounce);
+  box-shadow:0 6px 20px rgba(0,0,0,.32);
+  font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;
+}
+.dynamic-island.expanded{
+  width:min(344px,88%);height:112px;border-radius:28px;
+  background:rgba(18,24,38,.92);backdrop-filter:var(--blur);
+  border:1px solid rgba(255,255,255,.32);
+  flex-direction:column;justify-content:center;gap:8px;
+}
+
+#control-center{
+  position:absolute;inset:0 0 auto;height:86%;
+  z-index:8500;padding:62px 16px 22px;
+  background:rgba(238,244,255,.86);
+  backdrop-filter:var(--blur-strong);-webkit-backdrop-filter:var(--blur-strong);
+  border:1px solid rgba(255,255,255,.72);
+  border-radius:0 0 38px 38px;
+  transform:translateY(-108%);transition:.48s var(--ease);
+  color:#11223a;overflow:auto;
+  box-shadow:0 28px 75px rgba(12,35,78,.24);
+}
+#control-center.active{transform:none}
+#control-center h2{font-size:19px;font-weight:800;color:#11223a}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.cc-card{
+  min-height:76px;padding:13px 15px;border-radius:999px;
+  background:rgba(255,255,255,.75);
+  border:1px solid rgba(255,255,255,.88);
+  display:flex;align-items:center;gap:11px;
+  box-shadow:0 8px 22px rgba(15,45,95,.07);
+  transition:.25s var(--ease);cursor:pointer;
+}
+.cc-card.active{
+  background:linear-gradient(135deg,var(--primary),#6ea8ff);
+  color:#fff;border-color:transparent;
+  box-shadow:0 10px 26px var(--glow);
+}
+
+.edge-handle{
+  position:absolute;top:39%;inset-inline-end:0;
+  width:5px;height:82px;background:rgba(255,255,255,.85);
+  border-radius:999px 0 0 999px;z-index:7000;
+  box-shadow:0 0 14px rgba(255,255,255,.45);
+}
+#edge-panel{
+  position:absolute;top:14%;inset-inline-end:-275px;width:254px;
+  z-index:7500;padding:16px;
+  border-radius:28px 0 0 28px;
+  background:rgba(16,23,38,.88);
+  backdrop-filter:var(--blur);border:1px solid var(--border);
+  transition:inset-inline-end .42s var(--ease);
+  display:flex;flex-direction:column;gap:8px;max-height:74%;overflow:auto;
+}
+[dir=rtl] #edge-panel{inset-inline-start:-275px;inset-inline-end:auto;border-radius:0 28px 28px 0}
+#edge-panel.active{inset-inline-end:0}
+[dir=rtl] #edge-panel.active{inset-inline-end:auto;inset-inline-start:0}
+.edge-btn{
+  padding:11px 14px;border-radius:18px;
+  background:rgba(255,255,255,.09);color:#fff;
+  border:1px solid rgba(255,255,255,.14);
+  text-align:start;font-size:12.5px;font-weight:600;
+}
+.edge-btn:hover{background:rgba(255,255,255,.16)}
+
+.pixel-glance{
+  padding:12px 16px;
+  border-radius:var(--radius-lg);
+  background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.14));
+  border:1px solid rgba(255,255,255,.48);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  box-shadow:0 10px 28px rgba(10,28,72,.14),inset 0 1px 0 rgba(255,255,255,.65);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  transition:transform .28s var(--bounce),background .25s var(--ease),box-shadow .3s var(--ease);
+  cursor:pointer;
+  animation:widgetFadeIn .5s var(--ease);
+}
+.pixel-glance:hover{transform:translateY(-2px)}
+.pixel-glance:active{transform:scale(.97)}
+.pixel-glance-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pixel-glance-date{font-size:16px;font-weight:700;letter-spacing:-.2px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.18)}
+.pixel-glance-sub{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:rgba(255,255,255,.92)}
+.pixel-glance-sub i{color:#ffe66d;font-size:14px}
+.pixel-glance-pill{
+  padding:6px 11px;border-radius:999px;
+  background:rgba(255,255,255,.24);
+  border:1px solid rgba(255,255,255,.38);
+  font-size:11px;font-weight:700;color:#fff;white-space:nowrap;
+}
+
+.pixel-widget-grid{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:11px;
+  animation:widgetFadeIn .6s var(--ease);
+}
+@keyframes widgetFadeIn{
+  from{opacity:0;transform:translateY(12px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+.pixel-card{
+  height:112px;border-radius:var(--radius-lg);padding:13px 15px;
+  background:linear-gradient(155deg,rgba(255,255,255,.38),rgba(255,255,255,.16));
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 12px 30px rgba(10,30,75,.16),inset 0 1px 0 rgba(255,255,255,.68);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  color:#fff;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:transform .28s var(--bounce),box-shadow .3s var(--ease);
+  cursor:pointer;
+}
+.pixel-card:hover{transform:translateY(-2px)}
+.pixel-card:active{transform:scale(.96)}
+.pixel-card:after{
+  content:"";position:absolute;width:96px;height:96px;border-radius:50%;
+  background:rgba(255,255,255,.22);filter:blur(22px);right:-24px;top:-26px;pointer-events:none;
+}
+.pixel-card-top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;opacity:.95}
+.pixel-weather-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.pixel-temp{font-size:38px;font-weight:300;line-height:1;letter-spacing:-1.2px}
+.pixel-weather-meta{font-size:10.5px;opacity:.92;text-align:end;line-height:1.35}
+.pixel-aura-title{font-size:14.5px;font-weight:800;line-height:1.25}
+.pixel-aura-sub{font-size:10.5px;opacity:.9}
+
+/* Edit Mode Banner */
+.edit-mode-bar{
+  display:none;align-items:center;justify-content:space-between;
+  padding:7px 14px;border-radius:999px;
+  background:rgba(15,23,42,.86);border:1px solid rgba(255,255,255,.35);
+  backdrop-filter:blur(20px);font-size:11.5px;font-weight:700;color:#fff;
+  box-shadow:0 8px 24px rgba(0,0,0,.3);
+  animation:popIn .28s var(--bounce);
+}
+.edit-mode-bar.active{display:flex}
+@keyframes popIn{from{opacity:0;transform:scale(.9) translateY(-6px)}to{opacity:1;transform:none}}
+
+#desktop-pages{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:4px 0}
+#desktop-pages::-webkit-scrollbar{display:none}
+#desktop-pages.lock-scroll{overflow:hidden!important;touch-action:none!important}
+.app-page{
+  min-width:100%;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px 8px;padding:6px 0 12px;align-content:start;
+}
+.app-item{
+  text-align:center;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.28);
+  min-width:0;position:relative;cursor:pointer;
+  transition:transform .24s var(--bounce),opacity .2s ease;
+  -webkit-touch-callout:none;
+}
+.app-item.dragging{
+  opacity:.28;transform:scale(.86);
+}
+.app-item.drag-over{
+  transform:scale(1.12);
+}
+.app-item.drag-over .app-icon{
+  box-shadow:0 0 0 3px #fff,0 12px 26px rgba(0,0,0,.35);
+}
+.app-icon{
+  width:var(--icon-size);height:var(--icon-size);margin:auto;border-radius:var(--icon-radius);
+  display:grid;place-items:center;font-size:24px;
+  border:1px solid rgba(255,255,255,.58);
+  box-shadow:0 8px 20px rgba(10,25,65,.22),inset 0 1px 0 rgba(255,255,255,.55);
+  position:relative;overflow:hidden;
+  transition:transform .26s var(--bounce),border-radius .3s var(--ease),width .3s var(--ease),height .3s var(--ease),box-shadow .3s var(--ease);
+}
+.app-icon:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(150deg,rgba(255,255,255,.42),transparent 52%);
+  pointer-events:none;
+}
+.app-item:hover .app-icon{transform:translateY(-3px) scale(1.04)}
+.app-item:active .app-icon{transform:scale(.88)}
+.app-label{font-size:10px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-badge{
+  position:absolute;top:-3px;right:8px;
+  background:linear-gradient(135deg,#34d399,#4285f4);
+  color:#041226;font-size:8px;font-weight:900;padding:1px 6px;border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,.28);letter-spacing:.3px;
+  pointer-events:none;
+}
+
+/* Long Press Wiggle & Delete Button */
+.edit-mode .app-item{
+  animation:appWiggle .32s ease-in-out infinite alternate;
+  touch-action:none;
+}
+.edit-mode .app-item:nth-child(even){animation-delay:.08s}
+.edit-mode .app-item:nth-child(3n){animation-delay:.15s}
+@keyframes appWiggle{
+  0%{transform:rotate(-2.4deg)}
+  100%{transform:rotate(2.4deg)}
+}
+.app-delete-btn{
+  position:absolute;top:-6px;left:8px;z-index:10;
+  width:22px;height:22px;border-radius:50%;
+  background:linear-gradient(135deg,#ff4b4b,#dc2626);color:#fff;
+  border:2px solid #fff;font-size:11px;font-weight:900;
+  display:grid;place-items:center;
+  box-shadow:0 4px 12px rgba(220,38,38,.55);
+  animation:popIn .22s var(--bounce);
+}
+.app-delete-btn:hover{transform:scale(1.16);background:#b91c1c}
+.app-lock-badge{
+  position:absolute;top:-5px;left:10px;z-index:9;
+  width:18px;height:18px;border-radius:50%;
+  background:rgba(15,23,42,.78);color:rgba(255,255,255,.85);
+  border:1px solid rgba(255,255,255,.45);font-size:8.5px;
+  display:grid;place-items:center;pointer-events:none;
+}
+
+/* Floating Touch Drag Ghost */
+.drag-ghost{
+  position:fixed;z-index:99999;pointer-events:none!important;
+  transform:translate(-50%,-50%) scale(1.12);
+  opacity:.94;filter:drop-shadow(0 16px 28px rgba(0,0,0,.48));
+  transition:none!important;
+  animation:none!important;
+}
+
+.page-indicator{display:flex;justify-content:center;gap:6px;margin:2px 0}
+.page-dot{width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.45);transition:.25s var(--ease)}
+.page-dot.active{width:18px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.75)}
+
+.dock-bar{
+  margin:0 -2px;padding:10px 14px;border-radius:999px;
+  background:rgba(255,255,255,.34);
+  border:1px solid rgba(255,255,255,.62);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  box-shadow:0 12px 32px rgba(12,28,72,.22),inset 0 1px 0 rgba(255,255,255,.55);
+  min-height:70px;display:flex;justify-content:space-around;align-items:center;
+  transition:border-color .25s ease,box-shadow .25s ease;
+}
+.dock-bar.drag-over{
+  border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.45),0 14px 36px rgba(12,28,72,.3);
+}
+.dock-bar .app-icon{width:48px!important;height:48px!important;border-radius:calc(var(--icon-radius) - 3px)!important;font-size:20px!important}
+
+.nav-bar{
+  position:absolute;bottom:0;inset-inline:0;height:46px;z-index:7000;
+  display:flex;justify-content:space-around;align-items:center;
+  background:rgba(12,18,32,.82);backdrop-filter:blur(24px);
+  border-top:1px solid rgba(255,255,255,.12);
+}
+.nav-btn{padding:10px 28px;color:rgba(255,255,255,.78);font-size:17px;border-radius:999px}
+.nav-btn:active{color:#fff;background:rgba(255,255,255,.08)}
+
+#app-container{position:absolute;inset:46px 0 46px;z-index:5000;pointer-events:none}
+.app-window{
+  position:absolute;width:min(92%,396px);height:min(83%,676px);
+  top:4%;left:4%;display:flex;flex-direction:column;
+  background:rgba(246,249,255,.96);
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:var(--radius-lg);overflow:hidden;
+  box-shadow:var(--shadow-float);
+  backdrop-filter:blur(28px);pointer-events:auto;
+  animation:winIn .36s var(--bounce);color:#14233a;
+}
+.app-window.maximized{inset:0!important;width:100%!important;height:100%!important;border-radius:0}
+.app-window.minimized{display:none}
+@keyframes winIn{from{opacity:0;transform:scale(.88) translateY(22px)}to{opacity:1;transform:none}}
+.app-header{
+  height:54px;flex:none;padding:0 15px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(235,242,255,.94);border-bottom:1px solid rgba(180,202,232,.45);
+  font-weight:700;direction:ltr;
+}
+.app-header .title{display:flex;align-items:center;gap:8px;font-size:14.5px}
+[dir=rtl] .app-header .title{direction:rtl}
+.win-controls{display:flex;gap:6px}
+.win-controls button{
+  width:28px;height:28px;border-radius:999px;
+  background:rgba(180,202,232,.45);color:#1a2f4d;font-size:13px;
+  display:grid;place-items:center;
+}
+.win-controls button:hover{background:rgba(160,185,220,.7)}
+.app-body{flex:1;overflow:auto;padding:14px;color:#14233a}
+.app-body .card{
+  padding:14px;margin:8px 0;border-radius:var(--radius-md);
+  background:rgba(235,244,255,.78);border:1px solid rgba(190,212,240,.65);
+  transition:transform .22s var(--ease),box-shadow .22s var(--ease);
+}
+.app-body .muted{color:#4d6684;opacity:1}
+.app-body .primary{
+  background:var(--primary);color:#fff;border:none;
+  border-radius:999px;padding:11px 18px;font-weight:700;
+  box-shadow:0 6px 18px var(--glow);
+}
+.app-body .secondary{
+  background:rgba(205,220,245,.6);color:#1a2f4d;
+  border:1px solid rgba(170,195,225,.5);border-radius:999px;padding:10px 15px;font-weight:600;
+}
+
+#lock-screen{
+  position:absolute;inset:0;z-index:9000;
+  background:
+    radial-gradient(circle at 20% 18%,rgba(186,230,253,.45),transparent 42%),
+    radial-gradient(circle at 82% 75%,rgba(196,181,253,.38),transparent 45%),
+    linear-gradient(165deg,rgba(116,188,255,.78),rgba(55,94,214,.84)),#173578;
+  backdrop-filter:blur(36px) saturate(180%);
+  -webkit-backdrop-filter:blur(36px) saturate(180%);
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  padding:64px 24px 36px;
+  transition:transform .62s var(--ease),opacity .45s var(--ease),filter .45s var(--ease);
+}
+#lock-screen.unlocked{
+  transform:translateY(-104%) scale(.98);
+  opacity:0;
+  pointer-events:none;
+}
+.pixel-lock-top{
+  width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.pixel-lock-glance{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;
+  background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.35);
+  backdrop-filter:blur(16px);
+  font-size:12px;font-weight:600;color:#fff;
+  box-shadow:0 6px 20px rgba(10,25,65,.14);
+}
+.pixel-lock-glance i{color:#ffe66d}
+.pixel-lock-clock{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:4px 0 2px;direction:ltr;
+}
+.pixel-lock-clock span{
+  font-size:74px;font-weight:200;line-height:.92;letter-spacing:-3px;
+  color:#fff;text-shadow:0 8px 28px rgba(10,25,70,.22);
+}
+.pixel-lock-user{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 12px 5px 6px;border-radius:999px;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.28);
+}
+.lock-avatar{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-size:13px;font-weight:800;color:#071b38;
+  background:linear-gradient(145deg,#bae6fd,#60a5fa);
+}
+.lock-user-name{font-size:12.5px;font-weight:700;color:#fff}
+.lock-unlock-area{
+  width:100%;display:flex;flex-direction:column;align-items:center;
+}
+.lock-hint{font-size:12px;font-weight:600;color:rgba(255,255,255,.9);text-align:center;margin-bottom:4px}
+.pin-dots{display:flex;justify-content:center;gap:11px;margin:8px 0 12px}
+.pin-dots i{width:10px;height:10px;border:1.5px solid rgba(255,255,255,.85);border-radius:50%;transition:.22s var(--bounce)}
+.pin-dots i.fill{background:#fff;transform:scale(1.22);box-shadow:0 0 10px rgba(255,255,255,.7)}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:274px}
+.pinpad button{
+  height:54px;border-radius:50%;
+  background:rgba(255,255,255,.17);color:#fff;font-size:21px;font-weight:500;
+  border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(12px);
+  box-shadow:0 6px 18px rgba(10,25,65,.12);
+}
+.pinpad button:active{background:rgba(255,255,255,.36);transform:scale(.91)}
+.pixel-lock-footer{
+  width:100%;display:flex;justify-content:space-between;align-items:center;
+  padding:0 12px;margin-top:6px;
+}
+.pixel-lock-shortcut{
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+  display:grid;place-items:center;color:#fff;font-size:14px;
+}
+.pixel-lock-pill{
+  width:110px;height:4px;border-radius:999px;background:rgba(255,255,255,.65);
+}
+
+.setup{
+  position:absolute;inset:0;z-index:100000;
+  background:linear-gradient(155deg,#9ed2ff,#5c9aff 50%,#8e7cf5);
+  backdrop-filter:blur(30px);display:grid;place-items:center;padding:18px;
+}
+.setup-card{
+  width:min(392px,94%);max-height:92%;overflow:auto;padding:24px;
+  border-radius:32px;
+  background:rgba(255,255,255,.88);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 30px 90px rgba(10,40,90,.28);
+  backdrop-filter:blur(40px);color:#12243e;
+}
+.setup-step{display:none;animation:slideIn .35s var(--ease)}
+.setup-step.active{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.setup h1{font-size:24px;margin-bottom:6px;font-weight:800}
+.setup .muted{opacity:.8;font-size:12.5px;line-height:1.75;color:#3d5573}
+.field{margin-top:13px}
+.field label{display:block;font-size:11px;opacity:.75;margin-bottom:5px;font-weight:700}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;border-radius:16px;
+  border:1px solid rgba(160,185,220,.7);background:rgba(255,255,255,.85);
+  color:#10243f;outline:none;
+}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.option{
+  padding:13px;border:1.5px solid rgba(160,185,220,.65);border-radius:20px;
+  background:rgba(255,255,255,.65);text-align:center;font-size:13px;font-weight:600;
+  transition:.2s;cursor:pointer;
+}
+.option.active{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);background:rgba(66,133,244,.12)}
+.setup-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.setup .primary{
+  border:0;border-radius:999px;padding:12px 20px;
+  background:var(--primary);color:#fff;font-weight:800;
+  box-shadow:0 6px 20px var(--glow);
+}
+.setup .secondary{
+  border:1px solid rgba(160,185,220,.65);border-radius:999px;
+  padding:12px 18px;background:rgba(255,255,255,.7);color:#1a2f4d;font-weight:600;
+}
+.progress{height:7px;border-radius:999px;background:rgba(160,185,220,.35);overflow:hidden;margin:14px 0}
+.progress i{display:block;height:100%;width:0;background:var(--primary);transition:.4s;border-radius:999px}
+.logs{font:11px var(--mono);line-height:1.9;color:#1a66cc;min-height:80px}
+
+#boot-sequence,#shutdown-sequence{
+  position:absolute;inset:0;z-index:200000;background:#05080f;
+  display:grid;place-items:center;overflow:hidden;opacity:1;transition:opacity .7s ease;
+}
+#boot-sequence.hidden,#shutdown-sequence.hidden{display:none}
+.boot-core{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;width:100%}
+.boot-s,.boot-word,.boot-powered,.boot-final{position:absolute;opacity:0;color:#fff}
+.boot-s,.boot-final{
+  font:700 40px/1.2 var(--sans);
+  letter-spacing:0;
+  text-shadow:0 0 24px var(--primary),0 0 60px var(--glow);
+}
+.boot-word{
+  font:700 32px/1.2 var(--sans);letter-spacing:.3px;
+  text-shadow:0 0 20px var(--primary),0 0 50px var(--glow);
+}
+.boot-word .accent{color:var(--primary)}
+.boot-powered{display:none}
+.boot-s{animation:s35BootS 25s linear forwards}
+.boot-word{animation:s35BootWord 25s linear forwards}
+.boot-final{font-size:31px;animation:s35BootFinal 25s linear forwards}
+.boot-powered{animation:none}
+.boot-loader{position:absolute;bottom:12%;width:140px;height:4px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
+.boot-loader i{display:block;width:0;height:100%;background:var(--primary);box-shadow:0 0 14px var(--glow);animation:s35BootLoader 25s linear forwards}
+.boot-skip{
+  position:absolute;bottom:6%;padding:8px 18px;border-radius:999px;
+  background:rgba(255,255,255,.14);color:rgba(255,255,255,.9);
+  border:1px solid rgba(255,255,255,.24);font-size:11.5px;font-weight:600;z-index:200001;
+}
+@keyframes s35BootS{
+  0%,19%{opacity:1;transform:scale(1)}
+  20%,100%{opacity:0;transform:scale(.94)}
+}
+@keyframes s35BootWord{
+  0%,19%{opacity:0;transform:scale(.94)}
+  20%,21%{opacity:1;transform:scale(1)}
+  22%,59%{opacity:1;transform:scale(1)}
+  60%,100%{opacity:0;transform:scale(.96)}
+}
+@keyframes s35BootFinal{
+  0%,59%{opacity:0;transform:scale(.94)}
+  60%,62%{opacity:1;transform:scale(1)}
+  63%,100%{opacity:1;transform:scale(1)}
+}
+@keyframes s35BootPowered{from{opacity:0}to{opacity:0}}
+@keyframes s35BootLoader{to{width:100%}}
+.shutdown-word{
+  font:900 44px/1 var(--sans);letter-spacing:1.5px;color:#fff;
+  text-shadow:0 0 22px var(--primary),0 0 55px var(--glow);
+  animation:shutdown 2.1s ease forwards;
+}
+.shutdown-sub{font:500 11.5px var(--sans);color:rgba(255,255,255,.72);opacity:0;animation:fadeSub .65s .3s forwards}
+@keyframes shutdown{0%{opacity:0;transform:scale(1.12)}18%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(.82)}}
+@keyframes fadeSub{to{opacity:1}}
+
+.overlay-screen{
+  position:absolute;inset:0;z-index:9999;background:#070c16;
+  display:flex;flex-direction:column;align-items:center;padding:22px;color:#fff;overflow:auto;
+}
+.rec-btn{
+  width:100%;padding:13px 16px;margin:5px 0;
+  background:rgba(24,36,24,.92);color:#a7f3d0;
+  border:1px solid rgba(52,211,153,.35);border-radius:18px;text-align:start;font-size:13.5px;font-weight:600;
+}
+#toast-container{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);z-index:120000;display:flex;flex-direction:column;gap:7px}
+.toast{
+  padding:10px 18px;border-radius:999px;
+  background:rgba(16,22,36,.92);border:1px solid rgba(255,255,255,.22);
+  font-size:12px;font-weight:600;white-space:nowrap;backdrop-filter:blur(14px);
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+  animation:toastIn .28s var(--bounce);
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+
+.task-overlay{
+  position:absolute;inset:0;z-index:9200;
+  background:rgba(10,16,28,.92);backdrop-filter:blur(28px);
+  padding:52px 14px 60px;
+}
+.task-cards{display:flex;gap:12px;overflow-x:auto;padding:10px 0 20px}
+.task-card{
+  min-width:186px;background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:12px;
+}
+.task-thumb{
+  height:140px;border-radius:18px;
+  background:linear-gradient(145deg,#1d3152,#0a1120);
+  display:grid;place-items:center;font-size:38px;color:var(--primary);margin:8px 0;
+}
+
+.native-app{text-align:center;padding:12px 2px}
+.native-art{
+  width:96px;height:96px;border-radius:30px;margin:14px auto;
+  display:grid;place-items:center;font-size:44px;font-weight:800;color:#fff;
+  background:linear-gradient(145deg,#7cc6ff,#4285f4);
+  box-shadow:0 14px 32px rgba(30,85,175,.28);
+}
+.dial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dial-grid button{
+  height:52px;border:0;border-radius:50%;
+  background:rgba(205,224,248,.75);color:#173252;font-size:20px;font-weight:600;
+}
+.big-clock{font-size:46px;margin:24px;font-weight:300;letter-spacing:-1px}
+.piano-keyboard{display:flex;height:170px;gap:4px;margin-top:20px}
+.piano-key{flex:1;background:#fff;color:#111;border-radius:0 0 14px 14px;display:flex;align-items:end;justify-content:center;padding-bottom:8px;font-size:11px;font-weight:700}
+.term{font:12.5px var(--mono);color:#7dd3fc;white-space:pre-wrap}
+.term-input{background:transparent;border:0;outline:0;color:#fff;flex:1;font:12.5px var(--mono)}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center}
+.cal-day-hdr{font-size:10.5px;font-weight:700;color:#4d6684;padding:4px 0}
+.cal-cell{
+  aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;background:rgba(255,255,255,.65);border:1px solid rgba(170,195,225,.45);
+  position:relative;color:#14233a;
+}
+.cal-cell.muted-day{opacity:.4}
+.cal-cell.today{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
+.cal-cell.selected{background:var(--primary);color:#fff;border-color:transparent}
+.cal-dot{width:5px;height:5px;border-radius:50%;background:#ef4444;margin-top:2px}
+.cal-cell.selected .cal-dot{background:#fff}
+
+.dl-drop{
+  border:2px dashed rgba(66,133,244,.45);border-radius:24px;
+  padding:26px 16px;text-align:center;margin:12px 0;
+  background:rgba(66,133,244,.07);transition:.25s;
+}
+.dl-drop.drag{border-color:var(--primary);background:rgba(66,133,244,.14)}
+.dl-list .card{display:flex;align-items:center;gap:10px;justify-content:space-between}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{
+  padding:7px 13px;border-radius:999px;font-size:11.5px;font-weight:700;
+  background:rgba(66,133,244,.12);color:#13325c;border:1px solid rgba(66,133,244,.25);
+}
+.chip.active{background:var(--primary);color:#fff;border-color:transparent}
+.mono-box{
+  font:11.5px var(--mono);background:#0c1424;color:#93c5fd;
+  padding:12px;border-radius:18px;white-space:pre-wrap;word-break:break-word;
+  border:1px solid rgba(96,165,250,.28);text-align:start;direction:ltr;
+}
+.gravity-arena{
+  position:relative;width:100%;height:260px;border-radius:24px;
+  background:radial-gradient(circle at 50% 30%,#1d345c,#080e1c);
+  overflow:hidden;border:1px solid rgba(66,133,244,.38);margin:8px 0;
+}
+.gravity-orb{
+  position:absolute;width:48px;height:48px;border-radius:18px;
+  display:grid;place-items:center;color:#fff;font-size:19px;
+  box-shadow:0 8px 20px rgba(0,0,0,.42);cursor:pointer;
+  border:1px solid rgba(255,255,255,.5);
+}
+.portal-pill{
+  position:fixed;bottom:14px;left:14px;z-index:300000;
+  background:rgba(16,24,42,.92);color:#fff;border:1px solid rgba(255,255,255,.24);
+  padding:8px 14px;border-radius:999px;font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:8px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(16px);
+}
+@media(max-width:480px){.portal-pill{display:none}}
+
+/* Theme Studio Specific Styles */
+.theme-swatch-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;
+}
+.theme-swatch{
+  height:44px;border-radius:16px;border:2px solid rgba(255,255,255,.8);
+  display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;
+  box-shadow:0 6px 14px rgba(0,0,0,.15);cursor:pointer;
+  transition:transform .22s var(--bounce),box-shadow .22s ease;
+}
+.theme-swatch:hover{transform:scale(1.06)}
+.theme-swatch.active{box-shadow:0 0 0 3px var(--primary),0 8px 18px rgba(0,0,0,.22)}
+.wall-preset{
+  height:68px;border-radius:18px;padding:8px;display:flex;align-items:flex-end;
+  color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.5);
+  border:2px solid rgba(255,255,255,.8);cursor:pointer;
+  transition:transform .24s var(--bounce);
+}
+.wall-preset:hover{transform:translateY(-2px)}
+.wall-preset.active{box-shadow:0 0 0 3px var(--primary)}
+
+@media(max-height:760px){
+  .pixel-card{height:96px}
+  .pixel-temp{font-size:32px}
+  .pixel-lock-clock span{font-size:60px}
+  .pinpad button{height:48px}
+  .app-page{gap:10px 7px}
+  .app-icon{width:54px;height:54px;font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="boot-sequence">
+  <div class="boot-core">
+    <div class="boot-s">S</div>
+    <div class="boot-word"><span class="accent">S35</span> Pro</div>
+    <div class="boot-final">sepehr OS</div>
+  </div>
+  <div class="boot-loader"><i></i></div>
+  <button class="boot-skip" onclick="skipBootSequence()">Boot faster ⏭</button>
+</div>
+<div id="shutdown-sequence" class="hidden">
+  <div class="boot-core">
+    <div class="shutdown-word">S35 Pro</div>
+    <div class="shutdown-sub">Powering off S35 Pro...</div>
+  </div>
+</div>
+
+<div id="phone-container">
+  <div id="setup-wizard-overlay" class="setup hidden">
+    <div class="setup-card">
+      <div id="setup1" class="setup-step active">
+        <h1>S35 Pro</h1>
+        <p class="muted">Welcome to S35 Pro Pixel Quantum experience. Choose your language.</p>
+        <div class="options">
+          <div class="option active" onclick="chooseLocale('fa',this)">🇮🇷<br>فارسی<br><small>RTL</small></div>
+          <div class="option" onclick="chooseLocale('en',this)">🇬🇧<br>English<br><small>LTR</small></div>
+        </div>
+        <div class="field">
+          <label>More languages</label>
+          <select onchange="chooseLocale(this.value,this)">
+            <option value="fa">فارسی</option><option value="en">English</option>
+            <option value="ar">العربية</option><option value="de">Deutsch</option>
+            <option value="fr">Français</option><option value="es">Español</option>
+            <option value="tr">Türkçe</option><option value="ru">Русский</option>
+            <option value="ja">日本語</option><option value="zh">中文</option>
+          </select>
+        </div>
+      </div>
+      <div id="setup2" class="setup-step">
+        <h1 data-i18n="personal">Personalization</h1>
+        <p class="muted">Configure your S35 Pro identity.</p>
+        <div class="field"><label>User Name</label><input id="setup-name" placeholder="Sepehr"></div>
+        <div class="field"><label>Device Hostname</label><input id="setup-hostname" placeholder="s35-pro"></div>
+        <div class="field">
+          <label>Avatar</label>
+          <div class="options">
+            <div class="option active" onclick="pickAvatar('S',this)">S</div>
+            <div class="option" onclick="pickAvatar('🚀',this)">🚀</div>
+            <div class="option" onclick="pickAvatar('🌌',this)">🌌</div>
+            <div class="option" onclick="pickAvatar('🤖',this)">🤖</div>
+          </div>
+        </div>
+      </div>
+      <div id="setup3" class="setup-step">
+        <h1>Security</h1>
+        <p class="muted">Choose how S35 Pro unlocks.</p>
+        <div class="options">
+          <div class="option active" onclick="securityMode('pin',this)">🔢<br>PIN Lock</div>
+          <div class="option" onclick="securityMode('direct',this)">⚡<br>Direct Unlock</div>
+        </div>
+        <div class="field" id="setup-pin-field"><label>4-digit PIN</label><input id="setup-pin" maxlength="4" inputmode="numeric" placeholder="1234"></div>
+      </div>
+      <div id="setup4" class="setup-step">
+        <h1>Performance & Pixel Theme</h1>
+        <div class="options">
+          <div class="option active" data-accent="cyan" onclick="chooseAccent('cyan',this)">Pixel Sky</div>
+          <div class="option" data-accent="purple" onclick="chooseAccent('purple',this)">Lilac Mist</div>
+          <div class="option" data-accent="green" onclick="chooseAccent('green',this)">Mint Sage</div>
+          <div class="option" data-accent="orange" onclick="chooseAccent('orange',this)">Apricot Glow</div>
+        </div>
+        <div class="field">
+          <label>Performance Mode</label>
+          <select id="setup-performance"><option>Ultra</option><option>Balanced</option><option>Battery Saver</option></select>
+        </div>
+      </div>
+      <div id="setup5" class="setup-step">
+        <h1>Initializing S35 Pro...</h1>
+        <div class="progress"><i id="setup-progress"></i></div>
+        <div id="setup-logs" class="logs"></div>
+      </div>
+      <div class="setup-actions">
+        <button id="setup-back" class="secondary" onclick="setupPrev()">Back</button>
+        <button id="setup-next" class="primary" onclick="setupNext()">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dynamicIsland" class="dynamic-island" onclick="toggleIsland()">
+    <span id="islandText">S35 Pro</span><span id="islandDot">●</span>
+    <div id="islandControls" class="hidden">
+      <div style="display:flex;gap:14px;align-items:center">
+        <i class="fa-solid fa-backward" onclick="event.stopPropagation();openApp('timetravel')"></i>
+        <i class="fa-solid fa-play" onclick="event.stopPropagation();playSound('boot')"></i>
+        <i class="fa-solid fa-wand-magic-sparkles" onclick="event.stopPropagation();openApp('appfusion')"></i>
+      </div>
+      <small id="islandSub" style="font-size:10px;opacity:.78">S35 Pro Quantum Core Active</small>
+    </div>
+  </div>
+  <div class="status-bar" onclick="toggleControlCenter()">
+    <span id="status-time">00:00</span>
+    <span><i id="bootloader-status-icon" class="fa-solid fa-lock"></i>　<i class="fa-solid fa-wifi"></i>　🔋</span>
+  </div>
+
+  <div id="control-center">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 data-i18n="control">Control Center</h2>
+      <button class="secondary" style="width:34px;height:34px;border-radius:50%;font-size:16px;padding:0" onclick="toggleControlCenter()">×</button>
+    </div>
+    <div class="cc-grid">
+      <div class="cc-card active">📶 <span>Wi‑Fi 6E<br><small>Connected</small></span></div>
+      <div class="cc-card active">ᛒ <span>Bluetooth<br><small>On</small></span></div>
+      <div class="cc-card" id="cc-xray-card" onclick="toggleXRayUI()">🩻 <span>UI X-Ray<br><small id="cc-xray-state">Off</small></span></div>
+      <div class="cc-card active">⚡ <span>Performance<br><small id="cc-performance">Ultra</small></span></div>
+      <div class="cc-card" id="cc-focus-card" onclick="toggleFocusAura()">🧘 <span>Focus Aura<br><small id="cc-focus-state">Off</small></span></div>
+      <div class="cc-card" onclick="toggleControlCenter();openApp('theme')">🎨 <span>Theme Studio<br><small>Customize</small></span></div>
+    </div>
+  </div>
+
+  <div class="edge-handle" onclick="toggleEdgePanel()"></div>
+  <div id="edge-panel">
+    <b style="margin-bottom:4px">S35 Pro Tools</b>
+    <button class="edge-btn" onclick="toggleEdgePanel();openApp('sephrstore')">🛍 SepehrStore</button>
+    <button class="edge-btn" onclick="toggleEdgePanel();openApp('theme')">🎨 Theme Studio</button>
+    <button class="edge-btn" onclick="toggleEdgePanel();openApp('timetravel')">⏳ Time-Travel OS</button>
+    <button class="edge-btn" onclick="toggleEdgePanel();openApp('appfusion')">🧬 App Fusion Lab</button>
+    <button class="edge-btn" onclick="toggleEdgePanel();openApp('sonicos')">🎵 Sonic OS Telemetry</button>
+    <button class="edge-btn" onclick="powerCommand('reboot')">↻ Reboot System</button>
+    <button class="edge-btn" onclick="powerCommand('recovery')">🛠 Recovery</button>
+    <button class="edge-btn" onclick="powerCommand('odin')">⇩ Downloader / Odin</button>
+    <button id="edge-install" class="edge-btn hidden" onclick="installPWA()">⬇ Install S35 Pro App</button>
+    <button class="edge-btn" onclick="powerCommand('poweroff')">⏻ Shut Down</button>
+  </div>
+
+  <div id="home-screen">
+    <div class="pixel-glance" onclick="openApp('calendar')">
+      <div class="pixel-glance-main">
+        <div class="pixel-glance-date" id="pixel-glance-date">Monday, Dec 7</div>
+        <div class="pixel-glance-sub">
+          <i class="fa-solid fa-sun"></i>
+          <span>22° · Tehran</span>
+          <span>•</span>
+          <span id="widget-time">00:00</span>
+        </div>
+      </div>
+      <div class="pixel-glance-pill">At a Glance</div>
+    </div>
+
+    <div class="pixel-widget-grid">
+      <div class="pixel-card" onclick="openApp('weather')">
+        <div class="pixel-card-top">
+          <span>Tehran</span>
+          <i class="fa-solid fa-sun" style="color:#ffe66d;font-size:16px"></i>
+        </div>
+        <div class="pixel-weather-row">
+          <div class="pixel-temp">22°</div>
+          <div class="pixel-weather-meta">Sunny<br>H:26° L:14°</div>
+        </div>
+      </div>
+      <div class="pixel-card" onclick="openApp('biorhythm')">
+        <div class="pixel-card-top">
+          <span>S35 Pro</span>
+          <i class="fa-solid fa-sparkles" style="color:#a7f3d0"></i>
+        </div>
+        <div>
+          <div class="pixel-aura-title" id="bio-rhythm-badge">Pixel Daylight</div>
+          <div class="pixel-aura-sub" id="widget-date">Quantum Core</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Mode Bar -->
+    <div id="edit-mode-bar" class="edit-mode-bar">
+      <span><i class="fa-solid fa-arrows-up-down-left-right" style="margin-inline-end:6px;color:#38bdf8"></i>حالت جابه‌جایی و حذف اپ‌ها</span>
+      <button style="background:var(--primary);color:#fff;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800" onclick="exitEditMode()">انجام شد ✓</button>
+    </div>
+
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div id="desktop-pages"></div>
+      <div id="pageIndicator" class="page-indicator"></div>
+    </div>
+    <div id="dockBar" class="dock-bar"></div>
+  </div>
+
+  <div id="app-container"></div>
+
+  <div id="lock-screen">
+    <div class="pixel-lock-top">
+      <div class="pixel-lock-glance">
+        <i class="fa-solid fa-sun"></i>
+        <span id="lock-date">Monday, Dec 7</span>
+        <span>· 22°</span>
+      </div>
+      <div class="pixel-lock-clock" id="lock-time">
+        <span id="lock-hour">00</span>
+        <span id="lock-min">00</span>
+      </div>
+      <div class="pixel-lock-user">
+        <div id="lock-avatar" class="lock-avatar">S</div>
+        <div id="lock-user-name" class="lock-user-name">Sepehr</div>
+      </div>
+    </div>
+
+    <div class="lock-unlock-area">
+      <div id="pinTitle" class="lock-hint">برای باز کردن S35 Pro، PIN را وارد کنید</div>
+      <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+      <div class="pinpad">
+        <button onclick="pinKey(1)">1</button><button onclick="pinKey(2)">2</button><button onclick="pinKey(3)">3</button>
+        <button onclick="pinKey(4)">4</button><button onclick="pinKey(5)">5</button><button onclick="pinKey(6)">6</button>
+        <button onclick="pinKey(7)">7</button><button onclick="pinKey(8)">8</button><button onclick="pinKey(9)">9</button>
+        <button></button><button onclick="pinKey(0)">0</button><button onclick="pinBackspace()">⌫</button>
+      </div>
+    </div>
+
+    <div class="pixel-lock-footer">
+      <button class="pixel-lock-shortcut" onclick="showToast('چراغ قوه مجازی روشن شد 🔦')"><i class="fa-solid fa-bolt"></i></button>
+      <div class="pixel-lock-pill"></div>
+      <button class="pixel-lock-shortcut" onclick="unlockPhone()"><i class="fa-solid fa-lock-open"></i></button>
+    </div>
+  </div>
+
+  <div id="poweroff-screen" class="overlay-screen hidden">
+    <div style="font-size:72px;margin-top:38%" onclick="turnOnDevice()">⏻</div>
+    <p class="muted" style="margin-top:12px">S35 Pro Off — Tap to Power On</p>
+  </div>
+  <div id="recovery-screen" class="overlay-screen hidden">
+    <h2 style="margin-bottom:16px">S35 Pro Touch Recovery</h2>
+    <button class="rec-btn" onclick="toggleBootloader()">🔑 <span id="bl-unlock-btn">Unlock Bootloader</span></button>
+    <button class="rec-btn" onclick="rebootSystem()">1. Reboot System Now</button>
+    <button class="rec-btn" onclick="openDownloadMode()">2. Bootloader / Download</button>
+    <button class="rec-btn" onclick="openDiagnostics()">3. Touch & Graphics Diagnostic</button>
+    <button class="rec-btn" onclick="wipeData()">4. Factory Reset</button>
+    <button class="rec-btn" onclick="recAction('Repair VFS')">5. Repair VFS File System</button>
+    <button class="rec-btn" onclick="powerOffDevice()">6. Power Off</button>
+  </div>
+  <div id="odin-screen" class="overlay-screen hidden" style="background:#041120">
+    <h2 style="color:var(--primary)">S35 PRO DOWNLOAD / ODIN MODE</h2>
+    <p class="muted">Virtual Web OS package manager</p>
+    <input type="file" id="odinZipInput" accept=".zip" onchange="flashZipPackage(event)" style="margin:16px 0">
+    <input type="file" id="odinHtmlInput" accept=".html" onchange="flashHtmlPackage(event)">
+    <pre id="odinLog" style="width:100%;margin-top:16px;white-space:pre-wrap;color:#7dd3fc;font-size:12px"></pre>
+    <button class="primary" style="margin-top:12px" onclick="rebootSystem()">Cancel & Reboot</button>
+  </div>
+  <div id="toast-container"></div>
+  <div id="task-manager" class="task-overlay hidden"></div>
+  <div class="nav-bar">
+    <div class="nav-btn" onclick="openTaskManager()">■</div>
+    <div class="nav-btn" onclick="goHome()">●</div>
+    <div class="nav-btn" onclick="backAction()">‹</div>
+  </div>
+</div>
+
+<div class="portal-pill" id="portal-pill">
+  <span>🌀 S35 Pro Tab Portal</span>
+  <button style="background:var(--primary);color:#fff;padding:4px 10px;border-radius:999px;font-weight:700" onclick="PortalBridge.broadcastState()">Sync Tabs</button>
+</div>
+
+<script>
+"use strict";
+
+/* ===== Core State & Storage ===== */
+class StorageEngine{
+  static get(k,f=null){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}}
+  static set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+  static raw(k,f=null){try{return localStorage.getItem(k)??f}catch(e){return f}}
+  static rawSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  static remove(k){try{localStorage.removeItem(k)}catch(e){}}
+}
+
+const defaultState={
+  locale:"fa",name:"Sepehr",hostname:"s35-pro",avatar:"S",
+  security:"pin",pin:"",lockEnabled:true,accent:"cyan",
+  performance:"Ultra",homeWallpaper:"",lockWallpaper:"",homeGradient:"",
+  volume:80,brightness:100,sound:true,
+  bioAdaptive:true,sonicTelemetry:false,xrayUI:false,focusAura:false,
+  iconRadius:21,iconSize:58,glassBlur:42,neonMode:false,
+  dockIds:["sephrstore","sepehrai","theme","settings"],
+  appOrder:[]
+};
+let state=Object.assign({},defaultState,StorageEngine.get("sepehr_system",{}));
+let isBootloaderUnlocked=StorageEngine.raw("sepehr_bl_unlocked","false")==="true";
+let setupPage=1,setupSecurity=state.security||"pin",setupAccent=state.accent||"cyan",setupAvatar=state.avatar||"S",installPrompt=null;
+let __pinBuffer="";
+let __bootRunning=false;
+let __editMode=false;
+
+const L={
+  fa:{personal:"شخصی‌سازی",control:"مرکز کنترل",settings:"تنظیمات",files:"فایل‌ها",notes:"یادداشت‌ها",terminal:"ترمینال",ai:"S35 AI",piano:"پیانو",recovery:"ریکاوری"},
+  en:{personal:"Personalization",control:"Control Center",settings:"Settings",files:"Files",notes:"Notes",terminal:"Terminal",ai:"S35 AI",piano:"Piano",recovery:"Recovery"}
+};
+const accents={
+  cyan:["#4285f4","rgba(66,133,244,.32)"],
+  purple:["#9b72f2","rgba(155,114,242,.32)"],
+  green:["#22c55e","rgba(34,197,94,.32)"],
+  orange:["#f59e0b","rgba(245,158,11,.32)"],
+  rose:["#f43f5e","rgba(244,63,94,.32)"],
+  teal:["#14b8a6","rgba(20,184,166,.32)"],
+  indigo:["#6366f1","rgba(99,102,241,.32)"],
+  amber:["#eab308","rgba(234,179,8,.32)"]
+};
+const themeWallpapers=[
+  {id:"pixel_sky",name:"Pixel Sky",grad:"linear-gradient(155deg,#a9d8ff 0%,#6ea6ff 38%,#5e7ef8 72%,#9e8bf7 100%)"},
+  {id:"aurora_mint",name:"Aurora Mint",grad:"linear-gradient(155deg,#34d399 0%,#059669 45%,#0f172a 100%)"},
+  {id:"sunset_pulse",name:"Sunset Pulse",grad:"linear-gradient(155deg,#ff9a9e 0%,#fecfef 42%,#6a11cb 100%)"},
+  {id:"cyber_midnight",name:"Cyber Night",grad:"linear-gradient(155deg,#0f172a 0%,#1e1b4b 52%,#4c1d95 100%)"},
+  {id:"ocean_abyss",name:"Ocean Glass",grad:"linear-gradient(155deg,#38bdf8 0%,#2563eb 50%,#1e3a8a 100%)"},
+  {id:"peach_glow",name:"Peach Velvet",grad:"linear-gradient(155deg,#fbc2eb 0%,#a6c1ee 50%,#5f72bd 100%)"}
+];
+
+/* ===== SepehrStore Embedded HTML ===== */
+const SEPEHR_STORE_HTML = `<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sepehr Store · Official App Store</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8fafd;
+  --surface:#ffffff;
+  --surface-2:#eff4fb;
+  --surface-3:#e3ecf8;
+  --text:#1f1f1f;
+  --text-sub:#5f6368;
+  --border:#e0e6ef;
+  --play-green:#01875f;
+  --play-green-hover:#017350;
+  --play-green-soft:#e6f4ea;
+  --play-blue:#1a73e8;
+  --shadow-sm:0 1px 3px rgba(60,64,67,.12),0 1px 2px rgba(60,64,67,.08);
+  --shadow-md:0 6px 20px rgba(60,64,67,.14);
+  --shadow-lg:0 20px 50px rgba(15,23,42,.22);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Plus Jakarta Sans",sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:76px}
+
+.play-header{
+  position:sticky;top:0;z-index:60;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.header-top{
+  max-width:1180px;margin:0 auto;
+  padding:12px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.play-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:none}
+.play-prism{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,#00c853 0%,#00b0ff 50%,#ff4081 100%);
+  display:grid;place-items:center;color:#fff;font-size:18px;
+  box-shadow:0 4px 12px rgba(1,135,95,.25);
+}
+.play-brand-name{font-size:19px;font-weight:800;letter-spacing:-.4px;color:#202124}
+.play-brand-name span{color:var(--play-green)}
+
+.play-search{
+  flex:1;max-width:560px;position:relative;display:flex;align-items:center;
+}
+.play-search i{position:absolute;left:16px;color:var(--text-sub);font-size:15px}
+.play-search input{
+  width:100%;height:44px;padding:0 18px 0 44px;
+  border-radius:999px;border:1px solid transparent;
+  background:var(--surface-2);color:var(--text);font-size:14px;outline:none;
+  transition:.22s var(--ease);
+}
+.play-search input:focus{
+  background:#fff;border-color:var(--border);box-shadow:var(--shadow-sm);
+}
+
+.header-tools{display:flex;align-items:center;gap:8px;flex:none}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;border:none;
+  background:transparent;color:var(--text-sub);font-size:16px;
+  display:grid;place-items:center;cursor:pointer;transition:.2s;
+}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.avatar-pill{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--play-green);color:#fff;font-weight:800;font-size:14px;
+  display:grid;place-items:center;border:none;
+}
+
+.play-tabs{
+  max-width:1180px;margin:0 auto;
+  padding:0 18px;display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;
+}
+.play-tabs::-webkit-scrollbar{display:none}
+.play-tab{
+  position:relative;padding:10px 4px 12px;border:none;background:none;
+  font-size:13.5px;font-weight:700;color:var(--text-sub);cursor:pointer;white-space:nowrap;
+}
+.play-tab.active{color:var(--play-green)}
+.play-tab.active::after{
+  content:"";position:absolute;bottom:0;inset-inline:0;height:3px;
+  border-radius:3px 3px 0 0;background:var(--play-green);
+}
+
+.container{max-width:1180px;margin:0 auto;padding:18px}
+
+.featured-banner{
+  border-radius:24px;padding:24px;margin-bottom:24px;
+  background:linear-gradient(125deg,#01875f 0%,#0b57d0 100%);
+  color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+  box-shadow:var(--shadow-md);position:relative;overflow:hidden;
+}
+.featured-banner::after{
+  content:"";position:absolute;width:260px;height:260px;border-radius:50%;
+  background:rgba(255,255,255,.1);right:-50px;bottom:-90px;pointer-events:none;
+}
+.featured-tag{
+  display:inline-block;padding:4px 11px;border-radius:8px;
+  background:rgba(255,255,255,.2);font-size:11px;font-weight:700;margin-bottom:8px;
+}
+.featured-banner h1{font-size:22px;font-weight:800;margin-bottom:6px}
+.featured-banner p{font-size:13.5px;opacity:.92;max-width:560px;line-height:1.65}
+.featured-metrics{display:flex;gap:12px}
+.metric-box{
+  background:rgba(255,255,255,.16);backdrop-filter:blur(10px);
+  border-radius:16px;padding:12px 16px;text-align:center;min-width:104px;
+}
+.metric-box b{display:block;font-size:20px;font-weight:800}
+.metric-box span{font-size:11px;opacity:.88}
+
+.sec-title{
+  display:flex;justify-content:space-between;align-items:center;
+  margin:8px 0 14px;
+}
+.sec-title h2{font-size:17px;font-weight:800;color:#202124}
+.sec-sub{font-size:12px;color:var(--text-sub)}
+
+.apps-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+  gap:14px;
+}
+.play-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:14px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:transform .2s var(--ease),box-shadow .22s var(--ease);
+}
+.play-card:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-md);
+}
+.play-rank{
+  font-size:13px;font-weight:700;color:var(--text-sub);width:18px;text-align:center;flex:none;
+}
+.play-app-icon{
+  width:62px;height:62px;border-radius:16px;flex:none;
+  display:grid;place-items:center;font-size:26px;color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.15);
+}
+.play-app-info{flex:1;min-width:0}
+.play-app-title{
+  font-size:15px;font-weight:700;color:#202124;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.play-app-dev{font-size:12px;color:var(--text-sub);margin-top:2px}
+.play-app-meta{
+  display:flex;align-items:center;gap:8px;margin-top:5px;
+  font-size:11.5px;color:var(--text-sub);font-weight:600;
+}
+.play-install-btn{
+  padding:8px 18px;border-radius:999px;border:none;
+  background:var(--play-green-soft);color:var(--play-green);
+  font-size:12.5px;font-weight:800;cursor:pointer;flex:none;
+  transition:.2s;
+}
+.play-install-btn:hover{background:#d2ebd9}
+.play-install-btn.installed{background:var(--surface-2);color:var(--text-sub)}
+
+.skeleton{
+  height:92px;border-radius:20px;background:linear-gradient(90deg,#eef2f7,#f8fafd,#eef2f7);
+  background-size:200% 100%;animation:shimmer 1.2s infinite linear;border:1px solid var(--border);
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(15,23,42,.52);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.overlay.open{display:flex}
+.detail-sheet{
+  width:min(760px,100%);max-height:92vh;overflow-y:auto;
+  background:#fff;border-radius:28px;box-shadow:var(--shadow-lg);
+  animation:sheetUp .28s var(--ease);
+}
+@keyframes sheetUp{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+
+.detail-topbar{
+  position:sticky;top:0;z-index:10;background:rgba(255,255,255,.95);
+  backdrop-filter:blur(10px);padding:14px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.detail-body{padding:22px}
+.detail-hero{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.detail-icon{
+  width:84px;height:84px;border-radius:22px;flex:none;
+  display:grid;place-items:center;font-size:36px;color:#fff;
+  box-shadow:0 10px 24px rgba(0,0,0,.18);
+}
+.detail-titles{flex:1;min-width:200px}
+.detail-titles h2{font-size:22px;font-weight:800;color:#202124}
+.detail-dev{color:var(--play-green);font-weight:700;font-size:13.5px;margin-top:3px}
+.detail-sub{font-size:12px;color:var(--text-sub);margin-top:4px}
+
+.play-stats-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  margin:22px 0;padding:14px 0;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  text-align:center;
+}
+.play-stat-item{position:relative;padding:0 8px}
+.play-stat-item:not(:last-child)::after{
+  content:"";position:absolute;right:0;top:15%;height:70%;width:1px;background:var(--border);
+}
+.play-stat-val{font-size:14.5px;font-weight:800;color:#202124;display:flex;align-items:center;justify-content:center;gap:5px}
+.play-stat-lbl{font-size:11px;color:var(--text-sub);margin-top:3px}
+
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.btn-play-main{
+  flex:2;min-width:170px;height:44px;border-radius:999px;border:none;
+  background:var(--play-green);color:#fff;font-size:14px;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:.2s;
+}
+.btn-play-main:hover{background:var(--play-green-hover)}
+.btn-play-outline{
+  flex:1;min-width:140px;height:44px;border-radius:999px;
+  border:1px solid var(--border);background:#fff;color:var(--play-green);
+  font-size:13.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-play-outline:hover{background:var(--surface-2)}
+
+.preview-box{
+  border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  background:var(--surface-2);margin-top:10px;
+}
+.preview-bar{
+  padding:10px 14px;background:#fff;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;
+}
+.preview-frame{width:100%;height:340px;border:0;background:#fff;display:block}
+
+.runner-sheet{
+  width:min(1060px,100%);height:min(90vh,840px);
+  background:#fff;border-radius:24px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:var(--shadow-lg);
+}
+.runner-head{
+  padding:12px 18px;background:#fff;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.runner-iframe{flex:1;width:100%;border:0;background:#fff}
+
+.bottom-nav{
+  position:fixed;bottom:0;inset-inline:0;z-index:55;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;padding:8px 0;
+}
+.bnav-item{
+  border:none;background:none;color:var(--text-sub);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-size:11px;font-weight:700;cursor:pointer;padding:4px 16px;border-radius:999px;
+}
+.bnav-item.active{color:var(--play-green)}
+.bnav-item.active .bnav-pill{background:var(--play-green-soft);padding:4px 16px;border-radius:999px}
+
+.toast{
+  position:fixed;bottom:74px;left:50%;transform:translateX(-50%) translateY(16px);
+  z-index:400;background:#202124;color:#fff;padding:10px 18px;border-radius:999px;
+  font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s var(--ease);
+  box-shadow:var(--shadow-md);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="play-header">
+  <div class="header-top">
+    <a class="play-brand" href="#" onclick="event.preventDefault();switchTab('all')">
+      <div class="play-prism"><i class="fa-solid fa-play"></i></div>
+      <div class="play-brand-name">Sepehr <span>Store</span></div>
+    </a>
+
+    <div class="play-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="searchInput" type="search" placeholder="Search HTML apps & web tools..." oninput="renderApps()">
+    </div>
+
+    <div class="header-tools">
+      <button class="icon-btn" title="Refresh Apps" onclick="loadRepoApps(true)"><i class="fa-solid fa-rotate-right"></i></button>
+      <div class="avatar-pill" title="Sepehrstudio">S</div>
+    </div>
+  </div>
+
+  <nav class="play-tabs">
+    <button class="play-tab active" data-tab="all" onclick="switchTab('all')">For You</button>
+    <button class="play-tab" data-tab="largest" onclick="switchTab('largest')">By Size</button>
+    <button class="play-tab" data-tab="installed" onclick="switchTab('installed')">Installed (<span id="tabInstalledCount">0</span>)</button>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="featured-banner">
+    <div>
+      <span class="featured-tag">Sepehrstudio Official Store</span>
+      <h1>Sepehrstudio Web App Ecosystem</h1>
+      <p>Browse official HTML applications by <b>Sepehrstudio</b>. View exact file sizes, inspect live previews, launch full-screen, or download standalone HTML files.</p>
+    </div>
+    <div class="featured-metrics">
+      <div class="metric-box"><b id="statRepoCount">-</b><span>Total Apps</span></div>
+      <div class="metric-box"><b id="statTotalSize">-</b><span>Total Size</span></div>
+    </div>
+  </section>
+
+  <div class="sec-title">
+    <h2 id="sectionHeading">All Apps</h2>
+    <span class="sec-sub" id="repoStatusText">Loading apps...</span>
+  </div>
+
+  <div id="appsGrid" class="apps-grid"></div>
+</main>
+
+<nav class="bottom-nav">
+  <button class="bnav-item active" data-tab="all" onclick="switchTab('all')">
+    <span class="bnav-pill"><i class="fa-solid fa-compass"></i></span>
+    <span>Explore</span>
+  </button>
+  <button class="bnav-item" data-tab="largest" onclick="switchTab('largest')">
+    <span class="bnav-pill"><i class="fa-solid fa-hard-drive"></i></span>
+    <span>By Size</span>
+  </button>
+  <button class="bnav-item" data-tab="installed" onclick="switchTab('installed')">
+    <span class="bnav-pill"><i class="fa-solid fa-box-archive"></i></span>
+    <span>Library</span>
+  </button>
+</nav>
+
+<div id="detailOverlay" class="overlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-sheet" id="detailSheet"></div>
+</div>
+
+<div id="runnerOverlay" class="overlay" onclick="if(event.target===this)closeRunner()">
+  <div class="runner-sheet">
+    <div class="runner-head">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <i class="fa-solid fa-mobile-screen-button" style="color:var(--play-green)"></i>
+        <b id="runnerTitle" style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">App</b>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-play-outline" style="height:36px;padding:0 14px;font-size:12px" id="runnerDownloadBtn"><i class="fa-solid fa-download"></i> Download HTML</button>
+        <button class="btn-play-outline" style="height:36px;padding:0 14px;font-size:12px" onclick="closeRunner()"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+    </div>
+    <iframe id="runnerIframe" class="runner-iframe" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+"use strict";
+
+const STORE_SOURCE = {
+  owner: "SepehrStudio",
+  repo: "Server",
+  path: "",
+  token: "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"
+};
+
+const INSTALLED_KEY = "sepehr_store_installed_v4";
+
+let repoApps = [];
+let installedApps = JSON.parse(localStorage.getItem(INSTALLED_KEY) || "[]");
+let currentTab = "all";
+
+const ICON_STYLES = [
+  { bg: "linear-gradient(135deg,#00c853,#009688)", icon: "fa-rocket" },
+  { bg: "linear-gradient(135deg,#2979ff,#00b0ff)", icon: "fa-gamepad" },
+  { bg: "linear-gradient(135deg,#aa00ff,#651fff)", icon: "fa-wand-magic-sparkles" },
+  { bg: "linear-gradient(135deg,#ff6d00,#ffab00)", icon: "fa-bolt" },
+  { bg: "linear-gradient(135deg,#f50057,#ff4081)", icon: "fa-layer-group" },
+  { bg: "linear-gradient(135deg,#00bfa5,#1de9b6)", icon: "fa-compass-drafting" }
+];
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__tTimer);
+  window.__tTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function escapeHtml(s){
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function formatBytes(bytes){
+  if(typeof bytes !== "number" || isNaN(bytes)) return "Unknown";
+  if(bytes < 1024) return bytes + " Bytes";
+  if(bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1048576).toFixed(2) + " MB";
+}
+
+function formatShortSize(bytes){
+  if(typeof bytes !== "number" || isNaN(bytes)) return "-";
+  if(bytes < 1024) return bytes + " B";
+  if(bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1048576).toFixed(1) + " MB";
+}
+
+function prettyName(fileName){
+  return fileName
+    .replace(/\\.html?$/i, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\\b\\w/g, m => m.toUpperCase())
+    .trim() || "Web App";
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll(".play-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".bnav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const titles = {
+    all: "All Apps",
+    largest: "Apps Sorted by File Size",
+    installed: "Installed Apps Library"
+  };
+  document.getElementById("sectionHeading").textContent = titles[tab] || titles.all;
+  renderApps();
+}
+
+function updateCounters(){
+  installedApps = JSON.parse(localStorage.getItem(INSTALLED_KEY) || "[]");
+  document.getElementById("tabInstalledCount").textContent = installedApps.length;
+  document.getElementById("statRepoCount").textContent = repoApps.length;
+  const totalBytes = repoApps.reduce((sum, a) => sum + (a.size || 0), 0);
+  document.getElementById("statTotalSize").textContent = formatShortSize(totalBytes);
+}
+
+async function loadRepoApps(notify = false){
+  const grid = document.getElementById("appsGrid");
+  const status = document.getElementById("repoStatusText");
+  grid.innerHTML = Array.from({length: 6}, () => \`<div class="skeleton"></div>\`).join("");
+  status.textContent = "Fetching apps...";
+
+  const cleanPath = (STORE_SOURCE.path || "").trim().replace(/^\\/+|\\/+$/g, "");
+  const url = cleanPath
+    ? \`https://api.github.com/repos/\${encodeURIComponent(STORE_SOURCE.owner)}/\${encodeURIComponent(STORE_SOURCE.repo)}/contents/\${cleanPath.split("/").map(encodeURIComponent).join("/")}\`
+    : \`https://api.github.com/repos/\${encodeURIComponent(STORE_SOURCE.owner)}/\${encodeURIComponent(STORE_SOURCE.repo)}/contents\`;
+
+  const headers = { "Accept": "application/vnd.github+json" };
+  if(STORE_SOURCE.token && STORE_SOURCE.token.trim()){
+    headers["Authorization"] = \`Bearer \${STORE_SOURCE.token.trim()}\`;
+  }
+
+  try{
+    const res = await fetch(url, { headers, cache: "no-store" });
+    const raw = await res.text();
+    if(!res.ok) throw new Error(\`HTTP \${res.status}\`);
+
+    const data = JSON.parse(raw);
+    if(!Array.isArray(data)) throw new Error("Invalid directory response.");
+
+    repoApps = data
+      .filter(f => f.type === "file" && /\\.html?$/i.test(f.name))
+      .map((f, idx) => {
+        const style = ICON_STYLES[idx % ICON_STYLES.length];
+        return {
+          name: f.name,
+          title: prettyName(f.name),
+          path: f.path,
+          size: f.size,
+          sha: f.sha,
+          downloadUrl: f.download_url || \`https://raw.githubusercontent.com/\${STORE_SOURCE.owner}/\${STORE_SOURCE.repo}/main/\${f.path}\`,
+          bg: style.bg,
+          icon: style.icon
+        };
+      });
+
+    status.textContent = \`Sepehrstudio · \${repoApps.length} apps\`;
+    updateCounters();
+    renderApps();
+    if(notify) toast(\`Loaded \${repoApps.length} HTML apps\`);
+  }catch(err){
+    console.error(err);
+    status.textContent = "Connection error";
+    grid.innerHTML = \`
+      <div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:24px;padding:34px;text-align:center">
+        <i class="fa-solid fa-circle-exclamation" style="font-size:34px;color:#d93025;margin-bottom:10px"></i>
+        <h3 style="margin-bottom:6px">Unable to load apps</h3>
+        <p style="font-size:13px;color:var(--text-sub);margin-bottom:14px">\${escapeHtml(err.message)}</p>
+        <button class="btn-play-main" style="flex:none;padding:0 22px" onclick="loadRepoApps(true)">Retry</button>
+      </div>\`;
+  }
+}
+
+function renderApps(){
+  installedApps = JSON.parse(localStorage.getItem(INSTALLED_KEY) || "[]");
+  const grid = document.getElementById("appsGrid");
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+  let list = currentTab === "installed"
+    ? repoApps.filter(a => installedApps.some(x => x.path === a.path))
+    : [...repoApps];
+
+  if(currentTab === "largest"){
+    list.sort((a, b) => (b.size || 0) - (a.size || 0));
+  }
+
+  if(q){
+    list = list.filter(a => a.title.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+  }
+
+  if(!list.length){
+    grid.innerHTML = \`
+      <div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:24px;padding:36px;text-align:center">
+        <i class="fa-solid fa-box-open" style="font-size:34px;color:var(--play-green);margin-bottom:10px"></i>
+        <h3 style="margin-bottom:4px">No apps found</h3>
+        <p style="font-size:13px;color:var(--text-sub)">No HTML apps matched your current view or search query.</p>
+      </div>\`;
+    return;
+  }
+
+  grid.innerHTML = list.map((app, i) => {
+    const isInstalled = installedApps.some(x => x.path === app.path);
+    return \`
+      <div class="play-card" onclick="openAppDetails('\${encodeURIComponent(app.path)}')">
+        <span class="play-rank">\${i + 1}</span>
+        <div class="play-app-icon" style="background:\${app.bg}">
+          <i class="fa-solid \${app.icon}"></i>
+        </div>
+        <div class="play-app-info">
+          <div class="play-app-title">\${escapeHtml(app.title)}</div>
+          <div class="play-app-dev">Sepehrstudio · \${escapeHtml(app.name)}</div>
+          <div class="play-app-meta">
+            <span>\${formatShortSize(app.size)}</span>
+            <span>•</span>
+            <span>HTML5 App</span>
+          </div>
+        </div>
+        <button class="play-install-btn \${isInstalled ? "installed" : ""}"
+          onclick="event.stopPropagation();\${isInstalled ? \`launchApp('\${encodeURIComponent(app.path)}')\` : \`installApp('\${encodeURIComponent(app.path)}')\`}">
+          \${isInstalled ? "Open" : "Install"}
+        </button>
+      </div>\`;
+  }).join("");
+}
+
+async function fetchFileHtml(app){
+  const headers = {};
+  if(STORE_SOURCE.token && STORE_SOURCE.token.trim()){
+    headers["Authorization"] = \`Bearer \${STORE_SOURCE.token.trim()}\`;
+  }
+  const res = await fetch(app.downloadUrl, { headers, cache: "no-store" });
+  if(!res.ok) throw new Error("Failed to download HTML content");
+  return await res.text();
+}
+
+async function downloadRealFile(encodedPath){
+  const path = decodeURIComponent(encodedPath);
+  const app = repoApps.find(a => a.path === path);
+  if(!app) return;
+
+  toast(\`Downloading \${app.name}...\`);
+  try{
+    const htmlContent = await fetchFileHtml(app);
+    const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = app.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    toast(\`Downloaded \${app.name}\`);
+  }catch(err){
+    toast(err.message);
+  }
+}
+
+async function installApp(encodedPath){
+  const path = decodeURIComponent(encodedPath);
+  const app = repoApps.find(a => a.path === path);
+  if(!app) return;
+
+  toast(\`Installing \${app.title}...\`);
+  try{
+    const htmlCode = await fetchFileHtml(app);
+    const rec = {
+      path: app.path,
+      name: app.name,
+      title: app.title,
+      size: app.size,
+      icon: app.icon,
+      bg: app.bg,
+      htmlCode,
+      installedAt: Date.now()
+    };
+    installedApps = [rec, ...installedApps.filter(x => x.path !== app.path)];
+    localStorage.setItem(INSTALLED_KEY, JSON.stringify(installedApps));
+    window.parent.postMessage({source:"SepehrStore", action:"install", payload:rec}, "*");
+    updateCounters();
+    renderApps();
+    if(document.getElementById("detailOverlay").classList.contains("open")){
+      openAppDetails(encodedPath);
+    }
+    toast(\`\${app.title} installed\`);
+  }catch(err){
+    toast(err.message);
+  }
+}
+
+function uninstallApp(encodedPath){
+  const path = decodeURIComponent(encodedPath);
+  installedApps = installedApps.filter(x => x.path !== path);
+  localStorage.setItem(INSTALLED_KEY, JSON.stringify(installedApps));
+  window.parent.postMessage({source:"SepehrStore", action:"uninstall", payload:{path}}, "*");
+  updateCounters();
+  renderApps();
+  openAppDetails(encodedPath);
+  toast("App uninstalled");
+}
+
+async function openAppDetails(encodedPath){
+  const path = decodeURIComponent(encodedPath);
+  const app = repoApps.find(a => a.path === path);
+  if(!app) return;
+
+  const isInstalled = installedApps.some(x => x.path === app.path);
+  const sheet = document.getElementById("detailSheet");
+
+  sheet.innerHTML = \`
+    <div class="detail-topbar">
+      <button class="icon-btn" onclick="closeDetail()"><i class="fa-solid fa-arrow-left"></i></button>
+      <b style="font-size:14.5px">App Details</b>
+      <button class="icon-btn" title="Download HTML File" onclick="downloadRealFile('\${encodedPath}')"><i class="fa-solid fa-download"></i></button>
+    </div>
+
+    <div class="detail-body">
+      <div class="detail-hero">
+        <div class="detail-icon" style="background:\${app.bg}">
+          <i class="fa-solid \${app.icon}"></i>
+        </div>
+        <div class="detail-titles">
+          <h2>\${escapeHtml(app.title)}</h2>
+          <div class="detail-dev">Sepehrstudio</div>
+          <div class="detail-sub">\${escapeHtml(app.name)}</div>
+        </div>
+      </div>
+
+      <div class="play-stats-bar">
+        <div class="play-stat-item">
+          <div class="play-stat-val">\${formatShortSize(app.size)}</div>
+          <div class="play-stat-lbl">Download Size</div>
+        </div>
+        <div class="play-stat-item">
+          <div class="play-stat-val">HTML5</div>
+          <div class="play-stat-lbl">Format</div>
+        </div>
+        <div class="play-stat-item">
+          <div class="play-stat-val">\${escapeHtml((app.sha || "").slice(0, 7))}</div>
+          <div class="play-stat-lbl">Build Hash</div>
+        </div>
+      </div>
+
+      <div class="detail-actions">
+        \${isInstalled ? \`
+          <button class="btn-play-main" onclick="launchApp('\${encodedPath}')">
+            <i class="fa-solid fa-play"></i> Open App
+          </button>
+          <button class="btn-play-outline" onclick="uninstallApp('\${encodedPath}')">
+            <i class="fa-solid fa-trash"></i> Uninstall
+          </button>
+        \` : \`
+          <button class="btn-play-main" onclick="installApp('\${encodedPath}')">
+            <i class="fa-solid fa-circle-down"></i> Install (\${formatShortSize(app.size)})
+          </button>
+        \`}
+        <button class="btn-play-outline" onclick="downloadRealFile('\${encodedPath}')">
+          <i class="fa-solid fa-file-arrow-down"></i> Download .HTML
+        </button>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <h3 style="font-size:15px;font-weight:800;margin-bottom:6px">About this app</h3>
+        <p style="font-size:13px;color:var(--text-sub);line-height:1.7">
+          <b>\${escapeHtml(app.title)}</b> (\${formatBytes(app.size)}) developed by <b>Sepehrstudio</b>. Run it directly in full-screen mode or download the standalone HTML file.
+        </p>
+      </div>
+
+      <div class="preview-box">
+        <div class="preview-bar">
+          <span><i class="fa-solid fa-eye" style="color:var(--play-green)"></i> Live App Preview</span>
+          <button style="border:none;background:none;color:var(--play-blue);font-weight:700;cursor:pointer;font-size:12px" onclick="launchApp('\${encodedPath}')">Full Screen ↗</button>
+        </div>
+        <iframe id="detailPreviewFrame" class="preview-frame" sandbox="allow-scripts allow-forms"></iframe>
+      </div>
+    </div>
+  \`;
+
+  document.getElementById("detailOverlay").classList.add("open");
+
+  try{
+    const cached = installedApps.find(x => x.path === app.path);
+    const html = cached ? cached.htmlCode : await fetchFileHtml(app);
+    const frame = document.getElementById("detailPreviewFrame");
+    if(frame) frame.srcdoc = html;
+  }catch(e){
+    console.warn("Preview load failed", e);
+  }
+}
+
+function closeDetail(){
+  document.getElementById("detailOverlay").classList.remove("open");
+  const f = document.getElementById("detailPreviewFrame");
+  if(f) f.srcdoc = "";
+}
+
+async function launchApp(encodedPath){
+  const path = decodeURIComponent(encodedPath);
+  const app = repoApps.find(a => a.path === path);
+  if(!app) return;
+
+  toast(\`Launching \${app.title}...\`);
+  try{
+    const cached = installedApps.find(x => x.path === app.path);
+    const html = cached ? cached.htmlCode : await fetchFileHtml(app);
+    document.getElementById("runnerTitle").textContent = \`\${app.title} · \${formatShortSize(app.size)}\`;
+    document.getElementById("runnerDownloadBtn").onclick = () => downloadRealFile(encodedPath);
+    document.getElementById("runnerIframe").srcdoc = html;
+    document.getElementById("runnerOverlay").classList.add("open");
+  }catch(err){
+    toast(err.message);
+  }
+}
+
+function closeRunner(){
+  document.getElementById("runnerOverlay").classList.remove("open");
+  document.getElementById("runnerIframe").srcdoc = "";
+}
+
+window.addEventListener("message", ev => {
+  if(ev.data && ev.data.type === "SYNC_INSTALLED"){
+    updateCounters();
+    renderApps();
+  }
+});
+
+updateCounters();
+loadRepoApps(false);
+<\/script>
+</body>
+</html>
+`;
+
+function syncStoreInstalledWithHome(){
+  try{
+    const storeInstalled=StorageEngine.get("sepehr_store_installed_v4",[]);
+    let customs=StorageEngine.get("sepehr_custom_apps",[]);
+    const validIds=new Set(storeInstalled.map(x=>"store_"+btoa(unescape(encodeURIComponent(x.path))).replace(/=/g,"")));
+    customs=customs.filter(a=>!String(a.id).startsWith("store_")||validIds.has(a.id));
+    for(const item of storeInstalled){
+      const id="store_"+btoa(unescape(encodeURIComponent(item.path))).replace(/=/g,"");
+      const entry={
+        id,
+        storePath:item.path,
+        name:item.title||item.name||"Store App",
+        icon:item.icon||"fa-cube",
+        bg:item.bg||"linear-gradient(135deg,#01875f,#0b57d0)",
+        badge:"STORE",
+        system:false,
+        htmlCode:item.htmlCode||""
+      };
+      const idx=customs.findIndex(x=>x.id===id);
+      if(idx>=0)customs[idx]=entry;
+      else customs.push(entry);
+    }
+    StorageEngine.set("sepehr_custom_apps",customs);
+    appsList=appsList.filter(a=>!String(a.id).startsWith("store_")).concat(customs.filter(a=>String(a.id).startsWith("store_")));
+    applySavedAppOrder();
+    renderApps();
+  }catch(e){}
+}
+
+window.addEventListener("message",e=>{
+  const d=e.data;
+  if(!d||d.source!=="SepehrStore")return;
+  if(d.action==="install"&&d.payload){
+    syncStoreInstalledWithHome();
+    showToast(`«${d.payload.title||d.payload.name}» به هوم‌اسکرین اضافه شد`);
+  }else if(d.action==="uninstall"&&d.payload){
+    syncStoreInstalledWithHome();
+    showToast("اپ از هوم‌اسکرین حذف شد");
+  }
+});
+
+/* ===== Helpers & Theme Engine ===== */
+function saveState(){try{StorageEngine.set("sepehr_system",state)}catch(e){}}
+function applyLocale(lang){
+  lang=String(lang||"fa");state.locale=lang;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=["fa","ar"].includes(lang)?"rtl":"ltr";
+  const words=L[lang]||L.en;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(words[k])el.textContent=words[k]});
+  saveState();
+}
+function applyAccent(name){
+  const a=accents[name]||accents.cyan;
+  state.accent=accents[name]?name:"cyan";
+  document.documentElement.style.setProperty("--primary",a[0]);
+  document.documentElement.style.setProperty("--glow",a[1]);
+  document.documentElement.style.setProperty("--primary-soft",a[1]);
+  saveState();
+}
+function applyThemeVisuals(){
+  const r=document.documentElement.style;
+  const iconRad=Number(state.iconRadius??21);
+  const iconSz=Number(state.iconSize??58);
+  const blurVal=Number(state.glassBlur??42);
+  r.setProperty("--icon-radius",iconRad+"px");
+  r.setProperty("--icon-size",iconSz+"px");
+  r.setProperty("--blur",`blur(${blurVal}px) saturate(180%)`);
+  r.setProperty("--blur-strong",`blur(${Math.min(72,blurVal+14)}px) saturate(190%)`);
+  document.getElementById("phone-container")?.classList.toggle("neon-theme",!!state.neonMode);
+}
+function applyWallpapers(){
+  try{
+    const home=document.getElementById("home-screen");
+    if(state.homeWallpaper){
+      home.style.backgroundImage=`linear-gradient(155deg,#1d5bb055,#5244a866),url('${state.homeWallpaper}')`;
+    }else if(state.homeGradient){
+      home.style.backgroundImage="none";
+      home.style.background=state.homeGradient;
+    }else{
+      home.style.backgroundImage="none";
+    }
+    if(state.lockWallpaper){
+      document.getElementById("lock-screen").style.backgroundImage=`linear-gradient(#0003,#0008),url('${state.lockWallpaper}')`;
+    }
+  }catch(e){}
+}
+function updateCalendarWidget(){
+  try{
+    const d=new Date(),loc=state.locale==="fa"?"fa-IR":"en-US";
+    const t=document.getElementById("widget-date");
+    const pg=document.getElementById("pixel-glance-date");
+    if(t)t.textContent=d.toLocaleDateString(loc,{month:"short",day:"numeric"});
+    if(pg)pg.textContent=d.toLocaleDateString(loc,{weekday:"long",month:"short",day:"numeric"});
+  }catch(e){}
+}
+function updateClock(){
+  const d=new Date();
+  const time=d.toLocaleTimeString(state.locale||"fa",{hour:"2-digit",minute:"2-digit"});
+  const hh=String(d.getHours()).padStart(2,"0");
+  const mm=String(d.getMinutes()).padStart(2,"0");
+  const date=d.toLocaleDateString(state.locale||"fa",{weekday:"short",month:"short",day:"numeric"});
+  ["status-time","widget-time"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=time});
+  const lh=document.getElementById("lock-hour"),lm=document.getElementById("lock-min");
+  if(lh)lh.textContent=hh;
+  if(lm)lm.textContent=mm;
+  const ld=document.getElementById("lock-date");if(ld)ld.textContent=date;
+  const pg=document.getElementById("pixel-glance-date");
+  if(pg)pg.textContent=d.toLocaleDateString(state.locale==="fa"?"fa-IR":"en-US",{weekday:"long",month:"short",day:"numeric"});
+  const nc=document.getElementById("native-clock");if(nc)nc.textContent=d.toLocaleTimeString(state.locale||"fa");
+  const un=document.getElementById("lock-user-name");if(un)un.textContent=state.name||"Sepehr";
+  const av=document.getElementById("lock-avatar");if(av)av.textContent=state.avatar||"S";
+}
+function updateBootloaderUI(){
+  const e=document.getElementById("bootloader-status-icon");
+  if(e)e.className=isBootloaderUnlocked?"fa-solid fa-lock-open":"fa-solid fa-lock";
+  const b=document.getElementById("bl-unlock-btn");
+  if(b)b.textContent=isBootloaderUnlocked?"Bootloader Unlocked":"Unlock Bootloader";
+}
+function showToast(msg){
+  try{
+    const c=document.getElementById("toast-container"),t=document.createElement("div");
+    t.className="toast";t.textContent=msg;c.appendChild(t);
+    setTimeout(()=>t.remove(),2300);
+  }catch(e){}
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ===== Audio ===== */
+const audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+function playSound(type="click",freq=440){
+  try{
+    if(!state.sound)return;
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    if(type==="click"){o.frequency.value=800;g.gain.value=.07;o.start();o.stop(audioCtx.currentTime+.05)}
+    else if(type==="fingerprint"){o.frequency.setValueAtTime(300,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(800,audioCtx.currentTime+.15);g.gain.value=.12;o.start();o.stop(audioCtx.currentTime+.15)}
+    else if(type==="piano"){o.type="triangle";o.frequency.value=freq;g.gain.value=.2;o.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.65);o.start();o.stop(audioCtx.currentTime+.65)}
+    else if(type==="boot"){[261.63,329.63,392,523.25].forEach((f,i)=>setTimeout(()=>playSound("piano",f),i*110))}
+    else if(type==="quantum"){o.type="sine";o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(freq*1.25,audioCtx.currentTime+.12);g.gain.value=.04;o.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.14);o.start();o.stop(audioCtx.currentTime+.14)}
+  }catch(e){}
+}
+
+/* ===== VFS ===== */
+class VFS{
+  static get(){
+    try{
+      let fs=StorageEngine.get("sepehr_vfs",null);
+      if(!fs){
+        fs={"/system":{"build.prop":"os_name=S35_Pro\\nversion=35.0_Pixel_Quantum"},"/data":{"notes.txt":"خوش آمدید به S35 Pro Pixel Quantum!"},"/photos":{},"/apps":{},"/capsules":{}};
+        this.save(fs);
+      }
+      return fs;
+    }catch(e){return{}}
+  }
+  static save(fs){try{StorageEngine.set("sepehr_vfs",fs)}catch(e){}}
+  static touch(path,folder=false){
+    try{
+      const fs=this.get();
+      const p=path.startsWith("/")?path:"/data/"+path;
+      const a=p.split("/");
+      let dir="/"+a.slice(1,-1).join("/");
+      if(dir==="/")dir="/data";
+      if(!fs[dir])fs[dir]={};
+      fs[dir][a.at(-1)]=folder?{}:"";
+      this.save(fs);return true;
+    }catch(e){return false}
+  }
+  static rm(path){
+    try{
+      const fs=this.get();
+      const name=path.split("/").pop();
+      for(const d in fs)if(Object.prototype.hasOwnProperty.call(fs[d],name))delete fs[d][name];
+      this.save(fs);
+    }catch(e){}
+  }
+}
+
+/* ===== Apps List & System App Guard ===== */
+let appsList=[
+  {id:"sephrstore",name:"سپهر استور",icon:"fa-store",bg:"linear-gradient(135deg,#01875f,#0b57d0)",badge:"STORE",system:true},
+  {id:"theme",name:"Theme",icon:"fa-palette",bg:"linear-gradient(135deg,#ec4899,#8b5cf6,#3b82f6)",badge:"NEW",system:true},
+  {id:"sepehrai",name:"S35 AI",icon:"fa-robot",bg:"linear-gradient(135deg,#7c6cff,#e06cf7)",system:true},
+  {id:"timetravel",name:"Time Travel",icon:"fa-clock-rotate-left",bg:"linear-gradient(135deg,#2dd4bf,#2563eb)",badge:"NEW",system:true},
+  {id:"appfusion",name:"App Fusion",icon:"fa-dna",bg:"linear-gradient(135deg,#f472b6,#8b5cf6)",badge:"NEW",system:true},
+  {id:"capsules",name:"Time Capsule",icon:"fa-hourglass-half",bg:"linear-gradient(135deg,#fb923c,#ef4444)",badge:"NEW",system:true},
+  {id:"ghostclip",name:"Ghost Clip",icon:"fa-ghost",bg:"linear-gradient(135deg,#60a5fa,#38bdf8)",badge:"NEW",system:true},
+  {id:"gravitydesk",name:"Zero-G Desk",icon:"fa-atom",bg:"linear-gradient(135deg,#a855f7,#4f46e5)",badge:"NEW",system:true},
+  {id:"neuralintent",name:"Intent Mind",icon:"fa-brain",bg:"linear-gradient(135deg,#34d399,#0ea5e9)",badge:"NEW",system:true},
+  {id:"sonicos",name:"Sonic OS",icon:"fa-wave-square",bg:"linear-gradient(135deg,#fbbf24,#f97316)",badge:"NEW",system:true},
+  {id:"biorhythm",name:"Bio-Aura UI",icon:"fa-sun-plant-wilt",bg:"linear-gradient(135deg,#2dd4bf,#f43f5e)",badge:"NEW",system:true},
+  {id:"portalbridge",name:"Tab Portal",icon:"fa-hurricane",bg:"linear-gradient(135deg,#4285f4,#9333ea)",badge:"NEW",system:true},
+  {id:"xraylab",name:"UI X-Ray",icon:"fa-x-ray",bg:"linear-gradient(135deg,#38bdf8,#1d4ed8)",badge:"NEW",system:true},
+  {id:"piano",name:"Piano Synth",icon:"fa-music",bg:"linear-gradient(135deg,#f472b6,#a855f7)",system:true},
+  {id:"game",name:"Sky Runner",icon:"fa-gamepad",bg:"linear-gradient(135deg,#38bdf8,#2563eb)",system:true},
+  {id:"files",name:"Files VFS",icon:"fa-folder-open",bg:"linear-gradient(135deg,#fb923c,#facc15)",system:true},
+  {id:"terminal",name:"Terminal",icon:"fa-terminal",bg:"#172033",system:true},
+  {id:"notes",name:"Notes",icon:"fa-note-sticky",bg:"linear-gradient(135deg,#34d399,#10b981)",system:true},
+  {id:"settings",name:"Settings",icon:"fa-gear",bg:"#526077",system:true},
+  {id:"downloader",name:"Downloader",icon:"fa-download",bg:"linear-gradient(145deg,#38bdf8,#4285f4)",system:true},
+  {id:"recovery",name:"Recovery",icon:"fa-microchip",bg:"#3b485e",system:true},
+  {id:"about",name:"About S35 Pro",icon:"fa-info-circle",bg:"linear-gradient(135deg,#ef4444,#b91c1c)",system:true}
+];
+appsList.push(
+  {id:"messages",name:"Messages",icon:"fa-comment-sms",bg:"linear-gradient(145deg,#6ee7b7,#10b981)",system:true},
+  {id:"photos",name:"Photos",icon:"fa-images",bg:"linear-gradient(145deg,#fb7185,#fbbf24,#38bdf8)",system:true},
+  {id:"camera",name:"Camera",icon:"fa-camera",bg:"linear-gradient(145deg,#e2e8f0,#64748b)",system:true},
+  {id:"maps",name:"Maps",icon:"fa-map-location-dot",bg:"linear-gradient(145deg,#6ee7b7,#3b82f6)",system:true},
+  {id:"clock",name:"Clock",icon:"fa-clock",bg:"linear-gradient(145deg,#fff,#cbd5e1)",system:true},
+  {id:"facetime",name:"FaceTime",icon:"fa-video",bg:"linear-gradient(145deg,#6ee7b7,#059669)",system:true},
+  {id:"mail",name:"Mail",icon:"fa-envelope",bg:"linear-gradient(145deg,#7dd3fc,#2563eb)",system:true},
+  {id:"reminders",name:"Reminders",icon:"fa-list-check",bg:"linear-gradient(145deg,#fff,#cbd5e1)",system:true},
+  {id:"store",name:"App Store",icon:"fa-compass-drafting",bg:"linear-gradient(145deg,#60a5fa,#1d4ed8)",system:true},
+  {id:"podcasts",name:"Podcasts",icon:"fa-podcast",bg:"linear-gradient(145deg,#e879f9,#7e22ce)",system:true},
+  {id:"tv",name:"TV",icon:"fa-tv",bg:"linear-gradient(145deg,#334155,#0f172a)",system:true},
+  {id:"music",name:"Music",icon:"fa-music",bg:"linear-gradient(145deg,#fb7185,#e11d48)",system:true},
+  {id:"health",name:"Health",icon:"fa-heart",bg:"linear-gradient(145deg,#fff,#fda4af)",system:true},
+  {id:"wallet",name:"Wallet",icon:"fa-wallet",bg:"linear-gradient(145deg,#334155,#090d16)",system:true},
+  {id:"browser",name:"Browser",icon:"fa-compass",bg:"linear-gradient(145deg,#7dd3fc,#2563eb)",system:true},
+  {id:"phone",name:"Phone",icon:"fa-phone",bg:"linear-gradient(145deg,#6ee7b7,#16a34a)",system:true},
+  {id:"contacts",name:"Contacts",icon:"fa-address-book",bg:"linear-gradient(145deg,#e2e8f0,#94a3b8)",system:true},
+  {id:"calendar",name:"Calendar",icon:"fa-calendar-days",bg:"linear-gradient(145deg,#fff,#e2e8f0)",system:true},
+  {id:"weather",name:"Weather",icon:"fa-cloud-sun",bg:"linear-gradient(145deg,#7dd3fc,#3b82f6)",system:true}
+);
+
+const SYSTEM_APP_IDS = new Set(appsList.map(a => a.id));
+
+function isDeletableApp(app){
+  if(!app) return false;
+  if(app.system || SYSTEM_APP_IDS.has(app.id)) return false;
+  return true;
+}
+
+try{
+  const savedCustoms = StorageEngine.get("sepehr_custom_apps",[]);
+  savedCustoms.forEach(c => { c.system = false; });
+  appsList.push(...savedCustoms);
+}catch(e){}
+
+function applySavedAppOrder(){
+  if(!Array.isArray(state.appOrder) || !state.appOrder.length) return;
+  const posMap = new Map(state.appOrder.map((id,idx)=>[id,idx]));
+  appsList.sort((a,b)=>{
+    const ia = posMap.has(a.id) ? posMap.get(a.id) : 99999;
+    const ib = posMap.has(b.id) ? posMap.get(b.id) : 99999;
+    return ia - ib;
+  });
+}
+applySavedAppOrder();
+
+function saveAppOrder(){
+  state.appOrder = appsList.map(a => a.id);
+  saveState();
+}
+
+function clearAllDragGhosts(){
+  document.querySelectorAll(".drag-ghost").forEach(g => g.remove());
+  document.querySelectorAll(".app-item.dragging,.app-item.drag-over,.dock-bar.drag-over").forEach(x=>{
+    x.classList.remove("dragging","drag-over");
+  });
+  document.getElementById("desktop-pages")?.classList.remove("lock-scroll");
+  __dragAppId = null;
+}
+
+window.addEventListener("pointerup", clearAllDragGhosts);
+window.addEventListener("pointercancel", clearAllDragGhosts);
+window.addEventListener("touchend", clearAllDragGhosts, {passive:true});
+window.addEventListener("touchcancel", clearAllDragGhosts, {passive:true});
+window.addEventListener("blur", clearAllDragGhosts);
+
+function uninstallUserApp(id){
+  clearAllDragGhosts();
+  const app = appsList.find(a => a.id === id);
+  if(!app) return;
+  if(!isDeletableApp(app)){
+    showToast("اپ‌های سیستمی قابل حذف نیستند 🔒");
+    return;
+  }
+  const appName = app.name;
+  let customs = StorageEngine.get("sepehr_custom_apps",[]);
+  customs = customs.filter(x => x.id !== id);
+  StorageEngine.set("sepehr_custom_apps",customs);
+
+  if(app.storePath || String(id).startsWith("store_")){
+    let storeInst = StorageEngine.get("sepehr_store_installed_v4",[]);
+    storeInst = storeInst.filter(x => x.path !== app.storePath && ("store_"+btoa(unescape(encodeURIComponent(x.path))).replace(/=/g,"")) !== id);
+    StorageEngine.set("sepehr_store_installed_v4",storeInst);
+    document.querySelectorAll("#app-container iframe").forEach(ifr=>{
+      try{ifr.contentWindow?.postMessage({type:"SYNC_INSTALLED"},"*")}catch(e){}
+    });
+  }
+
+  const proc = windowManager.activeProcesses.find(p => p.appId === id && !p.closed);
+  if(proc) killProcess(proc.pid);
+
+  if(Array.isArray(state.dockIds)){
+    state.dockIds = state.dockIds.filter(x => x !== id);
+  }
+  appsList = appsList.filter(a => a.id !== id);
+  saveAppOrder();
+  renderApps();
+  playSound("click",320);
+  showToast(`«${appName}» حذف شد 🗑`);
+}
+
+function enterEditMode(){
+  if(__editMode) return;
+  __editMode = true;
+  document.getElementById("home-screen")?.classList.add("edit-mode");
+  document.getElementById("edit-mode-bar")?.classList.add("active");
+  renderApps();
+  playSound("quantum",540);
+}
+
+function exitEditMode(){
+  clearAllDragGhosts();
+  if(!__editMode) return;
+  __editMode = false;
+  document.getElementById("home-screen")?.classList.remove("edit-mode");
+  document.getElementById("edit-mode-bar")?.classList.remove("active");
+  renderApps();
+}
+
+/* ===== Window Manager ===== */
+const windowManager={activeProcesses:[],z:5100};
+function makeWindow(id,title,icon,body){
+  const existing=windowManager.activeProcesses.find(p=>p.appId===id&&!p.closed);
+  if(existing){restoreProcess(existing.pid);return existing.win}
+  const pid=Date.now()+Math.floor(Math.random()*1000);
+  const win=document.createElement("div");
+  win.className="app-window";win.id="app_win_"+pid;win.dataset.pid=pid;
+  win.style.zIndex=++windowManager.z;
+  win.innerHTML=`<div class="app-header"><div class="title"><i class="fa-solid ${icon}"></i><span>${escapeHTML(title)}</span></div><div class="win-controls"><button data-act="min">−</button><button data-act="max">□</button><button data-act="close">×</button></div></div><div class="app-body">${body}</div>`;
+  document.getElementById("app-container").appendChild(win);
+  const proc={pid,appId:id,title,icon,win,minimized:false,maximized:false,closed:false};
+  windowManager.activeProcesses.push(proc);
+  focusProcess(proc);attachDrag(win,proc);
+  win.querySelector('[data-act="min"]').onclick=e=>{e.stopPropagation();minimizeProcess(pid)};
+  win.querySelector('[data-act="max"]').onclick=e=>{e.stopPropagation();maximizeProcess(pid)};
+  win.querySelector('[data-act="close"]').onclick=e=>{e.stopPropagation();killProcess(pid)};
+  SonicTelemetry.pulse("win_open",520);
+  return win;
+}
+function focusProcess(p){try{p.win.style.zIndex=++windowManager.z;p.win.classList.remove("minimized");p.minimized=false}catch(e){}}
+function minimizeProcess(pid){const p=windowManager.activeProcesses.find(x=>x.pid===pid);if(p){p.minimized=true;p.win.classList.add("minimized")}}
+function maximizeProcess(pid){const p=windowManager.activeProcesses.find(x=>x.pid===pid);if(!p)return;p.maximized=!p.maximized;p.win.classList.toggle("maximized",p.maximized);focusProcess(p)}
+function killProcess(pid){const p=windowManager.activeProcesses.find(x=>x.pid===pid);if(!p)return;p.closed=true;try{p.win.remove()}catch(e){}windowManager.activeProcesses=windowManager.activeProcesses.filter(x=>x.pid!==pid);renderTaskManager();SonicTelemetry.pulse("win_close",310)}
+function restoreProcess(pid){const p=windowManager.activeProcesses.find(x=>x.pid===pid&&!x.closed);if(p){focusProcess(p);document.getElementById("task-manager").classList.add("hidden")}}
+function attachDrag(win,p){
+  const h=win.querySelector(".app-header");let drag=false,sx=0,sy=0,ox=0,oy=0;
+  h.addEventListener("pointerdown",e=>{
+    if(e.target.closest("button"))return;drag=true;h.setPointerCapture(e.pointerId);
+    const r=win.getBoundingClientRect(),pr=document.getElementById("app-container").getBoundingClientRect();
+    sx=e.clientX;sy=e.clientY;ox=r.left-pr.left;oy=r.top-pr.top;focusProcess(p);
+  });
+  h.addEventListener("pointermove",e=>{
+    if(!drag||p.maximized)return;
+    const pr=document.getElementById("app-container").getBoundingClientRect(),nw=win.offsetWidth,nh=win.offsetHeight;
+    const x=Math.max(0,Math.min(ox+e.clientX-sx,pr.width-nw)),y=Math.max(0,Math.min(oy+e.clientY-sy,pr.height-nh));
+    win.style.left=x+"px";win.style.top=y+"px";
+  });
+  h.addEventListener("pointerup",()=>drag=false);
+}
+
+/* ===== Drag & Drop + Long Press Engine (Bug-Free Touch & Desktop) ===== */
+let __dragAppId=null;
+let __dragFromDock=false;
+
+function reorderAppsById(srcId,targetId){
+  if(!srcId||!targetId||srcId===targetId)return;
+  const fromIdx=appsList.findIndex(x=>x.id===srcId);
+  const toIdx=appsList.findIndex(x=>x.id===targetId);
+  if(fromIdx<0||toIdx<0)return;
+  const [moved]=appsList.splice(fromIdx,1);
+  appsList.splice(toIdx,0,moved);
+  saveAppOrder();
+  renderApps();
+  playSound("quantum",620);
+}
+
+function reorderDockById(srcId,targetId){
+  if(!Array.isArray(state.dockIds))state.dockIds=["sephrstore","sepehrai","theme","settings"];
+  if(!srcId||srcId===targetId)return;
+  const existingIdx=state.dockIds.indexOf(srcId);
+  if(existingIdx>=0){
+    state.dockIds.splice(existingIdx,1);
+  }else if(state.dockIds.length>=5){
+    state.dockIds.pop();
+  }
+  const targetIdx=targetId?state.dockIds.indexOf(targetId):-1;
+  if(targetIdx>=0)state.dockIds.splice(targetIdx,0,srcId);
+  else state.dockIds.push(srcId);
+  saveState();
+  renderApps();
+  playSound("quantum",680);
+}
+
+function attachAppInteractions(el,app,isDock=false){
+  let pressTimer=null;
+  let startX=0,startY=0;
+  let moved=false;
+  let touchDragging=false;
+  let ghostEl=null;
+  let lastHoverEl=null;
+  let activePointerId=null;
+
+  // Prevent browser native context menu on long press
+  el.addEventListener("contextmenu",e=>e.preventDefault());
+
+  // Desktop HTML5 Drag & Drop (only enabled when not using touch)
+  el.setAttribute("draggable","true");
+  el.addEventListener("dragstart",e=>{
+    if(touchDragging){e.preventDefault();return}
+    clearAllDragGhosts();
+    __dragAppId=app.id;
+    __dragFromDock=isDock;
+    el.classList.add("dragging");
+    try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",app.id)}catch(err){}
+  });
+  el.addEventListener("dragend",()=>{
+    clearAllDragGhosts();
+  });
+  el.addEventListener("dragover",e=>{
+    e.preventDefault();
+    if(__dragAppId&&__dragAppId!==app.id)el.classList.add("drag-over");
+  });
+  el.addEventListener("dragleave",()=>{
+    el.classList.remove("drag-over");
+  });
+  el.addEventListener("drop",e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    const src=__dragAppId;
+    clearAllDragGhosts();
+    if(!src||src===app.id)return;
+    if(isDock)reorderDockById(src,app.id);
+    else reorderAppsById(src,app.id);
+  });
+
+  function createGhost(cx,cy){
+    clearAllDragGhosts();
+    touchDragging=true;
+    __dragAppId=app.id;
+    document.getElementById("desktop-pages")?.classList.add("lock-scroll");
+    el.classList.add("dragging");
+    ghostEl=document.createElement("div");
+    ghostEl.className="app-item drag-ghost";
+    ghostEl.style.width=el.offsetWidth+"px";
+    ghostEl.style.left=cx+"px";
+    ghostEl.style.top=cy+"px";
+    const iconClone=el.querySelector(".app-icon")?.cloneNode(true);
+    if(iconClone)ghostEl.appendChild(iconClone);
+    document.body.appendChild(ghostEl);
+  }
+
+  function destroyGhost(){
+    if(ghostEl){
+      ghostEl.remove();
+      ghostEl=null;
+    }
+    touchDragging=false;
+    lastHoverEl=null;
+    clearAllDragGhosts();
+  }
+
+  el.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".app-delete-btn"))return;
+    if(e.pointerType==="mouse")return; // Mouse uses native HTML5 drag + click
+    activePointerId=e.pointerId;
+    startX=e.clientX;
+    startY=e.clientY;
+    moved=false;
+
+    clearTimeout(pressTimer);
+    pressTimer=setTimeout(()=>{
+      if(!moved && activePointerId===e.pointerId){
+        enterEditMode();
+        if(navigator.vibrate)try{navigator.vibrate(25)}catch(err){}
+        const freshEl=document.querySelector(`.app-item[data-appid="${app.id}"][data-dock="${isDock?"1":"0"}"]`)||el;
+        freshEl.classList.add("dragging");
+        createGhost(startX,startY);
+      }
+    },450);
+
+    if(__editMode){
+      createGhost(e.clientX,e.clientY);
+    }
+  });
+
+  el.addEventListener("pointermove",e=>{
+    if(e.pointerType==="mouse" || activePointerId!==e.pointerId)return;
+    const dx=Math.abs(e.clientX-startX);
+    const dy=Math.abs(e.clientY-startY);
+    if(dx>8||dy>8){
+      moved=true;
+      clearTimeout(pressTimer);
+    }
+    if(touchDragging && ghostEl){
+      if(e.cancelable)e.preventDefault();
+      ghostEl.style.left=e.clientX+"px";
+      ghostEl.style.top=e.clientY+"px";
+      const under=document.elementFromPoint(e.clientX,e.clientY);
+      const targetItem=under?.closest(".app-item:not(.drag-ghost)");
+      const targetDock=under?.closest("#dockBar");
+      if(lastHoverEl && lastHoverEl!==targetItem)lastHoverEl.classList.remove("drag-over");
+      if(targetItem && targetItem.dataset.appid && targetItem.dataset.appid!==app.id){
+        targetItem.classList.add("drag-over");
+        lastHoverEl=targetItem;
+      }else{
+        lastHoverEl=null;
+      }
+      document.getElementById("dockBar")?.classList.toggle("drag-over",!!targetDock&&!targetItem);
+    }
+  },{passive:false});
+
+  function finishTouch(e){
+    clearTimeout(pressTimer);
+    if(e && activePointerId!==null && e.pointerId!==activePointerId)return;
+    activePointerId=null;
+    if(touchDragging){
+      const cx=e?.clientX??startX;
+      const cy=e?.clientY??startY;
+      const under=document.elementFromPoint(cx,cy);
+      const targetItem=under?.closest(".app-item:not(.drag-ghost)");
+      const targetDock=under?.closest("#dockBar");
+      const targetAppId=targetItem?.dataset?.appid;
+      const targetIsDock=targetItem?.dataset?.dock==="1";
+      destroyGhost();
+      if(targetAppId && targetAppId!==app.id){
+        if(targetIsDock)reorderDockById(app.id,targetAppId);
+        else reorderAppsById(app.id,targetAppId);
+      }else if(targetDock){
+        reorderDockById(app.id,null);
+      }
+    }else{
+      destroyGhost();
+    }
+  }
+
+  el.addEventListener("pointerup",finishTouch);
+  el.addEventListener("pointercancel",finishTouch);
+
+  el.addEventListener("click",e=>{
+    if(e.target.closest(".app-delete-btn"))return;
+    if(moved)return;
+    if(__editMode){
+      if(!isDeletableApp(app)){
+        showToast("اپ سیستمی است و قابل حذف نیست 🔒");
+      }
+      return;
+    }
+    openApp(app.id);
+    playSound();
+  });
+}
+
+/* ===== Render Apps ===== */
+function renderApps(){
+  try{
+    clearAllDragGhosts();
+    const p=document.getElementById("desktop-pages"),d=document.getElementById("dockBar"),dots=document.getElementById("pageIndicator");
+    const prevScroll=p.scrollTop;
+    p.innerHTML="";d.innerHTML="";dots.innerHTML="";
+    const n=12,total=Math.max(1,Math.ceil(appsList.length/n));
+    for(let i=0;i<total;i++){
+      const page=document.createElement("div");page.className="app-page";
+      appsList.slice(i*n,(i+1)*n).forEach(a=>{
+        const el=document.createElement("div");
+        el.className="app-item";
+        el.dataset.appid=a.id;
+        el.dataset.dock="0";
+        const deletable=isDeletableApp(a);
+        const editControls=__editMode
+          ?(deletable
+            ?`<button class="app-delete-btn" title="Delete ${escapeHTML(a.name)}" onclick="event.stopPropagation();uninstallUserApp('${a.id}')">✕</button>`
+            :`<span class="app-lock-badge" title="System App"><i class="fa-solid fa-lock"></i></span>`)
+          :"";
+        el.innerHTML=`${editControls}<div class="app-icon" style="background:${a.bg}"><i class="fa-solid ${a.icon}"></i></div>${a.badge?`<span class="app-badge">${escapeHTML(a.badge)}</span>`:""}<div class="app-label">${escapeHTML(a.name)}</div>`;
+        attachAppInteractions(el,a,false);
+        page.appendChild(el);
+      });
+      p.appendChild(page);
+      const dot=document.createElement("div");dot.className="page-dot"+(i===0?" active":"");dots.appendChild(dot);
+    }
+    p.scrollTop=prevScroll;
+    p.onscroll=()=>{const i=Math.round(p.scrollTop/(p.clientHeight||1));[...dots.children].forEach((x,j)=>x.classList.toggle("active",i===j))};
+
+    if(!Array.isArray(state.dockIds)||!state.dockIds.length){
+      state.dockIds=["sephrstore","sepehrai","theme","settings"];
+    }
+    d.ondragover=e=>{e.preventDefault();if(__dragAppId)d.classList.add("drag-over")};
+    d.ondragleave=()=>d.classList.remove("drag-over");
+    d.ondrop=e=>{
+      e.preventDefault();
+      const src=__dragAppId;
+      clearAllDragGhosts();
+      if(src)reorderDockById(src,null);
+    };
+
+    state.dockIds.forEach(id=>{
+      const a=appsList.find(x=>x.id===id);
+      if(a){
+        const el=document.createElement("div");
+        el.className="app-item";
+        el.dataset.appid=a.id;
+        el.dataset.dock="1";
+        const deletable=isDeletableApp(a);
+        const editControls=(__editMode&&deletable)
+          ?`<button class="app-delete-btn" style="left:2px;top:-5px;width:19px;height:19px;font-size:10px" onclick="event.stopPropagation();uninstallUserApp('${a.id}')">✕</button>`
+          :"";
+        el.innerHTML=`${editControls}<div class="app-icon" style="background:${a.bg}"><i class="fa-solid ${a.icon}"></i></div>`;
+        attachAppInteractions(el,a,true);
+        d.appendChild(el);
+      }
+    });
+  }catch(e){}
+}
+
+/* ===== Theme App (Theme Studio) ===== */
+function setThemePresetWallpaper(grad){
+  state.homeWallpaper="";
+  state.homeGradient=grad;
+  state.bioAdaptive=false;
+  saveState();
+  applyWallpapers();
+  applyBioRhythm();
+  playSound("quantum",640);
+  showToast("پس‌زمینه تم اعمال شد 🎨");
+  refreshApp("theme");
+}
+function resetThemeToDefault(){
+  state.accent="cyan";
+  state.homeWallpaper="";
+  state.homeGradient="";
+  state.iconRadius=21;
+  state.iconSize=58;
+  state.glassBlur=42;
+  state.neonMode=false;
+  state.bioAdaptive=true;
+  saveState();
+  applyAccent("cyan");
+  applyThemeVisuals();
+  applyWallpapers();
+  applyBioRhythm();
+  showToast("ظاهر به حالت پیش‌فرض بازگشت ✨");
+  refreshApp("theme");
+}
+function openThemeStudio(){
+  const swatchHtml=Object.entries(accents).map(([k,v])=>`
+    <div class="theme-swatch ${state.accent===k?"active":""}" style="background:${v[0]}" onclick="applyAccent('${k}');playSound('quantum',600);refreshApp('theme')">
+      ${k.toUpperCase()}
+    </div>
+  `).join("");
+
+  const wallHtml=themeWallpapers.map(w=>`
+    <div class="wall-preset ${state.homeGradient===w.grad&&!state.homeWallpaper?"active":""}" style="background:${w.grad}" onclick="setThemePresetWallpaper('${w.grad}')">
+      ${w.name}
+    </div>
+  `).join("");
+
+  return makeWindow("theme","Theme Studio","fa-palette",`
+    <div class="card" style="background:linear-gradient(135deg,var(--primary),#8b5cf6);color:#fff;border:none">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <b style="font-size:16px">🎨 S35 Pro Theme Studio</b>
+          <p style="font-size:12px;opacity:.9;margin-top:3px">ظاهر سیستم‌عامل، آیکون‌ها، شیشه و رنگ‌ها را زنده شخصی‌سازی کنید.</p>
+        </div>
+        <i class="fa-solid fa-wand-magic-sparkles" style="font-size:26px;opacity:.9"></i>
+      </div>
+    </div>
+
+    <div class="card">
+      <b>۱. رنگ اصلی سیستم (Accent Color)</b>
+      <div class="theme-swatch-grid">${swatchHtml}</div>
+    </div>
+
+    <div class="card">
+      <b>۲. والپیپرهای زنده و گرادیانت</b>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${wallHtml}</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="themeWallUpload" type="file" accept="image/*" class="hidden" onchange="uploadWallpaperType(event,'home');setTimeout(()=>refreshApp('theme'),200)">
+        <button class="secondary" style="flex:1;font-size:12px" onclick="document.getElementById('themeWallUpload').click()">🖼 آپلود تصویر دلخواه</button>
+        <button class="secondary" style="font-size:12px" onclick="state.bioAdaptive=true;state.homeWallpaper='';state.homeGradient='';saveState();applyBioRhythm();refreshApp('theme')">☀️ Bio-Aura</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <b>۳. فرم و اندازه آیکون‌ها</b>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span>گردی گوشه آیکون (Shape)</span><b>${state.iconRadius??21}px</b></div>
+        <input type="range" min="8" max="32" value="${state.iconRadius??21}" style="width:100%;margin-top:5px"
+          oninput="state.iconRadius=+this.value;applyThemeVisuals();saveState();this.previousElementSibling.querySelector('b').textContent=this.value+'px'">
+      </div>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span>ابعاد آیکون‌ها (Icon Size)</span><b>${state.iconSize??58}px</b></div>
+        <input type="range" min="48" max="66" value="${state.iconSize??58}" style="width:100%;margin-top:5px"
+          oninput="state.iconSize=+this.value;applyThemeVisuals();saveState();this.previousElementSibling.querySelector('b').textContent=this.value+'px'">
+      </div>
+      <div class="chip-row" style="margin-top:8px">
+        <button class="chip" onclick="state.iconRadius=12;applyThemeVisuals();saveState();refreshApp('theme')">مربعی نرم</button>
+        <button class="chip" onclick="state.iconRadius=21;applyThemeVisuals();saveState();refreshApp('theme')">Pixel Squircle</button>
+        <button class="chip" onclick="state.iconRadius=32;applyThemeVisuals();saveState();refreshApp('theme')">دایره‌ای</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <b>۴. افکت شیشه و درخشش نئونی</b>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span>شفافیت و بلور شیشه (Glass Blur)</span><b>${state.glassBlur??42}px</b></div>
+        <input type="range" min="10" max="65" value="${state.glassBlur??42}" style="width:100%;margin-top:5px"
+          oninput="state.glassBlur=+this.value;applyThemeVisuals();saveState();this.previousElementSibling.querySelector('b').textContent=this.value+'px'">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(170,195,225,.4)">
+        <div>
+          <b style="font-size:13px">✨ حالت درخشش نئونی (Neon Glow)</b>
+          <small class="muted" style="display:block;font-size:11px">هاله نوری اطراف آیکون‌ها و ویجت‌ها</small>
+        </div>
+        <input type="checkbox" ${state.neonMode?"checked":""} onchange="state.neonMode=this.checked;applyThemeVisuals();saveState();playSound('quantum',720)">
+      </div>
+    </div>
+
+    <button class="secondary" style="width:100%;margin-top:6px" onclick="resetThemeToDefault()">↺ بازگردانی تنظیمات ظاهری به پیش‌فرض</button>
+  `);
+}
+
+/* ===== Open App Router ===== */
+function openApp(id){
+  try{
+    const a=appsList.find(x=>x.id===id);if(!a)return;
+    NeuralIntent.recordLaunch(id);
+    switch(id){
+      case"sephrstore":
+        return makeWindow(id,"سپهر استور","fa-store",`<iframe sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin" style="width:100%;height:100%;border:0;background:#f8fafd;border-radius:16px" srcdoc="${escapeHTML(SEPEHR_STORE_HTML)}"></iframe>`);
+      case"theme":return openThemeStudio();
+      case"sepehrai":return openAI();
+      case"timetravel":return openTimeTravel();
+      case"appfusion":return openAppFusion();
+      case"capsules":return openTimeCapsules();
+      case"ghostclip":return openGhostClipboard();
+      case"gravitydesk":return openGravityDesktop();
+      case"neuralintent":return openNeuralIntent();
+      case"sonicos":return openSonicOS();
+      case"biorhythm":return openBioRhythm();
+      case"portalbridge":return openPortalBridge();
+      case"xraylab":return openXRayLab();
+      case"piano":return openPiano();
+      case"game":return openGame();
+      case"files":return openFiles();
+      case"terminal":return openTerminal();
+      case"notes":return openNotes();
+      case"settings":return openSettings();
+      case"downloader":return openDownloader();
+      case"recovery":document.getElementById("recovery-screen").classList.remove("hidden");return;
+      case"about":return makeWindow(id,"About S35 Pro","fa-info-circle",`
+        <div style="text-align:center;padding:24px 10px">
+          <div style="font-size:42px;font-weight:900;color:var(--primary);margin-bottom:8px">S35 Pro</div>
+          <h2 style="font-size:20px;margin-bottom:4px">S35 Pro · Pixel Quantum</h2>
+          <p style="font-weight:600;color:var(--primary);margin-bottom:10px">Smooth Pixel Glass Edition</p>
+          <p class="muted" style="line-height:1.7">10 Next-Gen Web-Native OS Capabilities + SepehrStore + Theme Studio<br>Powered by Sepehrstudio</p>
+          <div class="card" style="margin-top:16px;text-align:start;font-size:12.5px">
+            <div>System: S35 Pro</div>
+            <div>Build: 35.0_Pixel_Quantum_10X</div>
+            <div>Locale: ${state.locale}</div>
+            <div>Bio-Aura Adaptive: ${state.bioAdaptive?"ON":"OFF"}</div>
+          </div>
+        </div>`);
+      default:
+        if(["messages","photos","camera","maps","clock","facetime","mail","reminders","store","podcasts","tv","music","health","wallet","browser","phone","contacts","calendar","weather"].includes(id))
+          return openNativeApp(id);
+        return makeWindow(id,a.name,a.icon,`<iframe sandbox="allow-scripts allow-forms allow-modals allow-popups" style="width:100%;height:100%;border:0;background:#fff;border-radius:16px" srcdoc="${escapeHTML(a.htmlCode||"<h1>Custom Web App</h1>")}"></iframe>`);
+    }
+  }catch(e){showToast("App error")}
+}
+
+/* ===== 10 Unique Quantum Capabilities ===== */
+const SnapshotEngine={
+  key:"sepehr_os_snapshots_v1",
+  list(){return StorageEngine.get(this.key,[])},
+  saveList(arr){StorageEngine.set(this.key,arr.slice(0,15))},
+  capture(label=""){
+    const snaps=this.list();
+    const snap={
+      id:"snap_"+Date.now(),
+      label:label.trim()||("Quantum Point #"+(snaps.length+1)),
+      createdAt:new Date().toISOString(),
+      state:Object.assign({},state),
+      vfs:VFS.get(),
+      notes:StorageEngine.get("sepehr_notes",[]),
+      reminders:StorageEngine.get("sepehr_reminders",[]),
+      calendar:StorageEngine.get("sepehr_calendar_events",[]),
+      customApps:StorageEngine.get("sepehr_custom_apps",[])
+    };
+    snaps.unshift(snap);this.saveList(snaps);
+    showToast("نقطه زمانی S35 Pro ثبت شد");
+    SonicTelemetry.pulse("snap_save",660);
+    return snap;
+  },
+  diff(id){
+    const snap=this.list().find(s=>s.id===id);
+    if(!snap)return"Snapshot not found";
+    const curNotes=StorageEngine.get("sepehr_notes",[]).length,snapNotes=(snap.notes||[]).length;
+    const curRem=StorageEngine.get("sepehr_reminders",[]).length,snapRem=(snap.reminders||[]).length;
+    const curApps=StorageEngine.get("sepehr_custom_apps",[]).length,snapApps=(snap.customApps||[]).length;
+    return [`Compare: [${snap.label}] vs [NOW]`,`• Accent: ${snap.state?.accent} → ${state.accent}`,`• Locale: ${snap.state?.locale} → ${state.locale}`,`• Notes count: ${snapNotes} → ${curNotes}`,`• Reminders count: ${snapRem} → ${curRem}`,`• Custom Apps: ${snapApps} → ${curApps}`].join("\n");
+  },
+  restore(id){
+    const snap=this.list().find(s=>s.id===id);
+    if(!snap)return showToast("اسنپ‌شات یافت نشد");
+    state=Object.assign({},defaultState,snap.state||{});saveState();
+    if(snap.vfs)VFS.save(snap.vfs);
+    StorageEngine.set("sepehr_notes",snap.notes||[]);
+    StorageEngine.set("sepehr_reminders",snap.reminders||[]);
+    StorageEngine.set("sepehr_calendar_events",snap.calendar||[]);
+    StorageEngine.set("sepehr_custom_apps",snap.customApps||[]);
+    applyLocale(state.locale);applyAccent(state.accent);applyThemeVisuals();applyWallpapers();renderApps();updateClock();
+    showToast("بازگشت به «"+snap.label+"» انجام شد");
+    SonicTelemetry.pulse("snap_restore",440);
+  },
+  remove(id){this.saveList(this.list().filter(s=>s.id!==id));showToast("اسنپ‌شات حذف شد")}
+};
+function openTimeTravel(){
+  const snaps=SnapshotEngine.list();
+  const listHtml=snaps.length?snaps.map(s=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><b style="font-size:13px;display:block">${escapeHTML(s.label)}</b><small class="muted" style="font-size:11px">${new Date(s.createdAt).toLocaleString(state.locale==="fa"?"fa-IR":"en-US")}</small></div><div style="display:flex;gap:5px"><button class="secondary" style="padding:6px 10px;font-size:11px" onclick="document.getElementById('tt-diff-box').textContent=SnapshotEngine.diff('${s.id}')">Diff</button><button class="primary" style="padding:6px 10px;font-size:11px" onclick="SnapshotEngine.restore('${s.id}');refreshApp('timetravel')">بازگشت</button><button class="secondary" style="padding:6px 10px;font-size:11px" onclick="SnapshotEngine.remove('${s.id}');refreshApp('timetravel')">×</button></div></div></div>`).join(""):`<div class="card muted" style="text-align:center">هنوز نقطه زمانی ثبت نشده است.</div>`;
+  return makeWindow("timetravel","Time-Travel OS","fa-clock-rotate-left",`<div class="card"><b>۱. ماشین زمان وضعیت سیستم‌عامل</b><p class="muted" style="font-size:12px;margin:4px 0 8px">از کل وضعیت فعلی S35 Pro عکس بگیرید، با زمان حال مقایسه کنید یا به عقب برگردید.</p><input id="tt-label" placeholder="نام نقطه زمانی" style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(170,195,225,.6);background:rgba(255,255,255,.72);color:#14233a;margin-bottom:8px"><button class="primary" style="width:100%" onclick="SnapshotEngine.capture(document.getElementById('tt-label')?.value||'');refreshApp('timetravel')">+ ثبت نقطه زمانی جدید</button></div><div id="tt-diff-box" class="mono-box" style="margin:8px 0">Click "Diff" on any snapshot to compare with live OS state.</div>${listHtml}`);
+}
+function openAppFusion(){
+  const pool=appsList.filter(a=>!a.id.startsWith("fusion_"));
+  const opts=pool.map(a=>`<option value="${a.id}">${escapeHTML(a.name)}</option>`).join("");
+  return makeWindow("appfusion","App Fusion Lab","fa-dna",`<div class="card"><b>۲. ترکیب‌گر ژنتیکی اپلیکیشن‌ها</b><p class="muted" style="font-size:12px;margin:4px 0 8px">دو اپلیکیشن را ترکیب کنید تا یک اپ هیبریدی روی هوم‌اسکرین ساخته شود.</p><div class="field"><label>اپ اول</label><select id="fuse-a">${opts}</select></div><div class="field"><label>اپ دوم</label><select id="fuse-b">${opts}</select></div><div class="field"><label>نام اپ ترکیبی</label><input id="fuse-name" placeholder="مثلاً: Notes × AI Studio"></div><button class="primary" style="width:100%;margin-top:10px" onclick="createFusedApp()">🧬 ترکیب و نصب روی هوم‌اسکرین</button></div>`);
+}
+function createFusedApp(){
+  const idA=document.getElementById("fuse-a")?.value,idB=document.getElementById("fuse-b")?.value;
+  if(!idA||!idB||idA===idB)return showToast("دو اپلیکیشن متفاوت انتخاب کنید");
+  const appA=appsList.find(x=>x.id===idA),appB=appsList.find(x=>x.id===idB);
+  const name=(document.getElementById("fuse-name")?.value.trim())||`${appA.name} × ${appB.name}`;
+  const htmlCode=`<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><style>body{margin:0;font-family:system-ui;background:#0b1324;color:#fff;display:flex;flex-direction:column;height:100vh}.bar{padding:10px 14px;background:linear-gradient(90deg,#f472b6,#8b5cf6);font-weight:700;font-size:13px;display:flex;justify-content:space-between}.grid{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:8px;padding:8px}.pane{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:space-between}textarea{width:100%;height:70px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px}button{background:#34d399;color:#021024;border:0;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}</style></head><body><div class="bar"><span>🧬 ${escapeHTML(name)}</span><span>S35 Pro Hybrid</span></div><div class="grid"><div class="pane"><b>ماژول A: ${escapeHTML(appA.name)}</b><textarea id="pipeText" placeholder="متن یا داده را وارد کنید..."></textarea><button onclick="document.getElementById('outB').textContent='[Transferred to ${escapeHTML(appB.name)}]: '+document.getElementById('pipeText').value">ارسال زنده به ماژول B ⬇</button></div><div class="pane"><b>ماژول B: ${escapeHTML(appB.name)}</b><div id="outB" style="font-size:12.5px;opacity:.9">در انتظار دریافت داده...</div></div></div></body></html>`;
+  const fused={id:"fusion_"+Date.now(),name,icon:"fa-dna",bg:"linear-gradient(135deg,#f472b6,#8b5cf6)",badge:"FUSED",system:false,htmlCode};
+  const arr=StorageEngine.get("sepehr_custom_apps",[]);arr.push(fused);StorageEngine.set("sepehr_custom_apps",arr);appsList.push(fused);saveAppOrder();renderApps();showToast(`اپ ترکیبی «${name}» ساخته شد`);
+}
+function openTimeCapsules(){
+  const caps=StorageEngine.get("sepehr_time_capsules",[]),now=Date.now();
+  const list=caps.length?caps.map(c=>{
+    const unlockTs=new Date(c.unlockAt).getTime(),unlocked=now>=unlockTs,remMin=Math.max(0,Math.ceil((unlockTs-now)/60000));
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${unlocked?"🔓":"🔒"} ${escapeHTML(c.title)}</b><small class="muted">${unlocked?"باز شده":remMin+" دقیقه مانده"}</small></div><div style="margin-top:6px;font-size:12.5px;padding:10px;border-radius:14px;background:rgba(0,0,0,.06)">${unlocked?escapeHTML(c.secret):`<i>محتوا تا ${new Date(c.unlockAt).toLocaleString(state.locale==="fa"?"fa-IR":"en-US")} مهروموم شده است.</i>`}</div><button class="secondary" style="margin-top:6px;padding:5px 12px;font-size:11px" onclick="deleteTimeCapsule('${c.id}')">حذف کپسول</button></div>`;
+  }).join(""):`<div class="card muted" style="text-align:center">هیچ کپسول زمانی ثبت نشده است.</div>`;
+  return makeWindow("capsules","Time Capsules","fa-hourglass-half",`<div class="card"><b>۳. کپسول زمان در VFS</b>${nativeField("cap-title","عنوان کپسول")}<textarea id="cap-secret" placeholder="متن محرمانه یا یادداشت آینده..." style="width:100%;height:70px;padding:10px 12px;border-radius:14px;border:1px solid rgba(170,195,225,.6);background:rgba(255,255,255,.72);color:#14233a;margin:5px 0"></textarea><div class="field"><label>زمان بازگشایی</label><input id="cap-time" type="datetime-local"></div><button class="primary" style="width:100%;margin-top:8px" onclick="createTimeCapsule()">⏳ مهروموم کپسول</button></div>${list}`);
+}
+function createTimeCapsule(){
+  const title=document.getElementById("cap-title")?.value.trim(),secret=document.getElementById("cap-secret")?.value.trim(),unlockAt=document.getElementById("cap-time")?.value;
+  if(!title||!secret||!unlockAt)return showToast("همه فیلدها را پر کنید");
+  const caps=StorageEngine.get("sepehr_time_capsules",[]);caps.unshift({id:"cap_"+Date.now(),title,secret,unlockAt});
+  StorageEngine.set("sepehr_time_capsules",caps);VFS.touch("/capsules/"+title.replace(/\s+/g,"_")+".capsule",false);
+  showToast("کپسول زمان مهروموم شد");refreshApp("capsules");
+}
+function deleteTimeCapsule(id){StorageEngine.set("sepehr_time_capsules",StorageEngine.get("sepehr_time_capsules",[]).filter(x=>x.id!==id));refreshApp("capsules")}
+
+const GhostClipboard={
+  timer:null,expiresAt:0,text:"",
+  seal(txt,sec=30){
+    if(!txt.trim())return showToast("متنی وارد کنید");
+    this.text=txt;this.expiresAt=Date.now()+sec*1000;
+    try{navigator.clipboard?.writeText(txt).catch(()=>{})}catch(e){}
+    clearInterval(this.timer);
+    this.timer=setInterval(()=>{
+      const left=Math.max(0,Math.ceil((this.expiresAt-Date.now())/1000));
+      const el=document.getElementById("ghost-countdown");
+      if(el)el.textContent=left>0?`${left}s تا نابودی خودکار`:"پاک شد!";
+      if(left<=0){clearInterval(this.timer);this.text="";try{navigator.clipboard?.writeText("").catch(()=>{})}catch(e){}const box=document.getElementById("ghost-vault-text");if(box)box.value="";showToast("👻 کلیپ‌بورد شبح نابود شد")}
+    },500);
+    showToast(`کلیپ‌بورد برای ${sec} ثانیه فعال شد`);
+  }
+};
+function openGhostClipboard(){
+  return makeWindow("ghostclip","Ghost Clipboard","fa-ghost",`<div class="card"><b>۴. کلیپ‌بورد شبح با نابودی خودکار</b><textarea id="ghost-vault-text" placeholder="رمز عبور یا متن حساس..." style="width:100%;height:80px;padding:10px 12px;border-radius:14px;border:1px solid rgba(170,195,225,.6);background:rgba(255,255,255,.72);color:#14233a;margin-top:8px">${escapeHTML(GhostClipboard.text)}</textarea><div class="chip-row"><button class="chip" onclick="GhostClipboard.seal(document.getElementById('ghost-vault-text').value,15)">۱۵ ثانیه</button><button class="chip active" onclick="GhostClipboard.seal(document.getElementById('ghost-vault-text').value,30)">۳۰ ثانیه</button><button class="chip" onclick="GhostClipboard.seal(document.getElementById('ghost-vault-text').value,60)">۶۰ ثانیه</button></div><div id="ghost-countdown" class="card" style="text-align:center;font-weight:800;color:var(--primary)">آماده مهروموم</div></div>`);
+}
+
+let __gravAnim=null,__gravG=0;
+function openGravityDesktop(){
+  const w=makeWindow("gravitydesk","Zero-G Launcher","fa-atom",`<div class="card"><b>۵. لانچر فیزیکی بدون جاذبه</b><div class="chip-row"><button class="chip active" onclick="setGravityMode(0)">بی‌وزنی</button><button class="chip" onclick="setGravityMode(0.25)">جاذبه ماه</button><button class="chip" onclick="setGravityMode(-0.2)">ضد جاذبه</button></div></div><div id="gravity-arena" class="gravity-arena"></div>`);
+  setTimeout(initGravityArena,50);return w;
+}
+function setGravityMode(g){__gravG=g;showToast("شتاب جاذبه تغییر کرد")}
+function initGravityArena(){
+  cancelAnimationFrame(__gravAnim);
+  const arena=document.getElementById("gravity-arena");if(!arena)return;
+  arena.innerHTML="";
+  const orbs=appsList.slice(0,10).map((app,idx)=>{
+    const el=document.createElement("div");el.className="gravity-orb";el.style.background=app.bg;el.title=app.name;
+    el.innerHTML=`<i class="fa-solid ${app.icon}"></i>`;el.onclick=()=>openApp(app.id);arena.appendChild(el);
+    return{el,x:20+(idx%5)*62,y:25+Math.floor(idx/5)*85,vx:(Math.random()-.5)*2.4,vy:(Math.random()-.5)*2.4};
+  });
+  function step(){
+    if(!document.body.contains(arena))return;
+    const W=arena.clientWidth-48,H=arena.clientHeight-48;
+    for(const o of orbs){
+      o.vy+=__gravG*0.15;o.x+=o.vx;o.y+=o.vy;
+      if(o.x<0){o.x=0;o.vx*=-0.92}if(o.x>W){o.x=W;o.vx*=-0.92}
+      if(o.y<0){o.y=0;o.vy*=-0.92}if(o.y>H){o.y=H;o.vy*=-0.92}
+      o.el.style.transform=`translate(${o.x}px,${o.y}px)`;
+    }
+    __gravAnim=requestAnimationFrame(step);
+  }
+  step();
+}
+
+const NeuralIntent={
+  key:"sepehr_neural_seq",
+  recordLaunch(appId){if(appId==="neuralintent")return;const seq=StorageEngine.get(this.key,[]);seq.push({id:appId,hour:new Date().getHours(),ts:Date.now()});StorageEngine.set(this.key,seq.slice(-80))},
+  predict(){
+    const seq=StorageEngine.get(this.key,[]);if(seq.length<2)return appsList.slice(0,3);
+    const counts={};seq.forEach(x=>{counts[x.id]=(counts[x.id]||0)+1});
+    const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>appsList.find(a=>a.id===x[0])).filter(Boolean);
+    return sorted.length?sorted:appsList.slice(0,3);
+  }
+};
+function openNeuralIntent(){
+  const preds=NeuralIntent.predict(),seq=StorageEngine.get(NeuralIntent.key,[]);
+  return makeWindow("neuralintent","Neural Intent Mind","fa-brain",`<div class="card"><b>۶. پیش‌بینی‌گر عصبی رفتار کاربر</b><br><small class="muted">رویدادهای ثبت‌شده: <b>${seq.length}</b></small></div>${preds.map(a=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><div class="app-icon" style="width:40px;height:40px;font-size:16px;border-radius:14px;background:${a.bg}"><i class="fa-solid ${a.icon}"></i></div><b>${escapeHTML(a.name)}</b></div><button class="primary" style="padding:7px 14px;font-size:12px" onclick="openApp('${a.id}')">اجرا</button></div>`).join("")}`);
+}
+
+const SonicTelemetry={
+  pulse(eventName,freq=440){if(!state.sonicTelemetry)return;playSound("quantum",freq);const txt=document.getElementById("islandText");if(txt)txt.textContent="♪ "+eventName}
+};
+function openSonicOS(){
+  return makeWindow("sonicos","Sonic OS Telemetry","fa-wave-square",`<div class="card"><b>۷. تله‌متری صوتی هسته</b><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b>فعال‌سازی تله‌متری صوتی</b><input type="checkbox" ${state.sonicTelemetry?"checked":""} onchange="state.sonicTelemetry=this.checked;saveState()"></div><button class="primary" style="width:100%;margin-top:12px" onclick="playSound('boot')">تست سمفونی S35 Pro 🎶</button></div>`);
+}
+
+function applyBioRhythm(){
+  const badge=document.getElementById("bio-rhythm-badge");
+  if(!state.bioAdaptive){if(badge)badge.textContent=state.homeGradient?"Custom Theme":"Manual Aura";return}
+  const h=new Date().getHours(),home=document.getElementById("home-screen");
+  if(!home||state.homeWallpaper||state.homeGradient)return;
+  let phase="Pixel Daylight",grad="linear-gradient(155deg,#a9d8ff 0%,#6ea6ff 38%,#5e7ef8 72%,#9e8bf7 100%)";
+  if(h>=6&&h<12){phase="Morning Breeze";grad="linear-gradient(155deg,#b5f0e8 0%,#66b2ff 48%,#5c7cfa 100%)"}
+  else if(h>=12&&h<17){phase="Solar Peak";grad="linear-gradient(155deg,#8fd3ff 0%,#4285f4 52%,#7c6cff 100%)"}
+  else if(h>=17&&h<21){phase="Sunset Peach";grad="linear-gradient(155deg,#ffb59e 0%,#f48fb1 42%,#6c5ce7 100%)"}
+  else{phase="Midnight Calm";grad="linear-gradient(155deg,#1a2639 0%,#293b5f 52%,#3d2c6d 100%)"}
+  home.style.background=grad;if(badge)badge.textContent=phase;
+}
+function openBioRhythm(){
+  return makeWindow("biorhythm","Bio-Aura UI Engine","fa-sun-plant-wilt",`<div class="card"><b>۸. رابط کاربری تطبیقی زیست‌ریتم</b><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b>تنظیم خودکار Bio-Aura</b><input type="checkbox" ${state.bioAdaptive?"checked":""} onchange="state.bioAdaptive=this.checked;if(this.checked){state.homeGradient='';}saveState();applyBioRhythm()"></div></div>`);
+}
+
+const PortalBridge={
+  channel:null,
+  init(){
+    try{
+      if(!("BroadcastChannel"in window))return;
+      this.channel=new BroadcastChannel("sepehr_os_quantum_portal");
+      this.channel.onmessage=e=>{
+        if(e.data?.type==="SYNC_STATE"&&e.data.payload){state=Object.assign({},state,e.data.payload);applyLocale(state.locale);applyAccent(state.accent);applyThemeVisuals();applyWallpapers();updateClock();showToast("🌀 وضعیت از تب دیگر همگام‌سازی شد")}
+        else if(e.data?.type==="PING")showToast("🌀 یک نمونه دیگر S35 Pro شناسایی شد");
+      };
+      this.channel.postMessage({type:"PING"});
+    }catch(e){}
+  },
+  broadcastState(){try{if(!this.channel)return showToast("BroadcastChannel پشتیبانی نمی‌شود");this.channel.postMessage({type:"SYNC_STATE",payload:state});showToast("🌀 وضعیت به تب‌های دیگر ارسال شد")}catch(e){}}
+};
+function openPortalBridge(){
+  return makeWindow("portalbridge","Quantum Tab Portal","fa-hurricane",`<div class="card"><b>۹. پورتال چندنمایشگری بین تب‌ها</b><button class="primary" style="width:100%;margin-top:10px" onclick="PortalBridge.broadcastState()">🌀 همگام‌سازی زنده با تب‌های دیگر</button></div>`);
+}
+
+function toggleXRayUI(){state.xrayUI=!state.xrayUI;document.getElementById("phone-container")?.classList.toggle("xray-mode",state.xrayUI);const st=document.getElementById("cc-xray-state");if(st)st.textContent=state.xrayUI?"On":"Off";document.getElementById("cc-xray-card")?.classList.toggle("active",state.xrayUI);saveState()}
+function toggleFocusAura(){state.focusAura=!state.focusAura;document.getElementById("phone-container")?.classList.toggle("focus-aura",state.focusAura);const st=document.getElementById("cc-focus-state");if(st)st.textContent=state.focusAura?"On":"Off";document.getElementById("cc-focus-card")?.classList.toggle("active",state.focusAura);saveState()}
+function openXRayLab(){
+  const domCount=document.querySelectorAll("#phone-container *").length,procCount=windowManager.activeProcesses.filter(p=>!p.closed).length;
+  return makeWindow("xraylab","UI X-Ray & Focus Aura","fa-x-ray",`<div class="card"><b>۱۰. اسکنر زنده رابط کاربری</b><button class="primary" style="width:100%;margin:8px 0" onclick="toggleXRayUI()">🩻 تغییر وضعیت UI X-Ray</button><button class="secondary" style="width:100%" onclick="toggleFocusAura()">🧘 تغییر وضعیت Focus Aura</button><div class="mono-box" style="margin-top:10px">Active DOM Nodes: ${domCount}\nRunning Windows: ${procCount}</div></div>`);
+}
+
+/* ===== Downloader App ===== */
+function openDownloader(){
+  const customs=StorageEngine.get("sepehr_custom_apps",[]);
+  const listHtml=customs.length?customs.map(c=>`<div class="card dl-list" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="display:flex;align-items:center;gap:10px"><div class="app-icon" style="width:40px;height:40px;font-size:16px;border-radius:14px;background:${c.bg||'linear-gradient(145deg,#38bdf8,#4285f4)'}"><i class="fa-solid ${c.icon||'fa-globe'}"></i></div><div><b style="font-size:13px">${escapeHTML(c.name)}</b><small class="muted" style="display:block">Installed</small></div></div><button class="secondary" style="padding:6px 12px;font-size:12px" onclick="removeCustomApp('${c.id}')">Remove</button></div>`).join(""):`<div class="card muted" style="text-align:center">هنوز اپلیکیشنی اضافه نشده است.</div>`;
+  return makeWindow("downloader","Downloader","fa-download",`<div style="text-align:center;margin-bottom:8px"><div class="native-art" style="background:linear-gradient(145deg,#38bdf8,#4285f4)"><i class="fa-solid fa-download"></i></div><h2>Downloader</h2><p class="muted">فایل HTML خود را برای نصب روی هوم‌اسکرین انتخاب کنید.</p></div><div class="dl-drop"><i class="fa-solid fa-cloud-arrow-up" style="font-size:28px;color:var(--primary);margin-bottom:8px"></i><p style="font-weight:600">انتخاب فایل HTML</p><input type="file" id="dl-file-input" accept=".html,text/html" style="display:none" onchange="handleDownloaderFile(event)"><button class="primary" style="margin-top:12px;width:100%" onclick="document.getElementById('dl-file-input').click()">انتخاب فایل HTML</button></div><div class="field"><label>نام اپلیکیشن (اختیاری)</label><input id="dl-app-name" placeholder="مثلاً My App"></div><h3 style="margin:16px 4px 8px;font-size:14px">اپ‌های نصب‌شده</h3>${listHtml}`);
+}
+function handleDownloaderFile(e){
+  const file=e.target.files?.[0];if(!file)return;
+  if(!file.name.toLowerCase().endsWith(".html")&&file.type!=="text/html")return showToast("فقط فایل HTML مجاز است");
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const name=(document.getElementById("dl-app-name")?.value.trim())||file.name.replace(/\.html$/i,"")||"Custom App";
+    const app={id:"custom_"+Date.now(),name,icon:"fa-globe",bg:"linear-gradient(145deg,#38bdf8,#4285f4)",system:false,htmlCode:reader.result};
+    const arr=StorageEngine.get("sepehr_custom_apps",[]);arr.push(app);StorageEngine.set("sepehr_custom_apps",arr);
+    appsList.push(app);saveAppOrder();renderApps();showToast(`«${name}» به هوم‌اسکرین اضافه شد`);refreshApp("downloader");
+  };
+  reader.readAsText(file);
+}
+function removeCustomApp(id){
+  uninstallUserApp(id);
+  refreshApp("downloader");
+}
+
+/* ===== Calendar & Game ===== */
+let __calYear=new Date().getFullYear(),__calMonth=new Date().getMonth();
+let __calSelectedDate=new Date().toISOString().slice(0,10);
+
+function buildCalendarHTML(){
+  const firstDay=new Date(__calYear,__calMonth,1);
+  const lastDay=new Date(__calYear,__calMonth+1,0);
+  const startDow=firstDay.getDay();
+  const daysInMonth=lastDay.getDate();
+  const todayIso=new Date().toISOString().slice(0,10);
+  const events=localList("sepehr_calendar_events");
+  const monthLabel=firstDay.toLocaleDateString(state.locale==="fa"?"fa-IR":"en-US",{year:"numeric",month:"long"});
+  const dayNames=state.locale==="fa"?["ش","ی","د","س","چ","پ","ج"]:["Su","Mo","Tu","We","Th","Fr","Sa"];
+  const cells=[];
+  for(let i=0;i<startDow;i++)cells.push(`<div class="cal-cell muted-day">·</div>`);
+  for(let d=1;d<=daysInMonth;d++){
+    const iso=`${__calYear}-${String(__calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const hasEv=events.some(ev=>ev.date===iso);
+    const isToday=iso===todayIso;
+    const isSel=iso===__calSelectedDate;
+    cells.push(`<div class="cal-cell ${isToday?"today":""} ${isSel?"selected":""}" onclick="selectCalendarDate('${iso}')"><span>${d}</span>${hasEv?'<span class="cal-dot"></span>':""}</div>`);
+  }
+  const dayEvents=events.filter(ev=>ev.date===__calSelectedDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  return `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button class="secondary" style="padding:6px 12px" onclick="shiftCalendarMonth(-1)">‹</button>
+        <b>${escapeHTML(monthLabel)}</b>
+        <button class="secondary" style="padding:6px 12px" onclick="shiftCalendarMonth(1)">›</button>
+      </div>
+      <div class="cal-grid">
+        ${dayNames.map(n=>`<div class="cal-day-hdr">${n}</div>`).join("")}
+        ${cells.join("")}
+      </div>
+    </div>
+    <div class="card">
+      <b>رویداد جدید برای ${escapeHTML(__calSelectedDate)}</b>
+      ${nativeField("cal-title","عنوان رویداد")}
+      ${nativeField("cal-date","","date")}
+      ${nativeField("cal-time","ساعت","time")}
+      <button class="primary" style="width:100%;margin-top:6px" onclick="addCalendarEvent()">ذخیره رویداد</button>
+    </div>
+    <h3 style="margin:10px 4px;font-size:13.5px">رویدادهای ${escapeHTML(__calSelectedDate)}</h3>
+    ${dayEvents.length?dayEvents.map(e=>`<div class="card" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${escapeHTML(e.title)}</b><small class="muted" style="display:block">${escapeHTML(e.date)} · ${escapeHTML(e.time||"تمام روز")}</small></div><button class="secondary" onclick="deleteCalendarEvent(${e.id})">حذف</button></div>`).join(""):`<div class="card muted">رویدادی برای این روز ثبت نشده است.</div>`}
+  `;
+}
+function shiftCalendarMonth(delta){
+  const dt=new Date(__calYear,__calMonth+delta,1);
+  __calYear=dt.getFullYear();__calMonth=dt.getMonth();
+  refreshApp("calendar");
+}
+function selectCalendarDate(iso){
+  __calSelectedDate=iso;
+  refreshApp("calendar");
+}
+function addCalendarEvent(){
+  const title=document.getElementById("cal-title")?.value.trim();
+  const date=document.getElementById("cal-date")?.value||__calSelectedDate;
+  const time=document.getElementById("cal-time")?.value||"";
+  if(!title||!date){showToast("عنوان و تاریخ را وارد کن");return}
+  const a=localList("sepehr_calendar_events");
+  a.push({id:Date.now(),title,date,time});
+  saveLocalList("sepehr_calendar_events",a);
+  __calSelectedDate=date;
+  showToast("رویداد ذخیره شد");
+  refreshApp("calendar");
+}
+function deleteCalendarEvent(id){
+  saveLocalList("sepehr_calendar_events",localList("sepehr_calendar_events").filter(x=>x.id!==id));
+  refreshApp("calendar");
+}
+
+let __skyRunnerLoop=null;
+function openGame(){
+  cancelAnimationFrame(__skyRunnerLoop);
+  const w=makeWindow("game","Sky Runner","fa-gamepad",`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b>امتیاز: <span id="sky-score">0</span></b>
+      <small class="muted">رکورد: <span id="sky-best">${StorageEngine.get("sepehr_sky_best",0)}</span></small>
+      <button class="secondary" style="padding:5px 12px;font-size:11.5px" onclick="initSkyRunner()">شروع مجدد</button>
+    </div>
+    <canvas id="gameCanvas" width="280" height="300" style="width:100%;max-width:280px;background:#0f172a;border:1px solid var(--primary);border-radius:20px;display:block;margin:auto;touch-action:none"></canvas>
+    <p class="muted" style="text-align:center;margin-top:8px">برای پرش روی صفحه یا کلید Space بزنید</p>
+  `);
+  setTimeout(initSkyRunner,40);
+  return w;
+}
+function initSkyRunner(){
+  cancelAnimationFrame(__skyRunnerLoop);
+  const canvas=document.getElementById("gameCanvas");
+  if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  const groundY=255;
+  let py=groundY-26,vy=0,score=0,speed=3.4,over=false;
+  let obsX=canvas.width+20,obsW=18,obsH=26;
+  const jump=()=>{
+    if(over){initSkyRunner();return}
+    if(py>=groundY-27){vy=-8.6;playSound("click")}
+  };
+  canvas.onclick=jump;
+  const onKey=e=>{if(e.code==="Space"||e.key==="ArrowUp"){if(document.body.contains(canvas)){e.preventDefault();jump()}}};
+  window.addEventListener("keydown",onKey);
+  function frame(){
+    if(!document.body.contains(canvas)){window.removeEventListener("keydown",onKey);return}
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#1e293b";ctx.fillRect(0,groundY,canvas.width,canvas.height-groundY);
+    if(!over){
+      vy+=0.46;py+=vy;
+      if(py>groundY-26){py=groundY-26;vy=0}
+      obsX-=speed;
+      if(obsX<-obsW){
+        obsX=canvas.width+Math.random()*70;
+        obsH=18+Math.floor(Math.random()*18);
+        score++;speed=Math.min(7.5,3.4+score*0.12);
+        const scEl=document.getElementById("sky-score");if(scEl)scEl.textContent=score;
+        const best=Math.max(Number(StorageEngine.get("sepehr_sky_best",0)),score);
+        StorageEngine.set("sepehr_sky_best",best);
+        const bEl=document.getElementById("sky-best");if(bEl)bEl.textContent=best;
+      }
+      const px=42,pw=24,ph=26;
+      if(px+pw>obsX+3&&px<obsX+obsW-3&&py+ph>groundY-obsH+3){
+        over=true;
+      }
+    }
+    ctx.fillStyle="#38bdf8";ctx.beginPath();ctx.roundRect(42,py,24,26,7);ctx.fill();
+    ctx.fillStyle="#f43f5e";ctx.beginPath();ctx.roundRect(obsX,groundY-obsH,obsW,obsH,5);ctx.fill();
+    if(over){
+      ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle="#fff";ctx.font="bold 16px sans-serif";ctx.textAlign="center";
+      ctx.fillText("Game Over · Score: "+score,canvas.width/2,canvas.height/2-6);
+      ctx.font="12px sans-serif";ctx.fillText("Tap to play again",canvas.width/2,canvas.height/2+18);
+    }
+    __skyRunnerLoop=requestAnimationFrame(frame);
+  }
+  __skyRunnerLoop=requestAnimationFrame(frame);
+}
+
+/* ===== Other Core Apps ===== */
+function localList(key){return StorageEngine.get(key,[])}
+function saveLocalList(key,value){StorageEngine.set(key,value);return value}
+function nativeField(id,placeholder,type="text"){
+  return `<input id="${id}" type="${type}" placeholder="${placeholder}" style="width:100%;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.72);color:#14233a;border:1px solid rgba(170,195,225,.6);margin:5px 0">`;
+}
+
+function openAI(){
+  const hist=StorageEngine.get("sepehr_ai_history",[]);
+  const html=`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><button class="secondary" onclick="clearAIHistory()">Clear History</button></div><div id="ai-chat-box" style="min-height:65%;display:flex;flex-direction:column;gap:7px;margin:8px 0">${hist.length?hist.map(m=>`<div class="card" style="${m.sender==="user"?"align-self:flex-end;background:var(--primary);color:#fff":""}">${escapeHTML(m.text)}</div>`).join(""):`<div class="card">سلام! من S35 AI هستم. چطور کمکت کنم؟</div>`}</div><div style="display:flex;gap:7px"><input id="ai-input" style="flex:1;padding:11px 14px;background:rgba(0,0,0,.06);border:1px solid rgba(170,195,225,.5);border-radius:999px;color:#14233a" placeholder="پیام..."><button class="primary" onclick="sendAIMessage()">➤</button></div>`;
+  const w=makeWindow("sepehrai","S35 AI","fa-robot",html);
+  setTimeout(()=>document.getElementById("ai-input")?.focus(),40);return w;
+}
+function sendAIMessage(){
+  try{
+    const i=document.getElementById("ai-input"),t=i?.value.trim();if(!t)return;
+    const h=StorageEngine.get("sepehr_ai_history",[]);
+    h.push({sender:"user",text:t,timestamp:Date.now()});
+    const r=t.includes("سلام")||t.toLowerCase().includes("hello")?"سلام! به S35 Pro خوش اومدی 👋":"دستور شما پردازش شد. این یک پاسخ محلی در S35 Pro است.";
+    h.push({sender:"ai",text:r,timestamp:Date.now()});
+    StorageEngine.set("sepehr_ai_history",h);openAI();
+  }catch(e){}
+}
+function clearAIHistory(){StorageEngine.set("sepehr_ai_history",[]);const p=windowManager.activeProcesses.find(x=>x.appId==="sepehrai");if(p)killProcess(p.pid);openAI()}
+
+function openPiano(){
+  return makeWindow("piano","Piano Synth","fa-music",`<h3 style="margin-bottom:4px">Interactive Web Synth</h3><p class="muted">کلاویه‌ها را لمس کنید.</p><div class="piano-keyboard">${[[261.63,"C4"],[293.66,"D4"],[329.63,"E4"],[349.23,"F4"],[392,"G4"],[440,"A4"],[493.88,"B4"]].map(x=>`<div class="piano-key" onclick="playSound('piano',${x[0]})">${x[1]}</div>`).join("")}</div>`);
+}
+function openFiles(){
+  const fs=VFS.get();let rows="";
+  for(const d in fs){rows+=`<div class="card"><b>📁 ${escapeHTML(d)}</b>${Object.keys(fs[d]).map(n=>`<div style="padding:7px;display:flex;justify-content:space-between;align-items:center"><span>📄 ${escapeHTML(n)}</span><button class="secondary" style="padding:4px 10px;font-size:11px" onclick="vfsDelete('${escapeHTML(n)}')">Delete</button></div>`).join("")}</div>`}
+  return makeWindow("files","Files VFS","fa-folder-open",`<div style="display:flex;gap:7px;margin-bottom:8px"><button class="primary" onclick="vfsCreate(false)">+ File</button><button class="secondary" onclick="vfsCreate(true)">+ Folder</button></div>${rows}`);
+}
+function vfsCreate(folder){const n=prompt(folder?"Folder name:":"File name:");if(n){VFS.touch(n,folder);refreshApp("files")}}
+function vfsDelete(n){VFS.rm(n);refreshApp("files")}
+function refreshApp(id){const p=windowManager.activeProcesses.find(x=>x.appId===id);if(p)killProcess(p.pid);openApp(id)}
+
+function openNotes(){
+  const notes=StorageEngine.get("sepehr_notes",[]),note=notes[0]||{id:Date.now(),title:"My Note",body:"",modified:Date.now()};
+  return makeWindow("notes","Notes","fa-note-sticky",`<input id="note-title" value="${escapeHTML(note.title)}" style="width:100%;padding:11px 13px;background:rgba(0,0,0,.05);border:1px solid rgba(170,195,225,.5);border-radius:14px;color:#14233a"><textarea id="note-body" style="width:100%;height:68%;margin-top:8px;padding:12px;background:rgba(0,0,0,.05);color:#14233a;border:1px solid rgba(170,195,225,.5);border-radius:16px">${escapeHTML(note.body)}</textarea><small id="save-state" class="muted">Saved</small>`);
+}
+function saveNote(){
+  try{
+    const title=document.getElementById("note-title")?.value||"Untitled",body=document.getElementById("note-body")?.value||"";
+    let notes=StorageEngine.get("sepehr_notes",[]);
+    notes=[{id:notes[0]?.id||Date.now(),title,body,modified:Date.now()},...notes.filter(x=>x.id!==notes[0]?.id)];
+    StorageEngine.set("sepehr_notes",notes);
+    const s=document.getElementById("save-state");if(s)s.textContent="Saved";
+  }catch(e){}
+}
+
+function openTerminal(){
+  return makeWindow("terminal","Terminal Shell","fa-terminal",`<div id="term-out" class="term">S35 Pro Shell v35.0 Pixel Quantum\nType 'help' for commands.\n\n</div><div style="display:flex;align-items:center;gap:4px"><span style="color:#7dd3fc">s35@pro:~$</span><input id="termInput" class="term-input" onkeydown="handleTerminal(event)" autofocus></div>`);
+}
+function terminalPrint(s){const o=document.getElementById("term-out");if(o)o.textContent+=s+"\n"}
+function handleTerminal(e){
+  if(e.key!=="Enter")return;
+  const i=e.target,cmd=i.value.trim();i.value="";
+  terminalPrint("s35@pro:~$ "+cmd);
+  const a=cmd.split(/\s+/),c=a[0];
+  try{
+    if(c==="help")terminalPrint("help clear ls reboot neofetch tasklist kill set-lang fs-touch fs-rm theme snap xray bio-aura portal-sync setup-reset");
+    else if(c==="clear")document.getElementById("term-out").textContent="";
+    else if(c==="ls")terminalPrint(Object.keys(VFS.get()).join("  "));
+    else if(c==="reboot")rebootSystem();
+    else if(c==="neofetch")terminalPrint(`OS: S35 Pro\nUI: Pixel Quantum Glass\nLocale: ${state.locale}\nPerformance: ${state.performance}`);
+    else if(c==="tasklist")terminalPrint(windowManager.activeProcesses.filter(p=>!p.closed).map(p=>`${p.pid} ${p.title} ${p.minimized?"MIN":"RUN"}`).join("\n")||"No processes");
+    else if(c==="kill"){const pid=Number(a[1]);killProcess(pid);terminalPrint("Process terminated: "+pid)}
+    else if(c==="set-lang"&&(a[1]==="fa"||a[1]==="en")){applyLocale(a[1]);terminalPrint("Language changed.")}
+    else if(c==="fs-touch"&&a[1]){VFS.touch(a[1]);terminalPrint("Created "+a[1])}
+    else if(c==="fs-rm"&&a[1]){VFS.rm(a[1]);terminalPrint("Removed "+a[1])}
+    else if(c==="theme"&&accents[a[1]]){applyAccent(a[1]);terminalPrint("Theme changed.")}
+    else if(c==="snap"){const s=SnapshotEngine.capture(a.slice(1).join(" "));terminalPrint("Snapshot saved: "+s.label)}
+    else if(c==="xray"){toggleXRayUI();terminalPrint("UI X-Ray toggled.")}
+    else if(c==="bio-aura"){state.bioAdaptive=!state.bioAdaptive;saveState();applyBioRhythm();terminalPrint("Bio-Aura: "+state.bioAdaptive)}
+    else if(c==="portal-sync"){PortalBridge.broadcastState();terminalPrint("Portal state broadcasted.")}
+    else if(c==="setup-reset"){StorageEngine.rawSet("sepehr_setup_completed","false");location.reload()}
+    else terminalPrint("Command not found: "+cmd);
+  }catch(err){terminalPrint("ERR: "+err.message)}
+}
+
+function openSettings(){
+  try{
+    const can=!!installPrompt,lockOn=state.lockEnabled!==false,homeSet=!!state.homeWallpaper,lockSet=!!state.lockWallpaper;
+    return makeWindow("settings",state.locale==="fa"?"تنظیمات S35 Pro":"S35 Pro Settings","fa-gear",`
+      <div class="card" style="display:flex;align-items:center;gap:12px"><div class="app-icon" style="width:50px;height:50px;background:${accents[state.accent][0]}">${escapeHTML(state.avatar||"S")}</div><div><b>${escapeHTML(state.name)}</b><small class="muted" style="display:block">S35 Pro · ${escapeHTML(state.hostname)}</small></div></div>
+      <div class="card"><b>${state.locale==="fa"?"زبان سیستم":"System Language"}</b><select style="width:100%;margin-top:8px;padding:10px 12px;border-radius:14px;border:1px solid rgba(170,195,225,.6);background:rgba(255,255,255,.72)" onchange="applyLocale(this.value);refreshApp('settings')"><option value="fa" ${state.locale==="fa"?"selected":""}>فارسی (RTL)</option><option value="en" ${state.locale==="en"?"selected":""}>English (LTR)</option></select></div>
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${state.locale==="fa"?"قفل صفحه":"Lock Screen"}</b><small class="muted" style="display:block">${state.locale==="fa"?"فعال‌سازی قفل هنگام ورود":"Enable lock on start"}</small></div><input type="checkbox" ${lockOn?"checked":""} onchange="setLockEnabled(this.checked)"></div><button class="secondary" style="margin-top:8px;width:100%" onclick="lockNow()">${state.locale==="fa"?"🔒 همین حالا قفل کن":"🔒 Lock Now"}</button></div>
+      <div class="card"><b>${state.locale==="fa"?"والپیپر هوم":"Home Wallpaper"}</b><small class="muted" style="display:block;margin:4px 0 8px">${homeSet?(state.locale==="fa"?"تنظیم شده":"Set"):(state.locale==="fa"?"تنظیم نشده":"Not set")}</small><input id="homeWallpaperInput" type="file" accept="image/*" class="hidden" onchange="uploadWallpaperType(event,'home')"><button class="secondary" style="width:100%" onclick="document.getElementById('homeWallpaperInput').click()">🖼 ${state.locale==="fa"?"انتخاب والپیپر هوم":"Choose Home Wallpaper"}</button>${homeSet?`<button class="secondary" style="width:100%;margin-top:6px" onclick="clearWallpaper('home')">✕ ${state.locale==="fa"?"حذف والپیپر هوم":"Remove Home Wallpaper"}</button>`:""}</div>
+      <div class="card"><b>${state.locale==="fa"?"والپیپر لاک‌اسکرین":"Lock Screen Wallpaper"}</b><small class="muted" style="display:block;margin:4px 0 8px">${lockSet?(state.locale==="fa"?"تنظیم شده":"Set"):(state.locale==="fa"?"تنظیم نشده":"Not set")}</small><input id="lockWallpaperInput" type="file" accept="image/*" class="hidden" onchange="uploadWallpaperType(event,'lock')"><button class="secondary" style="width:100%" onclick="document.getElementById('lockWallpaperInput').click()">🔐 ${state.locale==="fa"?"انتخاب والپیپر لاک":"Choose Lock Wallpaper"}</button>${lockSet?`<button class="secondary" style="width:100%;margin-top:6px" onclick="clearWallpaper('lock')">✕ ${state.locale==="fa"?"حذف والپیپر لاک":"Remove Lock Wallpaper"}</button>`:""}</div>
+      <div class="card"><b>${state.locale==="fa"?"رنگ رابط":"Accent Theme"}</b><button class="secondary" style="width:100%;margin-top:8px" onclick="cycleAccent();refreshApp('settings')">${state.accent} · ${state.locale==="fa"?"تغییر رنگ":"Change Accent"}</button><button class="primary" style="width:100%;margin-top:8px" onclick="openApp('theme')">🎨 باز کردن Theme Studio</button></div>
+      <div class="card"><b>${state.locale==="fa"?"حالت عملکرد":"Performance"}</b><select style="width:100%;margin-top:8px;padding:10px 12px;border-radius:14px;border:1px solid rgba(170,195,225,.6);background:rgba(255,255,255,.72)" onchange="state.performance=this.value;saveState();document.getElementById('cc-performance').textContent=this.value"><option ${state.performance==="Ultra"?"selected":""}>Ultra</option><option ${state.performance==="Balanced"?"selected":""}>Balanced</option><option ${state.performance==="Battery Saver"?"selected":""}>Battery Saver</option></select></div>
+      <div class="card">Volume <input type="range" min="0" max="100" value="${state.volume}" oninput="state.volume=+this.value;saveState()" style="width:100%;margin-top:6px"></div>
+      <div class="card">Brightness <input type="range" min="30" max="100" value="${state.brightness}" oninput="state.brightness=+this.value;saveState();document.getElementById('phone-container').style.filter='brightness('+this.value/100+')'" style="width:100%;margin-top:6px"></div>
+      ${can?'<button class="primary" style="width:100%;margin-bottom:7px" onclick="installPWA()">⬇ Install S35 Pro App</button>':""}
+      <button class="secondary" style="width:100%;margin-bottom:7px" onclick="StorageEngine.rawSet('sepehr_setup_completed','false');location.reload()">⚙ ${state.locale==="fa"?"اجرای دوباره Setup":"Run Setup Wizard Again"}</button>
+      <button class="secondary" style="width:100%" onclick="resetPersonalization()">↺ ${state.locale==="fa"?"بازنشانی شخصی‌سازی":"Reset Personalization"}</button>
+    `);
+  }catch(e){showToast("Settings error")}
+}
+
+/* ===== Native Apps ===== */
+function openNativeApp(id){
+  const titles={messages:"Messages",photos:"Photos",camera:"Camera",maps:"Maps",clock:"Clock",facetime:"FaceTime",mail:"Mail",reminders:"Reminders",store:"S35 Store",podcasts:"Podcasts",tv:"TV",music:"Music",health:"Health",wallet:"Wallet",browser:"Browser",phone:"Phone",contacts:"Contacts",calendar:"Calendar",weather:"Weather"};
+  const icons={messages:"fa-comment-sms",photos:"fa-images",camera:"fa-camera",maps:"fa-map-location-dot",clock:"fa-clock",facetime:"fa-video",mail:"fa-envelope",reminders:"fa-list-check",store:"fa-bag-shopping",podcasts:"fa-podcast",tv:"fa-tv",music:"fa-music",health:"fa-heart",wallet:"fa-wallet",browser:"fa-compass",phone:"fa-phone",contacts:"fa-address-book",calendar:"fa-calendar-days",weather:"fa-cloud-sun"};
+  let body="";
+  if(id==="calendar"){
+    body=buildCalendarHTML();
+  }else if(id==="reminders"){
+    const a=localList("sepehr_reminders");
+    body=`<h2>یادآورها</h2><div class="card">${nativeField("rem-text","یادآوری جدید")}<button class="primary" style="width:100%" onclick="addReminder()">افزودن</button></div>${a.length?a.map(x=>`<div class="card" style="display:flex;gap:10px;align-items:center"><input type="checkbox" ${x.done?"checked":""} onchange="toggleReminder(${x.id},this.checked)"><span style="flex:1;${x.done?"text-decoration:line-through;opacity:.5":""}">${escapeHTML(x.text)}</span><button class="secondary" onclick="deleteReminder(${x.id})">×</button></div>`).join(""):`<p class="muted">یادآوری‌ای ثبت نشده است.</p>`}`;
+  }else if(id==="contacts"){
+    const a=localList("sepehr_contacts");
+    body=`<h2>مخاطبین</h2><div class="card">${nativeField("contact-name","نام مخاطب")}${nativeField("contact-phone","شماره تلفن","tel")}<button class="primary" style="width:100%" onclick="addContact()">ذخیره مخاطب</button></div>${a.map(x=>`<div class="card"><b>${escapeHTML(x.name)}</b><p class="muted">${escapeHTML(x.phone)}</p><button class="secondary" onclick="deleteContact(${x.id})">حذف</button></div>`).join("")||`<p class="muted">مخاطبی ذخیره نشده است.</p>`}`;
+  }else if(id==="browser"){
+    body=`
+      <div style="padding:16px">
+        <h2>🌐 Sepehr Browser</h2>
+        <p class="muted">جست‌وجو یا ورود به وب‌سایت</p>
+        <form onsubmit="
+          event.preventDefault();
+          let v=this.q.value.trim();
+          if(!v)return;
+          let url;
+          if(/^https?:\\/\\//i.test(v)){
+            url=v;
+          }else if(/^[\\w-]+(\\.[\\w-]+)+(:\\d+)?(\\/.*)?$/.test(v)){
+            url='https://'+v;
+          }else{
+            url='https://www.google.com/search?q='+encodeURIComponent(v);
+          }
+          window.open(url,'_blank','noopener');
+        ">
+          ${nativeField("browser-query","Search Google or enter URL")}
+          <button class="primary" style="width:100%;margin-top:12px">
+            🔍 جست‌وجو / باز کردن سایت
+          </button>
+        </form>
+        <div style="margin-top:20px;text-align:center">
+          <div style="font-size:35px">🌍</div>
+          <b>Sepehr Browser</b>
+          <p class="muted">Powered by Google</p>
+        </div>
+      </div>
+    `;
+  }else if(id==="phone"){
+    body=`<h2>شماره‌گیر</h2><div id="dial-display" class="card" style="font-size:24px;min-height:50px"></div><div class="dial-grid">${[1,2,3,4,5,6,7,8,9,"*",0,"#"].map(n=>`<button onclick="document.getElementById('dial-display').textContent+='${n}'">${n}</button>`).join("")}</div><button class="secondary" style="margin-top:8px;width:100%" onclick="document.getElementById('dial-display').textContent=''">پاک کردن</button>`;
+  }else if(id==="clock"){
+    body=`<h2>ساعت</h2><div class="big-clock" id="native-clock"></div><div class="card">زمان محلی دستگاه</div><button class="primary" onclick="startLocalTimer()">شروع تایمر ۱ دقیقه‌ای</button><p id="timer-state" class="muted"></p>`;
+  }else if(id==="photos"){
+    body=`<h2>تصاویر من</h2><input type="file" accept="image/*" multiple onchange="previewPhotos(event)"><div id="photo-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px"></div>`;
+  }else if(id==="camera"){
+    body=`<h2>دوربین</h2><video id="camera-video" autoplay playsinline style="width:100%;border-radius:20px;background:#000"></video><button class="primary" style="width:100%;margin-top:8px" onclick="startCamera()">فعال‌سازی دوربین</button>`;
+  }else if(id==="maps"){
+    body=`<h2>نقشه</h2>${nativeField("map-query","نام شهر یا مکان")}<button class="primary" style="width:100%" onclick="window.open('https://www.google.com/maps/search/'+encodeURIComponent(document.getElementById('map-query').value),'_blank','noopener')">نمایش در نقشه</button>`;
+  }else if(id==="weather"){
+    body=`<h2>آب‌وهوا</h2>${nativeField("weather-city","نام شهر")}<button class="primary" style="width:100%" onclick="window.open('https://www.google.com/search?q='+encodeURIComponent('weather '+document.getElementById('weather-city').value),'_blank','noopener')">بررسی آب‌وهوا</button>`;
+  }else if(id==="music"){
+    body=`<h2>پخش‌کننده موسیقی</h2><input type="file" accept="audio/*" onchange="loadLocalAudio(event)"><audio id="local-audio" controls style="width:100%;margin-top:12px"></audio>`;
+  }else if(id==="messages"||id==="mail"){
+    const drafts=localList("sepehr_drafts").filter(d=>d.type===id);
+    body=`<h2>${titles[id]}</h2>${nativeField("msg-to",id==="mail"?"نشانی ایمیل گیرنده":"نام مخاطب")}<textarea id="msg-body" placeholder="متن پیام" style="width:100%;min-height:90px;padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.72);color:#14233a;border:1px solid rgba(170,195,225,.5)"></textarea><button class="primary" style="width:100%;margin-top:7px" onclick="saveDraft('${id}')">ذخیره پیش‌نویس</button>${drafts.map(d=>`<div class="card" style="text-align:start"><b>${escapeHTML(d.to||"بدون گیرنده")}</b><p class="muted" style="font-size:12px;margin-top:4px">${escapeHTML(d.body)}</p></div>`).join("")}`;
+  }else if(id==="store"){
+    body=`<h2>برنامه‌های نصب‌شده</h2>${appsList.map(a=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><b>${escapeHTML(a.name)}</b><button class="secondary" style="padding:5px 12px;font-size:11.5px" onclick="openApp('${a.id}')">باز کردن</button></div>`).join("")}`;
+  }else{
+    const items=localList("sepehr_"+id);
+    body=`<h2>${titles[id]}</h2>${nativeField("native-entry","عنوان یا یادداشت")}<textarea id="native-detail" placeholder="توضیحات" style="width:100%;min-height:80px;padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.72);color:#14233a;border:1px solid rgba(170,195,225,.5)"></textarea><button class="primary" style="width:100%" onclick="saveNativeEntry('${id}')">ذخیره روی دستگاه</button><div id="native-saved">${items.map(x=>`<div class="card" style="text-align:start"><b>${escapeHTML(x.title||"آیتم")}</b><p class="muted" style="font-size:12px">${escapeHTML(x.body||"")}</p></div>`).join("")}</div>`;
+  }
+  return makeWindow(id,titles[id]||id,icons[id]||"fa-mobile-screen",`<div class="native-app">${body}</div>`);
+}
+
+function addReminder(){const t=document.getElementById("rem-text")?.value.trim();if(!t)return;const a=localList("sepehr_reminders");a.push({id:Date.now(),text:t,done:false});saveLocalList("sepehr_reminders",a);refreshApp("reminders")}
+function toggleReminder(id,v){const a=localList("sepehr_reminders");a.forEach(x=>{if(x.id===id)x.done=v});saveLocalList("sepehr_reminders",a);refreshApp("reminders")}
+function deleteReminder(id){saveLocalList("sepehr_reminders",localList("sepehr_reminders").filter(x=>x.id!==id));refreshApp("reminders")}
+function addContact(){const name=document.getElementById("contact-name")?.value.trim(),phone=document.getElementById("contact-phone")?.value.trim();if(!name||!phone)return showToast("نام و شماره را وارد کن");const a=localList("sepehr_contacts");a.push({id:Date.now(),name,phone});saveLocalList("sepehr_contacts",a);refreshApp("contacts")}
+function deleteContact(id){saveLocalList("sepehr_contacts",localList("sepehr_contacts").filter(x=>x.id!==id));refreshApp("contacts")}
+function startLocalTimer(){const el=document.getElementById("timer-state");let left=60;if(!el)return;el.textContent="01:00";const timer=setInterval(()=>{left--;if(!document.body.contains(el)){clearInterval(timer);return}el.textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;if(left<=0){clearInterval(timer);el.textContent="پایان تایمر";showToast("تایمر تمام شد")}},1000)}
+async function startCamera(){try{const stream=await navigator.mediaDevices.getUserMedia({video:true});const v=document.getElementById("camera-video");v.srcObject=stream}catch(e){showToast("دسترسی دوربین ممکن نشد")}}
+function previewPhotos(e){const box=document.getElementById("photo-grid");if(!box)return;box.innerHTML="";[...e.target.files].forEach(f=>{const u=URL.createObjectURL(f),im=document.createElement("img");im.src=u;im.style.cssText="width:100%;border-radius:16px";box.appendChild(im)})}
+function loadLocalAudio(e){const f=e.target.files[0],a=document.getElementById("local-audio");if(f&&a){a.src=URL.createObjectURL(f);a.play().catch(()=>{})}}
+function saveDraft(id){const to=document.getElementById("msg-to")?.value||"",body=document.getElementById("msg-body")?.value||"";if(!body.trim())return showToast("متن پیام را وارد کنید");const a=localList("sepehr_drafts");a.unshift({id:Date.now(),type:id,to,body});saveLocalList("sepehr_drafts",a);showToast("پیش‌نویس ذخیره شد");refreshApp(id)}
+function saveNativeEntry(id){const title=document.getElementById("native-entry")?.value||"",body=document.getElementById("native-detail")?.value||"",a=localList("sepehr_"+id);a.push({id:Date.now(),title,body});saveLocalList("sepehr_"+id,a);showToast("ذخیره شد");refreshApp(id)}
+
+/* ===== System Actions ===== */
+function toggleIsland(){document.getElementById("dynamicIsland")?.classList.toggle("expanded");document.getElementById("islandControls")?.classList.toggle("hidden")}
+function toggleControlCenter(){document.getElementById("control-center")?.classList.toggle("active")}
+function toggleEdgePanel(){document.getElementById("edge-panel")?.classList.toggle("active")}
+function powerCommand(cmd){toggleEdgePanel();if(cmd==="reboot")rebootSystem();else if(cmd==="recovery")document.getElementById("recovery-screen")?.classList.remove("hidden");else if(cmd==="odin")openDownloadMode();else if(cmd==="poweroff")powerOffDevice()}
+function pinKey(n){
+  if(__pinBuffer.length>=4)return;
+  __pinBuffer+=String(n);paintPin();
+  if(__pinBuffer.length===4){
+    const expected=String(state.pin||"1234");
+    if(__pinBuffer===expected){
+      document.getElementById("lock-screen")?.classList.add("unlocked");
+      __pinBuffer="";paintPin();
+    }else{
+      showToast("PIN نادرست است");
+      setTimeout(()=>{__pinBuffer="";paintPin()},450);
+    }
+  }
+}
+function pinBackspace(){__pinBuffer=__pinBuffer.slice(0,-1);paintPin()}
+function paintPin(){document.querySelectorAll("#pinDots i").forEach((d,i)=>d.classList.toggle("fill",i<__pinBuffer.length))}
+function unlockPhone(){
+  if(state.security==="direct"||!state.pin){document.getElementById("lock-screen")?.classList.add("unlocked")}
+  else showToast("لطفاً PIN را وارد کنید");
+}
+function lockNow(){document.getElementById("lock-screen")?.classList.remove("hidden","unlocked");__pinBuffer="";paintPin()}
+function setLockEnabled(v){state.lockEnabled=!!v;saveState()}
+function openTaskManager(){
+  const e=document.getElementById("task-manager");if(!e)return;
+  const ps=windowManager.activeProcesses.filter(p=>!p.closed);
+  e.innerHTML=`<h2 style="margin-bottom:10px">${state.locale==="fa"?"برنامه‌های اخیر":"Recent Apps"}</h2><div class="task-cards">${ps.map(p=>`<div class="task-card"><b>${escapeHTML(p.title)}</b><div class="task-thumb"><i class="fa-solid ${p.icon}"></i></div><button class="secondary" style="margin:2px" onclick="restoreProcess(${p.pid})">Open</button><button class="secondary" style="margin:2px" onclick="killProcess(${p.pid})">Close</button></div>`).join("")||"<p class='muted'>No recent apps</p>"}</div><button class="primary" style="width:100%;margin-top:8px" onclick="document.getElementById('task-manager').classList.add('hidden')">Done</button>`;
+  e.classList.remove("hidden");
+}
+function renderTaskManager(){if(!document.getElementById("task-manager")?.classList.contains("hidden"))openTaskManager()}
+function goHome(){
+  if(__editMode){exitEditMode();return}
+  document.querySelectorAll(".app-window").forEach(w=>w.classList.add("minimized"));
+  document.getElementById("task-manager")?.classList.add("hidden");
+  document.getElementById("control-center")?.classList.remove("active");
+  document.getElementById("edge-panel")?.classList.remove("active");
+}
+function backAction(){
+  if(__editMode){exitEditMode();return}
+  const wins=[...document.querySelectorAll(".app-window:not(.minimized)")];
+  if(wins.length)wins[wins.length-1].remove();
+  else{document.getElementById("control-center")?.classList.remove("active");document.getElementById("edge-panel")?.classList.remove("active")}
+}
+function toggleBootloader(){isBootloaderUnlocked=!isBootloaderUnlocked;StorageEngine.rawSet("sepehr_bl_unlocked",String(isBootloaderUnlocked));updateBootloaderUI();showToast("Virtual bootloader state updated")}
+function cycleAccent(){const names=Object.keys(accents),i=names.indexOf(state.accent);applyAccent(names[(i+1)%names.length])}
+function resetPersonalization(){state=Object.assign({},defaultState,{locale:state.locale});saveState();applyAccent(state.accent);applyThemeVisuals();applyWallpapers();applyBioRhythm();renderApps();showToast("Personalization reset")}
+function uploadWallpaperType(e,type){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{if(type==="home"){state.homeWallpaper=r.result;state.homeGradient=""}else state.lockWallpaper=r.result;saveState();applyWallpapers();showToast("Wallpaper updated")};r.readAsDataURL(f)}
+function clearWallpaper(type){if(type==="home")state.homeWallpaper="";else state.lockWallpaper="";saveState();applyWallpapers();applyBioRhythm();refreshApp("settings")}
+
+function skipBootSequence(){
+  window.clearTimeout(window.__bootTimer);
+  const b=document.getElementById("boot-sequence");
+  if(b){b.classList.add("hidden");b.style.display="none";b.style.opacity="1"}
+  __bootRunning=false;
+  try{initSetup()}catch(e){}
+}
+function bootBrandSequence(done){
+  try{
+    if(__bootRunning)return;__bootRunning=true;
+    const b=document.getElementById("boot-sequence");
+    if(!b){__bootRunning=false;done?.();return}
+    b.classList.remove("hidden");b.style.display="grid";b.style.opacity="1";
+    b.querySelectorAll(".boot-s,.boot-word,.boot-final,.boot-powered,.boot-loader i").forEach(el=>{el.style.animation="none";void el.offsetWidth;el.style.animation=""});
+    window.clearTimeout(window.__bootTimer);
+    window.__bootTimer=window.setTimeout(()=>{
+      b.style.opacity="0";
+      window.setTimeout(()=>{b.classList.add("hidden");b.style.display="none";b.style.opacity="1";__bootRunning=false;if(typeof done==="function")done()},700);
+    },25000);
+  }catch(e){__bootRunning=false;if(typeof done==="function")done()}
+}
+function initSetup(){
+  try{
+    applyWallpapers();
+    const overlay=document.getElementById("setup-wizard-overlay");
+    const lock=document.getElementById("lock-screen");
+    const completed=StorageEngine.raw("sepehr_setup_completed","false")==="true";
+    if(!completed){overlay?.classList.remove("hidden");lock?.classList.add("hidden")}
+    else if(state.lockEnabled!==false&&state.security!=="direct"){lock?.classList.remove("unlocked");lock?.classList.remove("hidden")}
+    else{lock?.classList.add("hidden");lock?.classList.add("unlocked")}
+  }catch(e){}
+}
+function chooseLocale(lang,el){try{state.locale=lang||"fa";saveState();applyLocale(state.locale);document.querySelectorAll(".setup-step .option").forEach(x=>x.classList.remove("active"));el?.classList.add("active")}catch(e){}}
+function chooseAccent(accent,el){try{if(accents[accent]){state.accent=accent;applyAccent(accent);saveState()}document.querySelectorAll("[data-accent]").forEach(x=>x.classList.remove("active"));el?.classList.add("active")}catch(e){}}
+function securityMode(mode,el){try{state.security=mode;setupSecurity=mode;document.querySelectorAll("#setup3 .option").forEach(x=>x.classList.remove("active"));el?.classList.add("active");const f=document.getElementById("setup-pin-field");if(f)f.style.display=mode==="pin"?"block":"none"}catch(e){}}
+function setupNext(){
+  try{
+    if(setupPage===2){state.name=document.getElementById("setup-name")?.value.trim()||"Sepehr";state.hostname=document.getElementById("setup-hostname")?.value.trim()||"s35-pro";state.avatar=setupAvatar}
+    if(setupPage===3){const pin=document.getElementById("setup-pin")?.value||"";if(state.security==="pin"&&!/^\d{4}$/.test(pin)){showToast("Enter a 4-digit PIN");return}state.pin=pin||"1234"}
+    if(setupPage===4){state.performance=document.getElementById("setup-performance")?.value||"Ultra"}
+    if(setupPage<5){document.getElementById("setup"+setupPage)?.classList.remove("active");setupPage++;document.getElementById("setup"+setupPage)?.classList.add("active");return}
+    const logs=document.getElementById("setup-logs"),prog=document.getElementById("setup-progress");
+    const steps=["Booting S35 Pro kernel...","Mounting VFS & Capsules...","Applying S35 Pro Pixel UI...","Connecting SepehrStore...","S35 Pro Ready."];
+    let i=0;prog.style.width="0%";
+    const tick=()=>{
+      if(i<steps.length){logs.textContent+=steps[i]+"\n";prog.style.width=((i+1)/steps.length*100)+"%";i++;setTimeout(tick,420)}
+      else{state.lockEnabled=true;saveState();StorageEngine.rawSet("sepehr_setup_completed","true");document.getElementById("setup-wizard-overlay")?.classList.add("hidden");initSetup()}
+    };
+    tick();
+  }catch(e){}
+}
+function setupPrev(){try{if(setupPage>1){document.getElementById("setup"+setupPage)?.classList.remove("active");setupPage--;document.getElementById("setup"+setupPage)?.classList.add("active")}}catch(e){}}
+function pickAvatar(v,el){try{setupAvatar=v;state.avatar=v;document.querySelectorAll("#setup2 .option").forEach(x=>x.classList.remove("active"));el?.classList.add("active")}catch(e){}}
+function shutdownBrandSequence(done){try{const s=document.getElementById("shutdown-sequence");if(!s){done?.();return}s.classList.remove("hidden");s.style.opacity="1";setTimeout(()=>{s.style.opacity="0";setTimeout(()=>{s.classList.add("hidden");done?.()},650)},1800)}catch(e){done?.()}}
+function powerOffDevice(){try{document.getElementById("recovery-screen")?.classList.add("hidden");document.getElementById("odin-screen")?.classList.add("hidden");shutdownBrandSequence(()=>document.getElementById("poweroff-screen")?.classList.remove("hidden"));playSound()}catch(e){}}
+function turnOnDevice(){try{document.getElementById("poweroff-screen")?.classList.add("hidden");playSound("boot");bootBrandSequence(()=>{})}catch(e){}}
+function rebootSystem(){try{sessionStorage.setItem("sepehr_boot_after_reload","1");location.reload()}catch(e){location.reload()}}
+function openDownloadMode(){document.getElementById("recovery-screen").classList.add("hidden");document.getElementById("odin-screen").classList.remove("hidden")}
+function recAction(n){showToast("Recovery: "+n)}
+function wipeData(){if(confirm("Reset S35 Pro settings and setup? Your notes and files will be kept.")){["sepehr_system","sepehr_setup_completed","sepehr_bl_unlocked"].forEach(k=>localStorage.removeItem(k));location.reload()}}
+function openDiagnostics(){
+  const html=`<h3>Hardware Diagnostics</h3><p class="muted">Canvas multi-touch tracker</p><canvas id="touchCanvas" width="330" height="180" style="width:100%;background:#020408;border:1px solid #34d399;border-radius:18px;touch-action:none"></canvas><p id="fpsMeter" class="card">GPU FPS: measuring...</p><div id="webglTest" class="card"></div>`;
+  const w=makeWindow("diagnostics","Hardware Diagnostics","fa-microchip",html);
+  setTimeout(()=>{
+    const c=document.getElementById("touchCanvas"),ctx=c?.getContext("2d");
+    if(c&&ctx){c.onpointermove=e=>{ctx.clearRect(0,0,c.width,c.height);const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.strokeStyle="#34d399";ctx.stroke()}}
+    const gl=c?.getContext("webgl");document.getElementById("webglTest").textContent=gl?"WebGL: PASS":"WebGL: unavailable";
+    let st=performance.now(),frames=0;
+    function loop(){frames++;if(performance.now()-st>1000){document.getElementById("fpsMeter").textContent="GPU FPS: "+frames;frames=0;st=performance.now()}requestAnimationFrame(loop)}loop();
+  },40);
+  return w;
+}
+async function flashHtmlPackage(e){
+  try{
+    const f=e.target.files[0];if(!f)return;
+    const html=await f.text();
+    const a={id:"custom_html_"+Date.now(),name:f.name.replace(/\.html$/i,""),icon:"fa-globe",bg:"linear-gradient(135deg,#38bdf8,#4285f4)",system:false,htmlCode:html};
+    const arr=StorageEngine.get("sepehr_custom_apps",[]);arr.push(a);StorageEngine.set("sepehr_custom_apps",arr);
+    appsList.push(a);saveAppOrder();renderApps();
+    document.getElementById("odinLog").textContent+="\nHTML App Installed: "+a.name;showToast("App installed");
+  }catch(e){showToast("HTML install error")}
+}
+async function flashZipPackage(e){
+  try{
+    const f=e.target.files[0];if(!f||!window.JSZip)return;
+    const z=await JSZip.loadAsync(f);
+    const a={id:"custom_app_"+Date.now(),name:f.name.replace(/\.zip$/i,""),icon:"fa-box-open",bg:"linear-gradient(135deg,#34d399,#059669)",system:false};
+    const files=Object.keys(z.files).length;
+    const arr=StorageEngine.get("sepehr_custom_apps",[]);arr.push(a);StorageEngine.set("sepehr_custom_apps",arr);
+    appsList.push(a);saveAppOrder();renderApps();
+    document.getElementById("odinLog").textContent=`ZIP parsed successfully. ${files} entries found.\nVirtual package registered: ${a.name}`;
+    showToast("ZIP package registered");
+  }catch(e){showToast("Invalid ZIP package")}
+}
+function createManifest(){try{const m={name:"S35 Pro Pixel Quantum",short_name:"S35 Pro",display:"standalone",start_url:".",background_color:"#070a10",theme_color:"#4285f4",icons:[]},u=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"})),l=document.createElement("link");l.rel="manifest";l.href=u;document.head.appendChild(l)}catch(e){}}
+function registerSW(){try{if(!("serviceWorker"in navigator)||location.protocol==="file:")return;const sw=`const CACHE='s35-pro-q';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css']).catch(()=>{})));self.skipWaiting()});self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>r)))})`;const u=URL.createObjectURL(new Blob([sw],{type:"text/javascript"}));navigator.serviceWorker.register(u).catch(()=>{})}catch(e){}}
+function installPWA(){try{if(installPrompt){installPrompt.prompt();installPrompt.userChoice.finally(()=>installPrompt=null)}else showToast("Install prompt is not available in this browser")}catch(e){}}
+
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;document.getElementById("edge-install")?.classList.remove("hidden")});
+document.addEventListener("input",e=>{if(e.target.id==="note-body"||e.target.id==="note-title"){const s=document.getElementById("save-state");if(s)s.textContent="Saving...";clearTimeout(window.noteTimer);window.noteTimer=setTimeout(saveNote,320)}});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElementById("task-manager")?.classList.add("hidden");if(__editMode)exitEditMode()}});
+
+/* ===== Init ===== */
+(function init(){
+  try{
+    document.getElementById("setup-wizard-overlay")?.classList.add("hidden");
+    document.getElementById("lock-screen")?.classList.add("hidden");
+    document.getElementById("task-manager")?.classList.add("hidden");
+    applyLocale(state.locale);
+    applyAccent(state.accent);
+    applyThemeVisuals();
+    applyWallpapers();
+    applyBioRhythm();
+    if(state.xrayUI)document.getElementById("phone-container")?.classList.add("xray-mode");
+    if(state.focusAura)document.getElementById("phone-container")?.classList.add("focus-aura");
+    PortalBridge.init();
+    renderApps();
+    syncStoreInstalledWithHome();
+    updateClock();
+    updateCalendarWidget();
+    updateBootloaderUI();
+    setInterval(updateClock,1000);
+    setInterval(()=>{updateCalendarWidget();applyBioRhythm()},60000);
+    createManifest();
+    registerSW();
+    bootBrandSequence(()=>{try{initSetup()}catch(e){console.error("Post-boot init error",e)}});
+  }catch(e){console.error("System init error",e)}
+})();
+</script>
+</body>
+</html>
