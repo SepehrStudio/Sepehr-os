@@ -1,4 +1,4 @@
-const ADMIN_TOKEN = "SepehrOS.9094";
+const ADMIN_TOKEN = "Sepehr.9094.m";
 
 const RATE_LIMIT = 120;
 const RATE_WINDOW_MS = 60_000;
@@ -136,7 +136,6 @@ async function saveSecurityEvent(env, event) {
 
 async function isBlocked(env, ip) {
   if (!env.SECURITY_KV || ip === "unknown") return false;
-  // A manual block is active only when its key contains the expected value.
   return (await env.SECURITY_KV.get(`block:${ip}`)) === "1";
 }
 
@@ -159,7 +158,6 @@ async function setWhitelist(env, ip, enabled) {
   if (!env.SECURITY_KV) throw new Error("SECURITY_KV is not configured.");
   if (enabled) {
     await env.SECURITY_KV.put(`allow:${ip}`, "1");
-    // Keep existing behavior: adding to whitelist also removes a manual block.
     await env.SECURITY_KV.delete(`block:${ip}`);
   } else {
     await env.SECURITY_KV.delete(`allow:${ip}`);
@@ -256,26 +254,129 @@ th,td{text-align:right;padding:11px;border-bottom:1px solid #20344d}th{color:#8d
 .success{background:#16794b;color:white}.refresh{background:#24486b;color:white}.status-normal{color:#55e69b;font-weight:bold}
 .status-blocked{color:#ff7184;font-weight:bold}.ip{direction:ltr;text-align:right;font-family:monospace}
 #loginMsg{color:#ff7184;min-height:20px}#toast{position:fixed;bottom:20px;left:20px;background:#10243b;border:1px solid #31506f;padding:14px 18px;border-radius:12px;display:none;z-index:9999}
+.chart-wrap{width:100%;min-height:240px;overflow:hidden}
 </style></head><body>
 <header><h1>🛡️ SepehrSky Security</h1><div class="small">Private security dashboard</div></header>
 <main>
 <section id="login" class="login"><h2>🔐 ورود مدیر</h2><form id="loginForm"><input id="token" type="password" placeholder="Admin token" autocomplete="off"><button id="loginButton" type="submit">🔐 ورود</button></form><p id="loginMsg"></p></section>
 <section id="dashboard" class="hidden">
 <div class="grid"><div class="card">👥 Requests<div id="requests" class="number">—</div></div><div class="card">🌍 Countries<div id="countries" class="number">—</div></div><div class="card">🚨 Suspicious<div id="suspicious" class="number">—</div></div><div class="card">🚫 Blocked<div id="blocked" class="number">—</div></div></div>
+
+<div class="panel">
+  <h2>📈 Website Traffic Analytics</h2>
+  <div class="small">Daily recorded requests - Last 7 days</div>
+  <div class="chart-wrap">
+    <canvas id="trafficChart" role="img" aria-label="Daily website requests for the last seven days" style="width:100%;height:240px;display:block"></canvas>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>🗑️ History Management</h2>
+  <div class="small">Delete security event history. Daily traffic statistics, IP blocks and whitelist entries will be preserved.</div>
+  <button id="deleteHistoryButton" class="danger" type="button">🗑️ Delete History</button>
+</div>
+
 <div class="panel"><h2>🚫 مدیریت IP</h2><input id="blockIP" placeholder="IP address" dir="ltr" autocomplete="off"><button id="manualBlockButton" class="danger" type="button">🚫 Block IP</button><button id="refreshButton" class="refresh" type="button">🔄 Refresh</button><button id="exportButton" class="refresh" type="button">📥 Export CSV</button></div>
 <div class="panel"><h2>🌐 IP Security List</h2><div class="small">از این قسمت می‌توانی IPهای ثبت‌شده را مدیریت کنی.</div><br><div class="table-wrap"><table><thead><tr><th>IP</th><th>Country</th><th>Status</th><th>Action</th></tr></thead><tbody id="ipTable"></tbody></table></div></div>
 <div class="panel"><h2>🚨 Recent Security Events</h2><input id="eventSearch" placeholder="جست‌وجو بر اساس IP، مسیر یا کشور"><div class="table-wrap"><table><thead><tr><th>IP</th><th>Country</th><th>Path</th><th>Status</th><th>Time</th></tr></thead><tbody id="events"></tbody></table></div></div>
 <div class="panel"><h2>✅ IP Whitelist</h2><div class="table-wrap"><table><thead><tr><th>IP</th><th>Action</th></tr></thead><tbody id="allowTable"></tbody></table></div></div>
 </section></main><div id="toast"></div>
 <script>
-let auth="";let cachedEvents=[];
+let auth="";let cachedEvents=[];let cachedTraffic=[];
 function el(id){return document.getElementById(id)}
 function toast(message){el("toast").textContent=message;el("toast").style.display="block";setTimeout(()=>el("toast").style.display="none",2500)}
 async function api(url,options={}){return fetch(url,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+auth},cache:"no-store"})}
 async function login(){const token=el("token").value.trim(),msg=el("loginMsg"),button=el("loginButton");if(!token){msg.textContent="⚠️ توکن را وارد کن";return}button.disabled=true;button.textContent="⏳ در حال بررسی...";msg.textContent="";try{const response=await fetch("/api/security/stats",{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!response.ok){msg.textContent=response.status===401?"❌ توکن اشتباه است":"❌ خطای سرور: "+response.status;return}auth=token;el("login").classList.add("hidden");el("dashboard").classList.remove("hidden");await loadData()}catch(e){msg.textContent="❌ خطا در اتصال به Worker";auth=""}finally{button.disabled=false;button.textContent="🔐 ورود"}}
 el("loginForm").addEventListener("submit",e=>{e.preventDefault();login()});
 function makeCell(tr,value,cls=""){const td=document.createElement("td");td.textContent=value??"";if(cls)td.className=cls;tr.appendChild(td);return td}
-async function loadData(){try{const response=await api("/api/security/stats");if(response.status===401){auth="";el("dashboard").classList.add("hidden");el("login").classList.remove("hidden");el("loginMsg").textContent="❌ نشست مدیر معتبر نیست";return}if(!response.ok){toast("❌ دریافت اطلاعات ناموفق بود");return}const data=await response.json();cachedEvents=data.events||[];el("requests").textContent=data.requests??0;el("countries").textContent=data.countries??0;el("suspicious").textContent=data.suspicious??0;el("blocked").textContent=data.blocked??0;const blocked=new Set(data.blockedIPs||[]),allowed=new Set(data.whitelistedIPs||[]),ipMap=new Map();for(const event of cachedEvents){if(event.ip&&!ipMap.has(event.ip))ipMap.set(event.ip,event)}for(const ip of [...blocked,...allowed])if(!ipMap.has(ip))ipMap.set(ip,{ip,country:"—"});const body=el("ipTable");body.replaceChildren();if(!ipMap.size){const tr=document.createElement("tr");makeCell(tr,"هنوز IP ثبت‌شده‌ای وجود ندارد.");body.appendChild(tr)}for(const [ip,event] of ipMap){const tr=document.createElement("tr");makeCell(tr,ip,"ip");makeCell(tr,event.country||"XX");const status=blocked.has(ip)?"🚫 Blocked":allowed.has(ip)?"✅ Whitelisted":"🟢 Normal";makeCell(tr,status,blocked.has(ip)?"status-blocked":"status-normal");const td=document.createElement("td"),button=document.createElement("button");button.type="button";button.className=blocked.has(ip)?"success":"danger";button.textContent=blocked.has(ip)?"🟢 Unblock":"🚫 Block";button.addEventListener("click",()=>blocked.has(ip)?unblockIP(ip):blockIP(ip));td.appendChild(button);tr.appendChild(td);body.appendChild(tr)}const eventsBody=el("events");eventsBody.replaceChildren();renderEvents();const allowBody=el("allowTable");allowBody.replaceChildren();for(const ip of data.whitelistedIPs||[]){const tr=document.createElement("tr");makeCell(tr,ip,"ip");const td=document.createElement("td"),b=document.createElement("button");b.className="danger";b.textContent="حذف از فهرست سفید";b.addEventListener("click",()=>whitelist(ip,false));td.appendChild(b);tr.appendChild(td);allowBody.appendChild(tr)}}catch(e){console.error(e);toast("❌ خطا در دریافت اطلاعات")}}
+
+function drawTrafficChart(data) {
+  const canvas = el("trafficChart");
+  if (!canvas) return;
+
+  const width = Math.max(canvas.clientWidth || 600, 280);
+  const height = 240;
+  const dpr = window.devicePixelRatio || 1;
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const pad = { left: 42, right: 16, top: 24, bottom: 34 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+  const values = data.map(item => Math.max(0, Number(item.visits) || 0));
+  const maxValue = Math.max(...values, 1);
+  const points = data.map((item, index) => ({
+    x: pad.left + (data.length <= 1 ? plotW / 2 : index * plotW / (data.length - 1)),
+    y: pad.top + plotH - (values[index] / maxValue) * plotH,
+    value: values[index],
+    date: String(item.date || "").slice(5)
+  }));
+
+  ctx.font = "11px Arial";
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#9bb5d0";
+  ctx.strokeStyle = "#29425f";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 3; i++) {
+    const y = pad.top + i * plotH / 3;
+    const label = Math.round(maxValue * (3 - i) / 3);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(width - pad.right, y);
+    ctx.stroke();
+    ctx.fillText(String(label), pad.left - 8, y + 4);
+  }
+
+  if (!points.length) return;
+
+  // Filled area under the line.
+  const gradient = ctx.createLinearGradient(0, pad.top, 0, height - pad.bottom);
+  gradient.addColorStop(0, "rgba(32,207,255,0.28)");
+  gradient.addColorStop(1, "rgba(32,207,255,0.01)");
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, height - pad.bottom);
+  points.forEach(point => ctx.lineTo(point.x, point.y));
+  ctx.lineTo(points[points.length - 1].x, height - pad.bottom);
+  ctx.closePath();
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  ctx.beginPath();
+  points.forEach((point, index) => {
+    if (index === 0) ctx.moveTo(point.x, point.y);
+    else ctx.lineTo(point.x, point.y);
+  });
+  ctx.strokeStyle = "#20cfff";
+  ctx.lineWidth = 3;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.stroke();
+
+  points.forEach(point => {
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#20cfff";
+    ctx.fill();
+    ctx.strokeStyle = "#07111f";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "11px Arial";
+    ctx.fillText(String(point.value), point.x, Math.max(13, point.y - 11));
+
+    ctx.fillStyle = "#9bb5d0";
+    ctx.fillText(point.date, point.x, height - 9);
+  });
+}
+
+async function loadData(){try{const response=await api("/api/security/stats");if(response.status===401){auth="";el("dashboard").classList.add("hidden");el("login").classList.remove("hidden");el("loginMsg").textContent="❌ نشست مدیر معتبر نیست";return}if(!response.ok){toast("❌ دریافت اطلاعات ناموفق بود");return}const data=await response.json();cachedEvents=data.events||[];cachedTraffic=data.traffic||[];drawTrafficChart(cachedTraffic);el("requests").textContent=data.requests??0;el("countries").textContent=data.countries??0;el("suspicious").textContent=data.suspicious??0;el("blocked").textContent=data.blocked??0;const blocked=new Set(data.blockedIPs||[]),allowed=new Set(data.whitelistedIPs||[]),ipMap=new Map();for(const event of cachedEvents){if(event.ip&&!ipMap.has(event.ip))ipMap.set(event.ip,event)}for(const ip of [...blocked,...allowed])if(!ipMap.has(ip))ipMap.set(ip,{ip,country:"—"});const body=el("ipTable");body.replaceChildren();if(!ipMap.size){const tr=document.createElement("tr");makeCell(tr,"هنوز IP ثبت‌شده‌ای وجود ندارد.");body.appendChild(tr)}for(const [ip,event] of ipMap){const tr=document.createElement("tr");makeCell(tr,ip,"ip");makeCell(tr,event.country||"XX");const status=blocked.has(ip)?"🚫 Blocked":allowed.has(ip)?"✅ Whitelisted":"🟢 Normal";makeCell(tr,status,blocked.has(ip)?"status-blocked":"status-normal");const td=document.createElement("td"),button=document.createElement("button");button.type="button";button.className=blocked.has(ip)?"success":"danger";button.textContent=blocked.has(ip)?"🟢 Unblock":"🚫 Block";button.addEventListener("click",()=>blocked.has(ip)?unblockIP(ip):blockIP(ip));td.appendChild(button);tr.appendChild(td);body.appendChild(tr)}const eventsBody=el("events");eventsBody.replaceChildren();renderEvents();const allowBody=el("allowTable");allowBody.replaceChildren();for(const ip of data.whitelistedIPs||[]){const tr=document.createElement("tr");makeCell(tr,ip,"ip");const td=document.createElement("td"),b=document.createElement("button");b.className="danger";b.textContent="حذف از فهرست سفید";b.addEventListener("click",()=>whitelist(ip,false));td.appendChild(b);tr.appendChild(td);allowBody.appendChild(tr)}}catch(e){console.error(e);toast("❌ خطا در دریافت اطلاعات")}}
 function renderEvents(){const query=el("eventSearch").value.trim().toLowerCase(),body=el("events");body.replaceChildren();const filtered=cachedEvents.filter(e=>[e.ip,e.country,e.path,e.status].join(" ").toLowerCase().includes(query));if(!filtered.length){const tr=document.createElement("tr");makeCell(tr,"رویدادی برای نمایش وجود ندارد.");body.appendChild(tr);return}for(const event of filtered){const tr=document.createElement("tr");makeCell(tr,event.ip);makeCell(tr,event.country);makeCell(tr,event.path);makeCell(tr,event.status);makeCell(tr,event.time?new Date(event.time).toLocaleString():"");body.appendChild(tr)}}
 el("eventSearch").addEventListener("input",renderEvents);
 async function blockIP(ip){if(!ip||!confirm("آیا مطمئنی می‌خواهی این IP مسدود شود؟\\n\\n"+ip))return;try{const r=await api("/api/security/block",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ip})});if(r.ok){toast("🚫 IP مسدود شد");await loadData()}else toast("❌ Block ناموفق بود")}catch(e){toast("❌ خطا در Block کردن IP")}}
@@ -285,6 +386,28 @@ function validIPClient(ip){return ip.length<=45&&/^[0-9a-fA-F:.]+$/.test(ip)}
 el("manualBlockButton").addEventListener("click",async()=>{const input=el("blockIP"),ip=input.value.trim();if(!validIPClient(ip)){toast("⚠️ IP معتبر وارد کن");return}await blockIP(ip);input.value=""});
 el("refreshButton").addEventListener("click",loadData);
 el("exportButton").addEventListener("click",()=>{const rows=[["IP","Country","Path","Method","Status","Time"],...cachedEvents.map(e=>[e.ip,e.country,e.path,e.method,e.status,e.time?new Date(e.time).toISOString():""])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");const blob=new Blob(["\\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sepehrsky-security-events.csv";a.click();URL.revokeObjectURL(url)});
+
+el("deleteHistoryButton").addEventListener("click", async () => {
+  if (!confirm("تمام تاریخچه رویدادهای امنیتی حذف شود؟ این کار قابل بازگشت نیست. آمار نمودار و فهرست‌های IP حفظ می‌شوند.")) return;
+  const button = el("deleteHistoryButton");
+  button.disabled = true;
+  try {
+    const response = await api("/api/security/history", { method: "DELETE" });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) {
+      toast(result.error || "❌ حذف تاریخچه ناموفق بود");
+      return;
+    }
+    toast(`تعداد ${result.deleted} رویداد حذف شد`);
+    await loadData();
+  } catch (error) {
+    toast("❌ خطا در حذف تاریخچه");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+window.addEventListener("resize", () => drawTrafficChart(cachedTraffic));
 </script></body></html>`, {
     headers: {
       "content-type": "text/html; charset=UTF-8",
@@ -304,12 +427,11 @@ export default {
     const country = getCountry(request);
     const path = url.pathname;
 
-    // Keep the admin dashboard and its authenticated API reachable for management.
     if (path === "/security" && request.method === "GET") return securityDashboard();
 
     if (path.startsWith("/api/security/")) {
       if (request.method === "OPTIONS") {
-        return new Response(null, { status: 204, headers: { "allow": "GET, POST, OPTIONS" } });
+        return new Response(null, { status: 204, headers: { "allow": "GET, POST, DELETE, OPTIONS" } });
       }
       if (!checkAdmin(request)) {
         try {
@@ -326,6 +448,43 @@ export default {
         try { await env.SECURITY_KV.delete(`authfail:${ip}`); } catch {}
       }
 
+      // Delete only event records. Preserve stat:, block:, allow: and other KV data.
+      if (path === "/api/security/history" && request.method === "DELETE") {
+        try {
+          if (!env.SECURITY_KV) {
+            return json({ error: "SECURITY_KV is not configured." }, 503);
+          }
+
+          let cursor;
+          let deleted = 0;
+
+          do {
+            const result = await env.SECURITY_KV.list({
+              prefix: "event:",
+              limit: 1000,
+              ...(cursor ? { cursor } : {})
+            });
+
+            const names = result.keys.map(key => key.name);
+            for (let i = 0; i < names.length; i += 100) {
+              const batch = names.slice(i, i + 100);
+              await Promise.all(batch.map(name => env.SECURITY_KV.delete(name)));
+              deleted += batch.length;
+            }
+
+            cursor = result.list_complete ? undefined : result.cursor;
+          } while (cursor);
+
+          return json({
+            success: true,
+            deleted,
+            message: "Security event history deleted. Traffic statistics were preserved."
+          });
+        } catch (error) {
+          return json({ error: safeError(error) }, 500);
+        }
+      }
+
       if (path === "/api/security/stats" && request.method === "GET") {
         try {
           const [events, blockedIPs, whitelistedIPs] = await Promise.all([
@@ -333,16 +492,27 @@ export default {
           ]);
           const countries = new Set(events.map(e => e.country).filter(Boolean));
           let requestTotal = 0;
+          const traffic = [];
+
           if (env.SECURITY_KV) {
-            for (let offset = 0; offset < 7; offset++) {
+            // Reuse these seven reads for both the total and the chart.
+            for (let offset = 6; offset >= 0; offset--) {
               const day = new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10);
-              requestTotal += Number(await env.SECURITY_KV.get(`stat:requests:${day}`) || 0);
+              const visits = Number(await env.SECURITY_KV.get(`stat:requests:${day}`) || 0);
+              requestTotal += visits;
+              traffic.push({ date: day, visits });
             }
           }
+
           return json({
-            requests: requestTotal, countries: countries.size,
+            requests: requestTotal,
+            countries: countries.size,
             suspicious: events.filter(e => e.suspicious).length,
-            blocked: blockedIPs.length, blockedIPs, whitelistedIPs, events
+            blocked: blockedIPs.length,
+            blockedIPs,
+            whitelistedIPs,
+            events,
+            traffic
           });
         } catch (error) { return json({ error: safeError(error) }, 500); }
       }
@@ -383,8 +553,6 @@ export default {
       return json({ error: "Not found" }, 404);
     }
 
-    // IMPORTANT FIX: check manual block BEFORE whitelist bypass.
-    // This ensures a manually blocked IP cannot bypass the block by also being allow-listed.
     try {
       if (await isBlocked(env, ip)) {
         try {
