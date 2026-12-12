@@ -398,7 +398,7 @@ el("deleteHistoryButton").addEventListener("click", async () => {
       toast(result.error || "❌ حذف تاریخچه ناموفق بود");
       return;
     }
-    toast(`تعداد ${result.deleted} رویداد حذف شد`);
+    toast("تعداد " + result.deleted + " رویداد حذف شد");
     await loadData();
   } catch (error) {
     toast("❌ خطا در حذف تاریخچه");
