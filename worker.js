@@ -28,7 +28,6 @@ function json(data, status = 200, extraHeaders = {}) {
 }
 
 function getIP(request) {
-  // CF-Connecting-IP is supplied by Cloudflare and is preferred over client headers.
   return request.headers.get("CF-Connecting-IP") || "unknown";
 }
 
@@ -37,11 +36,8 @@ function getCountry(request) {
 }
 
 function normalizePath(path) {
-  try {
-    return decodeURIComponent(path).toLowerCase();
-  } catch {
-    return path.toLowerCase();
-  }
+  try { return decodeURIComponent(path).toLowerCase(); }
+  catch { return path.toLowerCase(); }
 }
 
 function isSuspicious(path) {
@@ -52,16 +48,13 @@ function isSuspicious(path) {
 function validIPv4(ip) {
   const parts = ip.split(".");
   return parts.length === 4 && parts.every(part =>
-    /^\d{1,3}$/.test(part) &&
-    Number(part) >= 0 &&
-    Number(part) <= 255 &&
+    /^\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255 &&
     (part === "0" || !part.startsWith("0"))
   );
 }
 
 function validIPv6(ip) {
-  if (!ip.includes(":") || !/^[0-9a-fA-F:]+$/.test(ip)) return false;
-  if (ip.includes(":::")) return false;
+  if (!ip.includes(":") || !/^[0-9a-fA-F:]+$/.test(ip) || ip.includes(":::")) return false;
   const halves = ip.split("::");
   if (halves.length > 2) return false;
   const countSide = side => side ? side.split(":").filter(Boolean) : [];
@@ -75,7 +68,7 @@ function validIPv6(ip) {
 function validIP(ip) {
   if (typeof ip !== "string") return false;
   const value = ip.trim();
-  if (!value || value.length > 45 || value !== ip.trim()) return false;
+  if (!value || value.length > 45 || value !== ip) return false;
   return value.includes(".") ? validIPv4(value) : validIPv6(value);
 }
 
@@ -85,17 +78,13 @@ function constantTimeEqual(a, b) {
   const bb = encoder.encode(String(b));
   let diff = aa.length ^ bb.length;
   const length = Math.max(aa.length, bb.length);
-  for (let i = 0; i < length; i++) {
-    diff |= (aa[i] || 0) ^ (bb[i] || 0);
-  }
+  for (let i = 0; i < length; i++) diff |= (aa[i] || 0) ^ (bb[i] || 0);
   return diff === 0;
 }
 
 function checkAdmin(request) {
   const authorization = request.headers.get("Authorization") || "";
-  const supplied = authorization.startsWith("Bearer ")
-    ? authorization.slice(7)
-    : "";
+  const supplied = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   return constantTimeEqual(supplied, ADMIN_TOKEN);
 }
 
@@ -133,16 +122,10 @@ async function rateLimited(env, ip) {
 async function saveSecurityEvent(env, event) {
   if (!env.SECURITY_KV) return;
   const id = `${Date.now()}-${crypto.randomUUID()}`;
-  const normalized = {
-    time: Date.now(),
-    method: "GET",
-    status: "OK",
-    ...event
-  };
+  const normalized = { time: Date.now(), method: "GET", status: "OK", ...event };
   await env.SECURITY_KV.put(`event:${id}`, JSON.stringify(normalized), {
     expirationTtl: EVENT_TTL_SECONDS
   });
-  // Approximate rolling daily request counter; KV is eventually consistent.
   const day = new Date().toISOString().slice(0, 10);
   const statKey = `stat:requests:${day}`;
   const current = Number(await env.SECURITY_KV.get(statKey) || 0);
@@ -153,8 +136,8 @@ async function saveSecurityEvent(env, event) {
 
 async function isBlocked(env, ip) {
   if (!env.SECURITY_KV || ip === "unknown") return false;
-  const value = await env.SECURITY_KV.get(`block:${ip}`);
-  return value === "1";
+  // A manual block is active only when its key contains the expected value.
+  return (await env.SECURITY_KV.get(`block:${ip}`)) === "1";
 }
 
 async function isWhitelisted(env, ip) {
@@ -164,8 +147,7 @@ async function isWhitelisted(env, ip) {
 
 async function blockIP(env, ip, ttlSeconds = null) {
   if (!env.SECURITY_KV) throw new Error("SECURITY_KV is not configured.");
-  await env.SECURITY_KV.put(`block:${ip}`, "1",
-    ttlSeconds ? { expirationTtl: ttlSeconds } : {});
+  await env.SECURITY_KV.put(`block:${ip}`, "1", ttlSeconds ? { expirationTtl: ttlSeconds } : {});
 }
 
 async function unblockIP(env, ip) {
@@ -177,6 +159,7 @@ async function setWhitelist(env, ip, enabled) {
   if (!env.SECURITY_KV) throw new Error("SECURITY_KV is not configured.");
   if (enabled) {
     await env.SECURITY_KV.put(`allow:${ip}`, "1");
+    // Keep existing behavior: adding to whitelist also removes a manual block.
     await env.SECURITY_KV.delete(`block:${ip}`);
   } else {
     await env.SECURITY_KV.delete(`allow:${ip}`);
@@ -188,9 +171,7 @@ async function listKeys(env, prefix, max = 500) {
   const keys = [];
   let cursor;
   do {
-    const result = await env.SECURITY_KV.list({
-      prefix, limit: 100, ...(cursor ? { cursor } : {})
-    });
+    const result = await env.SECURITY_KV.list({ prefix, limit: 100, ...(cursor ? { cursor } : {}) });
     keys.push(...result.keys);
     cursor = result.list_complete ? undefined : result.cursor;
   } while (cursor && keys.length < max);
@@ -215,16 +196,13 @@ async function getRecentEvents(env, max = 500) {
     if (!value) return null;
     try { return JSON.parse(value); } catch { return null; }
   }));
-  return events.filter(Boolean)
-    .sort((a, b) => (b.time || 0) - (a.time || 0))
-    .slice(0, 100);
+  return events.filter(Boolean).sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 100);
 }
 
 async function recordSuspiciousAndMaybeBlock(env, event) {
   await saveSecurityEvent(env, event);
   if (!env.SECURITY_KV || !event.ip || event.ip === "unknown") return;
   if (await isWhitelisted(env, event.ip)) return;
-
   const key = `suscount:${event.ip}`;
   const now = Date.now();
   let state = { start: now, count: 0 };
@@ -235,7 +213,6 @@ async function recordSuspiciousAndMaybeBlock(env, event) {
   if (now - state.start > AUTO_BLOCK_WINDOW_MS) state = { start: now, count: 0 };
   state.count++;
   await env.SECURITY_KV.put(key, JSON.stringify(state), { expirationTtl: 900 });
-
   if (state.count >= AUTO_BLOCK_THRESHOLD) {
     await blockIP(env, event.ip, AUTO_BLOCK_TTL_SECONDS);
     await saveSecurityEvent(env, {
@@ -263,8 +240,7 @@ function securityDashboard() {
   return new Response(`<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SepehrSky Security</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#07111f;color:white}
@@ -280,107 +256,35 @@ th,td{text-align:right;padding:11px;border-bottom:1px solid #20344d}th{color:#8d
 .success{background:#16794b;color:white}.refresh{background:#24486b;color:white}.status-normal{color:#55e69b;font-weight:bold}
 .status-blocked{color:#ff7184;font-weight:bold}.ip{direction:ltr;text-align:right;font-family:monospace}
 #loginMsg{color:#ff7184;min-height:20px}#toast{position:fixed;bottom:20px;left:20px;background:#10243b;border:1px solid #31506f;padding:14px 18px;border-radius:12px;display:none;z-index:9999}
-</style>
-</head>
-<body>
+</style></head><body>
 <header><h1>🛡️ SepehrSky Security</h1><div class="small">Private security dashboard</div></header>
 <main>
-<section id="login" class="login"><h2>🔐 ورود مدیر</h2>
-<form id="loginForm"><input id="token" type="password" placeholder="Admin token" autocomplete="off">
-<button id="loginButton" type="submit">🔐 ورود</button></form><p id="loginMsg"></p></section>
+<section id="login" class="login"><h2>🔐 ورود مدیر</h2><form id="loginForm"><input id="token" type="password" placeholder="Admin token" autocomplete="off"><button id="loginButton" type="submit">🔐 ورود</button></form><p id="loginMsg"></p></section>
 <section id="dashboard" class="hidden">
-<div class="grid">
-<div class="card">👥 Requests<div id="requests" class="number">—</div></div>
-<div class="card">🌍 Countries<div id="countries" class="number">—</div></div>
-<div class="card">🚨 Suspicious<div id="suspicious" class="number">—</div></div>
-<div class="card">🚫 Blocked<div id="blocked" class="number">—</div></div>
-</div>
-<div class="panel"><h2>🚫 مدیریت IP</h2><input id="blockIP" placeholder="IP address" dir="ltr" autocomplete="off">
-<button id="manualBlockButton" class="danger" type="button">🚫 Block IP</button>
-<button id="refreshButton" class="refresh" type="button">🔄 Refresh</button>
-<button id="exportButton" class="refresh" type="button">📥 Export CSV</button></div>
-<div class="panel"><h2>🌐 IP Security List</h2><div class="small">از این قسمت می‌توانی IPهای ثبت‌شده را مدیریت کنی.</div><br>
-<div class="table-wrap"><table><thead><tr><th>IP</th><th>Country</th><th>Status</th><th>Action</th></tr></thead><tbody id="ipTable"></tbody></table></div></div>
-<div class="panel"><h2>🚨 Recent Security Events</h2><input id="eventSearch" placeholder="جست‌وجو بر اساس IP، مسیر یا کشور">
-<div class="table-wrap"><table><thead><tr><th>IP</th><th>Country</th><th>Path</th><th>Status</th><th>Time</th></tr></thead><tbody id="events"></tbody></table></div></div>
+<div class="grid"><div class="card">👥 Requests<div id="requests" class="number">—</div></div><div class="card">🌍 Countries<div id="countries" class="number">—</div></div><div class="card">🚨 Suspicious<div id="suspicious" class="number">—</div></div><div class="card">🚫 Blocked<div id="blocked" class="number">—</div></div></div>
+<div class="panel"><h2>🚫 مدیریت IP</h2><input id="blockIP" placeholder="IP address" dir="ltr" autocomplete="off"><button id="manualBlockButton" class="danger" type="button">🚫 Block IP</button><button id="refreshButton" class="refresh" type="button">🔄 Refresh</button><button id="exportButton" class="refresh" type="button">📥 Export CSV</button></div>
+<div class="panel"><h2>🌐 IP Security List</h2><div class="small">از این قسمت می‌توانی IPهای ثبت‌شده را مدیریت کنی.</div><br><div class="table-wrap"><table><thead><tr><th>IP</th><th>Country</th><th>Status</th><th>Action</th></tr></thead><tbody id="ipTable"></tbody></table></div></div>
+<div class="panel"><h2>🚨 Recent Security Events</h2><input id="eventSearch" placeholder="جست‌وجو بر اساس IP، مسیر یا کشور"><div class="table-wrap"><table><thead><tr><th>IP</th><th>Country</th><th>Path</th><th>Status</th><th>Time</th></tr></thead><tbody id="events"></tbody></table></div></div>
 <div class="panel"><h2>✅ IP Whitelist</h2><div class="table-wrap"><table><thead><tr><th>IP</th><th>Action</th></tr></thead><tbody id="allowTable"></tbody></table></div></div>
 </section></main><div id="toast"></div>
 <script>
-let auth="";
-let cachedEvents=[];
+let auth="";let cachedEvents=[];
 function el(id){return document.getElementById(id)}
 function toast(message){el("toast").textContent=message;el("toast").style.display="block";setTimeout(()=>el("toast").style.display="none",2500)}
 async function api(url,options={}){return fetch(url,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+auth},cache:"no-store"})}
-async function login(){
- const token=el("token").value.trim(),msg=el("loginMsg"),button=el("loginButton");
- if(!token){msg.textContent="⚠️ توکن را وارد کن";return}
- button.disabled=true;button.textContent="⏳ در حال بررسی...";msg.textContent="";
- try{
-  const response=await fetch("/api/security/stats",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
-  if(!response.ok){msg.textContent=response.status===401?"❌ توکن اشتباه است":"❌ خطای سرور: "+response.status;return}
-  auth=token;el("login").classList.add("hidden");el("dashboard").classList.remove("hidden");await loadData();
- }catch(e){msg.textContent="❌ خطا در اتصال به Worker";auth=""}
- finally{button.disabled=false;button.textContent="🔐 ورود"}
-}
+async function login(){const token=el("token").value.trim(),msg=el("loginMsg"),button=el("loginButton");if(!token){msg.textContent="⚠️ توکن را وارد کن";return}button.disabled=true;button.textContent="⏳ در حال بررسی...";msg.textContent="";try{const response=await fetch("/api/security/stats",{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!response.ok){msg.textContent=response.status===401?"❌ توکن اشتباه است":"❌ خطای سرور: "+response.status;return}auth=token;el("login").classList.add("hidden");el("dashboard").classList.remove("hidden");await loadData()}catch(e){msg.textContent="❌ خطا در اتصال به Worker";auth=""}finally{button.disabled=false;button.textContent="🔐 ورود"}}
 el("loginForm").addEventListener("submit",e=>{e.preventDefault();login()});
 function makeCell(tr,value,cls=""){const td=document.createElement("td");td.textContent=value??"";if(cls)td.className=cls;tr.appendChild(td);return td}
-async function loadData(){
- try{
-  const response=await api("/api/security/stats");
-  if(response.status===401){auth="";el("dashboard").classList.add("hidden");el("login").classList.remove("hidden");el("loginMsg").textContent="❌ نشست مدیر معتبر نیست";return}
-  if(!response.ok){toast("❌ دریافت اطلاعات ناموفق بود");return}
-  const data=await response.json();cachedEvents=data.events||[];
-  el("requests").textContent=data.requests??0;el("countries").textContent=data.countries??0;
-  el("suspicious").textContent=data.suspicious??0;el("blocked").textContent=data.blocked??0;
-  const blocked=new Set(data.blockedIPs||[]),allowed=new Set(data.whitelistedIPs||[]),ipMap=new Map();
-  for(const event of cachedEvents){if(event.ip&&!ipMap.has(event.ip))ipMap.set(event.ip,event)}
-  for(const ip of [...blocked,...allowed])if(!ipMap.has(ip))ipMap.set(ip,{ip,country:"—"});
-  const body=el("ipTable");body.replaceChildren();
-  if(!ipMap.size){const tr=document.createElement("tr");makeCell(tr,"هنوز IP ثبت‌شده‌ای وجود ندارد.");body.appendChild(tr)}
-  for(const [ip,event] of ipMap){
-   const tr=document.createElement("tr");makeCell(tr,ip,"ip");makeCell(tr,event.country||"XX");
-   const status=blocked.has(ip)?"🚫 Blocked":allowed.has(ip)?"✅ Whitelisted":"🟢 Normal";
-   makeCell(tr,status,blocked.has(ip)?"status-blocked":"status-normal");
-   const td=document.createElement("td"),button=document.createElement("button");button.type="button";
-   button.className=blocked.has(ip)?"success":"danger";button.textContent=blocked.has(ip)?"🟢 Unblock":"🚫 Block";
-   button.addEventListener("click",()=>blocked.has(ip)?unblockIP(ip):blockIP(ip));td.appendChild(button);tr.appendChild(td);body.appendChild(tr);
-  }
-  const eventsBody=el("events");eventsBody.replaceChildren();renderEvents();
-  const allowBody=el("allowTable");allowBody.replaceChildren();
-  for(const ip of data.whitelistedIPs||[]){const tr=document.createElement("tr");makeCell(tr,ip,"ip");const td=document.createElement("td"),b=document.createElement("button");b.className="danger";b.textContent="حذف از فهرست سفید";b.addEventListener("click",()=>whitelist(ip,false));td.appendChild(b);tr.appendChild(td);allowBody.appendChild(tr)}
- }catch(e){console.error(e);toast("❌ خطا در دریافت اطلاعات")}
-}
-function renderEvents(){
- const query=el("eventSearch").value.trim().toLowerCase(),body=el("events");body.replaceChildren();
- const filtered=cachedEvents.filter(e=>[e.ip,e.country,e.path,e.status].join(" ").toLowerCase().includes(query));
- if(!filtered.length){const tr=document.createElement("tr");makeCell(tr,"رویدادی برای نمایش وجود ندارد.");body.appendChild(tr);return}
- for(const event of filtered){const tr=document.createElement("tr");makeCell(tr,event.ip);makeCell(tr,event.country);makeCell(tr,event.path);makeCell(tr,event.status);
- makeCell(tr,event.time?new Date(event.time).toLocaleString():"");body.appendChild(tr)}
-}
+async function loadData(){try{const response=await api("/api/security/stats");if(response.status===401){auth="";el("dashboard").classList.add("hidden");el("login").classList.remove("hidden");el("loginMsg").textContent="❌ نشست مدیر معتبر نیست";return}if(!response.ok){toast("❌ دریافت اطلاعات ناموفق بود");return}const data=await response.json();cachedEvents=data.events||[];el("requests").textContent=data.requests??0;el("countries").textContent=data.countries??0;el("suspicious").textContent=data.suspicious??0;el("blocked").textContent=data.blocked??0;const blocked=new Set(data.blockedIPs||[]),allowed=new Set(data.whitelistedIPs||[]),ipMap=new Map();for(const event of cachedEvents){if(event.ip&&!ipMap.has(event.ip))ipMap.set(event.ip,event)}for(const ip of [...blocked,...allowed])if(!ipMap.has(ip))ipMap.set(ip,{ip,country:"—"});const body=el("ipTable");body.replaceChildren();if(!ipMap.size){const tr=document.createElement("tr");makeCell(tr,"هنوز IP ثبت‌شده‌ای وجود ندارد.");body.appendChild(tr)}for(const [ip,event] of ipMap){const tr=document.createElement("tr");makeCell(tr,ip,"ip");makeCell(tr,event.country||"XX");const status=blocked.has(ip)?"🚫 Blocked":allowed.has(ip)?"✅ Whitelisted":"🟢 Normal";makeCell(tr,status,blocked.has(ip)?"status-blocked":"status-normal");const td=document.createElement("td"),button=document.createElement("button");button.type="button";button.className=blocked.has(ip)?"success":"danger";button.textContent=blocked.has(ip)?"🟢 Unblock":"🚫 Block";button.addEventListener("click",()=>blocked.has(ip)?unblockIP(ip):blockIP(ip));td.appendChild(button);tr.appendChild(td);body.appendChild(tr)}const eventsBody=el("events");eventsBody.replaceChildren();renderEvents();const allowBody=el("allowTable");allowBody.replaceChildren();for(const ip of data.whitelistedIPs||[]){const tr=document.createElement("tr");makeCell(tr,ip,"ip");const td=document.createElement("td"),b=document.createElement("button");b.className="danger";b.textContent="حذف از فهرست سفید";b.addEventListener("click",()=>whitelist(ip,false));td.appendChild(b);tr.appendChild(td);allowBody.appendChild(tr)}}catch(e){console.error(e);toast("❌ خطا در دریافت اطلاعات")}}
+function renderEvents(){const query=el("eventSearch").value.trim().toLowerCase(),body=el("events");body.replaceChildren();const filtered=cachedEvents.filter(e=>[e.ip,e.country,e.path,e.status].join(" ").toLowerCase().includes(query));if(!filtered.length){const tr=document.createElement("tr");makeCell(tr,"رویدادی برای نمایش وجود ندارد.");body.appendChild(tr);return}for(const event of filtered){const tr=document.createElement("tr");makeCell(tr,event.ip);makeCell(tr,event.country);makeCell(tr,event.path);makeCell(tr,event.status);makeCell(tr,event.time?new Date(event.time).toLocaleString():"");body.appendChild(tr)}}
 el("eventSearch").addEventListener("input",renderEvents);
-async function blockIP(ip){
- if(!ip||!confirm("آیا مطمئنی می‌خواهی این IP مسدود شود؟\\n\\n"+ip))return;
- try{const r=await api("/api/security/block",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ip})});
- if(r.ok){toast("🚫 IP مسدود شد");await loadData()}else toast("❌ Block ناموفق بود")}catch(e){toast("❌ خطا در Block کردن IP")}
-}
-async function unblockIP(ip){
- if(!ip||!confirm("آیا می‌خواهی این IP آزاد شود؟\\n\\n"+ip))return;
- try{const r=await api("/api/security/unblock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ip})});
- if(r.ok){toast("🟢 IP آزاد شد");await loadData()}else toast("❌ Unblock ناموفق بود")}catch(e){toast("❌ خطا در Unblock کردن IP")}
-}
-async function whitelist(ip,enabled=true){
- try{const r=await api("/api/security/whitelist",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ip,enabled})});
- if(r.ok){toast(enabled?"✅ IP به فهرست سفید اضافه شد":"IP از فهرست سفید حذف شد");await loadData()}else toast("❌ عملیات ناموفق بود")}catch(e){toast("❌ خطا در تغییر فهرست سفید")}
-}
-function validIPClient(ip){return ip.length<=45 && /^[0-9a-fA-F:.]+$/.test(ip)}
+async function blockIP(ip){if(!ip||!confirm("آیا مطمئنی می‌خواهی این IP مسدود شود؟\\n\\n"+ip))return;try{const r=await api("/api/security/block",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ip})});if(r.ok){toast("🚫 IP مسدود شد");await loadData()}else toast("❌ Block ناموفق بود")}catch(e){toast("❌ خطا در Block کردن IP")}}
+async function unblockIP(ip){if(!ip||!confirm("آیا می‌خواهی این IP آزاد شود؟\\n\\n"+ip))return;try{const r=await api("/api/security/unblock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ip})});if(r.ok){toast("🟢 IP آزاد شد");await loadData()}else toast("❌ Unblock ناموفق بود")}catch(e){toast("❌ خطا در Unblock کردن IP")}}
+async function whitelist(ip,enabled=true){try{const r=await api("/api/security/whitelist",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ip,enabled})});if(r.ok){toast(enabled?"✅ IP به فهرست سفید اضافه شد":"IP از فهرست سفید حذف شد");await loadData()}else toast("❌ عملیات ناموفق بود")}catch(e){toast("❌ خطا در تغییر فهرست سفید")}}
+function validIPClient(ip){return ip.length<=45&&/^[0-9a-fA-F:.]+$/.test(ip)}
 el("manualBlockButton").addEventListener("click",async()=>{const input=el("blockIP"),ip=input.value.trim();if(!validIPClient(ip)){toast("⚠️ IP معتبر وارد کن");return}await blockIP(ip);input.value=""});
 el("refreshButton").addEventListener("click",loadData);
-el("exportButton").addEventListener("click",()=>{
- const rows=[["IP","Country","Path","Method","Status","Time"],...cachedEvents.map(e=>[e.ip,e.country,e.path,e.method,e.status,e.time?new Date(e.time).toISOString():""])];
- const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
- const blob=new Blob(["\\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="sep ehrsky-security-events.csv".replace(" ","");a.click();URL.revokeObjectURL(url);
-});
+el("exportButton").addEventListener("click",()=>{const rows=[["IP","Country","Path","Method","Status","Time"],...cachedEvents.map(e=>[e.ip,e.country,e.path,e.method,e.status,e.time?new Date(e.time).toISOString():""])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");const blob=new Blob(["\\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sepehrsky-security-events.csv";a.click();URL.revokeObjectURL(url)});
 </script></body></html>`, {
     headers: {
       "content-type": "text/html; charset=UTF-8",
@@ -400,12 +304,13 @@ export default {
     const country = getCountry(request);
     const path = url.pathname;
 
-    if (path === "/security" && request.method === "GET") {
-      return securityDashboard();
-    }
+    // Keep the admin dashboard and its authenticated API reachable for management.
+    if (path === "/security" && request.method === "GET") return securityDashboard();
 
     if (path.startsWith("/api/security/")) {
-      // Login attempts are throttled separately; KV counters are best-effort due to KV eventual consistency.
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: { "allow": "GET, POST, OPTIONS" } });
+      }
       if (!checkAdmin(request)) {
         try {
           if (env.SECURITY_KV && ip !== "unknown") {
@@ -416,10 +321,6 @@ export default {
           }
         } catch {}
         return json({ error: "Unauthorized" }, 401);
-      }
-
-      if (request.method === "OPTIONS") {
-        return new Response(null, { status: 204, headers: { "allow": "GET, POST, OPTIONS" } });
       }
       if (env.SECURITY_KV && ip !== "unknown") {
         try { await env.SECURITY_KV.delete(`authfail:${ip}`); } catch {}
@@ -439,17 +340,11 @@ export default {
             }
           }
           return json({
-            requests: requestTotal,
-            countries: countries.size,
+            requests: requestTotal, countries: countries.size,
             suspicious: events.filter(e => e.suspicious).length,
-            blocked: blockedIPs.length,
-            blockedIPs,
-            whitelistedIPs,
-            events
+            blocked: blockedIPs.length, blockedIPs, whitelistedIPs, events
           });
-        } catch (error) {
-          return json({ error: safeError(error) }, 500);
-        }
+        } catch (error) { return json({ error: safeError(error) }, 500); }
       }
 
       if (path === "/api/security/block" && request.method === "POST") {
@@ -483,43 +378,68 @@ export default {
           if (!validIP(targetIP) || typeof body.enabled !== "boolean") return json({ error: "Invalid IP or enabled value" }, 400);
           await setWhitelist(env, targetIP, body.enabled);
           return json({ success: true, ip: targetIP, enabled: body.enabled });
-        } catch {
-          return json({ error: "Invalid request or KV error" }, 400);
-        }
+        } catch { return json({ error: "Invalid request or KV error" }, 400); }
       }
-
       return json({ error: "Not found" }, 404);
     }
 
+    // IMPORTANT FIX: check manual block BEFORE whitelist bypass.
+    // This ensures a manually blocked IP cannot bypass the block by also being allow-listed.
     try {
-      if (await isWhitelisted(env, ip)) {
-        // Whitelisted IPs bypass manual/automatic blocking and general rate limiting.
-      } else {
-        if (await isBlocked(env, ip)) {
-          await saveSecurityEvent(env, { ip, country, path, method: request.method, suspicious: false, status: "BLOCKED_IP" });
-          return new Response("Access denied.", { status: 403, headers: { "content-type": "text/plain; charset=UTF-8", "cache-control": "no-store" } });
-        }
+      if (await isBlocked(env, ip)) {
+        try {
+          await saveSecurityEvent(env, {
+            ip, country, path, method: request.method,
+            suspicious: false, status: "BLOCKED_IP"
+          });
+        } catch {}
+        return new Response("Access denied.", {
+          status: 403,
+          headers: {
+            "content-type": "text/plain; charset=UTF-8",
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff"
+          }
+        });
+      }
 
+      if (!(await isWhitelisted(env, ip))) {
         if (await rateLimited(env, ip)) {
-          await recordSuspiciousAndMaybeBlock(env, { ip, country, path, method: request.method, suspicious: true, status: "RATE_LIMITED" });
-          return new Response("Too many requests.", { status: 429, headers: { "retry-after": "60", "cache-control": "no-store" } });
+          await recordSuspiciousAndMaybeBlock(env, {
+            ip, country, path, method: request.method,
+            suspicious: true, status: "RATE_LIMITED"
+          });
+          return new Response("Too many requests.", {
+            status: 429,
+            headers: { "retry-after": "60", "cache-control": "no-store" }
+          });
         }
       }
 
       if (isSuspicious(path)) {
-        await recordSuspiciousAndMaybeBlock(env, { ip, country, path, method: request.method, suspicious: true, status: "SUSPICIOUS" });
-        return new Response("Request blocked.", { status: 403, headers: { "cache-control": "no-store" } });
+        await recordSuspiciousAndMaybeBlock(env, {
+          ip, country, path, method: request.method,
+          suspicious: true, status: "SUSPICIOUS"
+        });
+        return new Response("Request blocked.", {
+          status: 403, headers: { "cache-control": "no-store" }
+        });
       }
 
       const response = await env.ASSETS.fetch(request);
-      await saveSecurityEvent(env, {
-        ip, country, path, method: request.method,
-        suspicious: false, status: `OK_${response.status}`
-      });
+      try {
+        await saveSecurityEvent(env, {
+          ip, country, path, method: request.method,
+          suspicious: false, status: `OK_${response.status}`
+        });
+      } catch {}
       return response;
     } catch (error) {
       try {
-        await saveSecurityEvent(env, { ip, country, path, method: request.method, suspicious: false, status: "WORKER_ERROR" });
+        await saveSecurityEvent(env, {
+          ip, country, path, method: request.method,
+          suspicious: false, status: "WORKER_ERROR"
+        });
       } catch {}
       return new Response("Service temporarily unavailable.", {
         status: 503,
