@@ -505,7 +505,7 @@ async function refresh(){
  try{const response=await api("/api/security/stats");if(!response.ok)throw Error("خطای دریافت اطلاعات");cache=await response.json();render(cache)}
  catch(error){toast(error.message)}
 }
-function schedule(){clearInterval(timer);timer=setInterval(()=>{if(live)refresh()},5000)}
+function schedule(){clearInterval(timer);timer=setInterval(()=>{if(live)refresh()},30000)}
 schedule();
 $("refresh").onclick=refresh;
 $("liveToggle").onclick=()=>{live=!live;$("liveToggle").textContent=live?"توقف بروزرسانی زنده":"ادامه بروزرسانی زنده"};
