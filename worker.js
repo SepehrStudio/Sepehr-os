@@ -434,7 +434,7 @@ export default {
     }
     if (path.startsWith("/api/security/")) return handleSecurityAPI(request, env, url, ip, country, path);
     try {
-      if (await readLockdown(env)) return new Response("Emergency lockdown active.", { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } });
+      if (await readLockdown(env)) return new Response("Access Suspended — Security Lockdown Active..", { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } });
       if (await isBlocked(env, ip)) {
         await saveEvent(env, { ip, country, path, method: request.method, status: "BLOCKED_IP" });
         return new Response("Access denied.", { status: 403 });
