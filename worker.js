@@ -6,7 +6,7 @@ const MAX_BODY_BYTES = 16_384;
 const AUTO_BLOCK_THRESHOLD = 5;
 const AUTO_BLOCK_WINDOW_MS = 10 * 60_000;
 const AUTO_BLOCK_TTL_SECONDS = 60 * 60;
-const MAX_EVENTS = 500;
+const MAX_EVENTS = 200;
 const MAX_RULES = 100;
 
 const suspiciousPatterns = [
