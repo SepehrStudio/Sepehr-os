@@ -14,14 +14,12 @@ const suspiciousPatterns = [
 ];
 const rateMap = new Map();
 
-// ✅ لیست ربات‌های معتبر
 const TRUSTED_BOTS = [
   "Googlebot", "Bingbot", "YandexBot", "DuckDuckBot",
   "Baiduspider", "Applebot", "Slurp", "Twitterbot",
   "facebookexternalhit", "LinkedInBot", "TelegramBot"
 ];
 
-// ✅ محدوده‌های رسمی IP گوگل (برای جلوگیری از جعل User-Agent)
 const GOOGLEBOT_IP_PREFIXES = [
   "66.249.64.", "66.249.65.", "66.249.66.", "66.249.67.",
   "66.249.68.", "66.249.69.", "66.249.70.", "66.249.71.",
@@ -34,18 +32,13 @@ const GOOGLEBOT_IP_PREFIXES = [
   "64.233.", "72.14.192.", "72.14.193.", "72.14.194.", "72.14.195."
 ];
 
-// ✅ تشخیص ربات معتبر با تأیید IP (ضد جعل)
 function isTrustedBot(request, ip) {
   const ua = request.headers.get("user-agent") || "";
   const claimsToBeBot = TRUSTED_BOTS.some(bot => ua.includes(bot));
   if (!claimsToBeBot) return false;
-
-  // برای گوگل، IP هم باید توی محدوده رسمی باشه
   if (ua.includes("Googlebot")) {
     return GOOGLEBOT_IP_PREFIXES.some(prefix => ip.startsWith(prefix));
   }
-
-  // برای بقیه ربات‌ها (Bing, Yandex...) موقتاً فقط UA
   return true;
 }
 
@@ -185,7 +178,6 @@ async function setWhitelist(env, ip, enabled) {
   } else await kvDelete(env, `allow:${ip}`);
 }
 async function countRate(env, ip) {
-  // ✅ اگر IP در محدوده گوگل باشد، rate limit نادیده گرفته می‌شود
   if (GOOGLEBOT_IP_PREFIXES.some(prefix => ip.startsWith(prefix))) {
     return 1;
   }
@@ -329,12 +321,25 @@ button{border:1px solid transparent;border-radius:11px;padding:10px 14px;margin:
 .hidden{display:none!important}.dangerbox{border-color:#74364a}.login{max-width:420px;margin:8vh auto;padding:26px}.login h2{margin-top:0;font-size:18px}#toast{position:fixed;bottom:18px;left:18px;background:#1a3552;border:1px solid #41678c;padding:13px 18px;border-radius:12px;display:none;z-index:10;box-shadow:0 10px 30px #0008;font-size:13px}
 .tabs{display:flex;gap:7px;overflow:auto;margin:15px 0 4px;padding-bottom:5px}.tabs button{white-space:nowrap;background:#14253b;border-color:#2b405b}.tabs button.active{background:#216ba7;border-color:#5ba7e7}
 .section{scroll-margin-top:90px}.note{border-left:3px solid #d59d48;background:#392f1c55;padding:10px 12px;border-radius:8px;color:#e8c98f;font-size:11px;line-height:1.9}
+.stealth-square{aspect-ratio:1;border-radius:18px;background:linear-gradient(145deg,#1a2b42,#0e1a2b);border:2px solid #314966;display:grid;place-items:center;cursor:pointer;transition:.15s;user-select:none;font-size:28px;color:#5ca9ff}
+.stealth-square:hover{border-color:#5ca9ff}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:650px){header{height:66px;padding:0 15px}main{padding:15px 12px 35px}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.metric{min-height:95px;padding:13px}.num{font-size:24px}.topline{align-items:flex-start;flex-direction:column}}
 </style></head>
 <body>
 <header><div class="brand"><div class="logo">🛡️</div><div><h1>SepehrSky Security</h1><div class="sub">Security Management & Monitoring Center</div></div></div><span class="pill" id="connection">Waiting for connection</span></header>
 <main>
 <section id="login" class="login"><h2>🔐 Admin Login</h2><p class="muted">Enter the admin token to access the panel.</p><form id="loginForm"><input id="token" type="password" placeholder="Admin token" autocomplete="current-password" required><button style="width:100%;margin:8px 0">Sign In</button></form><div id="loginMsg" class="muted"></div></section>
+<section id="stealth" class="login hidden">
+  <h2>🕶 Stealth Verification</h2>
+  <p class="muted">Tap the squares in the correct pattern.</p>
+  <div id="stealthGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;width:100%;max-width:320px;margin-left:auto;margin-right:auto">
+    <div class="stealth-square" data-square="TL">◤</div>
+    <div class="stealth-square" data-square="TR">◥</div>
+    <div class="stealth-square" data-square="BL">◣</div>
+    <div class="stealth-square" data-square="BR">◢</div>
+  </div>
+  <div id="stealthMsg" class="muted" style="text-align:center;margin-top:14px;min-height:20px"></div>
+</section>
 <section id="app" class="hidden">
 <div class="topline"><div><h2>Security Overview</h2><div class="muted">Service status and recent events at a glance</div></div><div class="row" style="flex:0 1 330px"><button class="ghost" id="refresh">↻ Refresh</button><button id="liveToggle">⏸ Pause Live</button></div></div>
 <nav class="tabs"><button class="active" data-go="overview">Overview</button><button data-go="traffic">Traffic & Events</button><button data-go="ip">IP Management</button><button data-go="rules">Firewall Rules</button><button data-go="admin">Admin Settings</button></nav>
@@ -366,7 +371,13 @@ function toast(message){$("toast").textContent=message;$("toast").style.display=
 function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(path,options={}){return fetch(path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+auth},cache:"no-store"})}
 async function post(path,data){return api(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})}
-$("loginForm").onsubmit=async e=>{e.preventDefault();auth=$("token").value.trim();try{const r=await api("/api/security/stats");if(!r.ok)throw Error("Invalid token or server error");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("connection").textContent="● Connected";$("connection").className="pill ok";cache=await r.json();render(cache)}catch(err){auth="";$("loginMsg").textContent=err.message}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();auth=$("token").value.trim();try{const r=await api("/api/security/stats");if(!r.ok)throw Error("Invalid token or server error");$("login").classList.add("hidden");$("stealth").classList.remove("hidden");stealthReset();cache=await r.json();render(cache)}catch(err){auth="";$("loginMsg").textContent=err.message}};
+const STEALTH_PATTERN=[{square:"TL",clicks:6},{square:"BR",clicks:2},{square:"BL",clicks:7},{square:"TL",clicks:5},{square:"TR",clicks:3}];
+let stealthStep=0,stealthClickCount=0,stealthLocked=false;
+function stealthReset(){stealthStep=0;stealthClickCount=0;$("stealthMsg").textContent="";document.querySelectorAll(".stealth-square").forEach(sq=>{sq.style.background="linear-gradient(145deg,#1a2b42,#0e1a2b)";sq.style.borderColor="#314966"})}
+function stealthLock(){stealthLocked=true;$("stealthMsg").textContent="⏳ Wrong pattern. Locked for 5 seconds...";$("stealthMsg").style.color="#ff647c";setTimeout(()=>{stealthLocked=false;$("stealthMsg").textContent="";$("stealthMsg").style.color="";stealthReset()},5000)}
+function stealthHandleClick(square){if(stealthLocked)return;const current=STEALTH_PATTERN[stealthStep];if(!current)return;if(current.square!==square){stealthLock();return}stealthClickCount++;const sqEl=document.querySelector(`.stealth-square[data-square="${square}"]`);if(sqEl){sqEl.style.background="linear-gradient(145deg,#287ec0,#205b94)";sqEl.style.borderColor="#5ca9ff";setTimeout(()=>{sqEl.style.background="linear-gradient(145deg,#1a2b42,#0e1a2b)";sqEl.style.borderColor="#314966"},180)}if(stealthClickCount>=current.clicks){stealthStep++;stealthClickCount=0;if(stealthStep>=STEALTH_PATTERN.length){$("stealth").classList.add("hidden");$("app").classList.remove("hidden");$("connection").textContent="● Connected";$("connection").className="pill ok";refresh()}}}
+document.querySelectorAll(".stealth-square").forEach(sq=>{sq.addEventListener("click",()=>stealthHandleClick(sq.dataset.square))});
 function drawMap(codes){const c=$("world"),w=c.clientWidth||600,h=180,d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;const x=c.getContext("2d");x.scale(d,d);x.clearRect(0,0,w,h);x.strokeStyle="#24435f";for(let i=0;i<6;i++){x.beginPath();x.moveTo(0,20+i*28);x.lineTo(w,20+i*28);x.stroke()}const p={US:[.22,.42],CA:[.2,.25],BR:[.32,.72],GB:[.49,.3],DE:[.53,.32],FR:[.5,.38],IR:[.62,.45],TR:[.59,.4],RU:[.7,.22],IN:[.72,.55],CN:[.8,.4],JP:[.9,.42],AU:[.85,.82]};codes.forEach((v,i)=>{const a=p[v]||[.1+((i*37)%80)/100,.2+((i*23)%60)/100];x.beginPath();x.arc(a[0]*w,a[1]*h,5,0,Math.PI*2);x.fillStyle="#ff647c";x.fill()})}
 function render(d){const events=d.events||[],blocked=new Set(d.blockedIPs||[]),allowed=new Set(d.whitelistedIPs||[]);$("requests").textContent=d.requests??0;$("countries").textContent=d.countries??0;$("suspicious").textContent=d.suspicious??0;$("blocked").textContent=d.blocked??0;$("score").textContent=(d.securityScore??100)+"/100";$("scorebar").style.width=(d.securityScore??100)+"%";$("health").textContent=d.health?.kv&&d.health?.assets?"Healthy":(!d.health?.kv?"KV not configured":"Assets not configured");$("lockState").textContent=d.lockdown?"🔒 Active":"🔓 Inactive";drawMap(d.countryCodes||[]);$("countryStats").textContent=(d.countryBreakdown||[]).map(r=>r.country+": "+r.count).join(" • ");$("aiSummary").textContent=d.aiSummary||"Analysis ready";$("notifications").innerHTML=(d.notifications||[]).map(n=>"<div class='item'>"+esc(n)+"</div>").join("")||"<div class='item ok'>No active alerts</div>";
 $("rulesList").innerHTML=(d.rules||[]).map(r=>"<div class='item'><span>"+esc(r.path)+" · "+esc(r.action)+"</span><button class='red' data-remove-rule='"+esc(r.id)+"'>Remove</button></div>").join("")||"<div class='muted'>No rules configured.</div>";
@@ -464,7 +475,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url), ip = getIP(request), country = getCountry(request), path = url.pathname;
 
-    // ✅ اگر درخواست از ربات معتبر (UA + IP) بود، هیچ چک امنیتی انجام نده
     if (isTrustedBot(request, ip)) {
       if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") {
         return new Response("ASSETS binding is not configured.", { status: 503 });
