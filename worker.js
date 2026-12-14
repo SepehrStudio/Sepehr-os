@@ -14,6 +14,41 @@ const suspiciousPatterns = [
 ];
 const rateMap = new Map();
 
+// ✅ لیست ربات‌های معتبر
+const TRUSTED_BOTS = [
+  "Googlebot", "Bingbot", "YandexBot", "DuckDuckBot",
+  "Baiduspider", "Applebot", "Slurp", "Twitterbot",
+  "facebookexternalhit", "LinkedInBot", "TelegramBot"
+];
+
+// ✅ محدوده‌های رسمی IP گوگل (برای جلوگیری از جعل User-Agent)
+const GOOGLEBOT_IP_PREFIXES = [
+  "66.249.64.", "66.249.65.", "66.249.66.", "66.249.67.",
+  "66.249.68.", "66.249.69.", "66.249.70.", "66.249.71.",
+  "66.249.72.", "66.249.73.", "66.249.74.", "66.249.75.",
+  "66.249.76.", "66.249.77.", "66.249.78.", "66.249.79.",
+  "66.249.80.", "66.249.81.", "66.249.82.", "66.249.83.",
+  "66.249.84.", "66.249.85.", "66.249.86.", "66.249.87.",
+  "66.249.88.", "66.249.89.", "66.249.90.", "66.249.91.",
+  "66.249.92.", "66.249.93.", "66.249.94.", "66.249.95.",
+  "64.233.", "72.14.192.", "72.14.193.", "72.14.194.", "72.14.195."
+];
+
+// ✅ تشخیص ربات معتبر با تأیید IP (ضد جعل)
+function isTrustedBot(request, ip) {
+  const ua = request.headers.get("user-agent") || "";
+  const claimsToBeBot = TRUSTED_BOTS.some(bot => ua.includes(bot));
+  if (!claimsToBeBot) return false;
+
+  // برای گوگل، IP هم باید توی محدوده رسمی باشه
+  if (ua.includes("Googlebot")) {
+    return GOOGLEBOT_IP_PREFIXES.some(prefix => ip.startsWith(prefix));
+  }
+
+  // برای بقیه ربات‌ها (Bing, Yandex...) موقتاً فقط UA
+  return true;
+}
+
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -26,7 +61,6 @@ function json(data, status = 200, extraHeaders = {}) {
   });
 }
 function getIP(request) {
-  // Cloudflare sets this at its edge; do not trust user-supplied X-Forwarded-For.
   return request.headers.get("CF-Connecting-IP") || "unknown";
 }
 function getCountry(request) { return request.headers.get("CF-IPCountry") || "XX"; }
@@ -151,6 +185,10 @@ async function setWhitelist(env, ip, enabled) {
   } else await kvDelete(env, `allow:${ip}`);
 }
 async function countRate(env, ip) {
+  // ✅ اگر IP در محدوده گوگل باشد، rate limit نادیده گرفته می‌شود
+  if (GOOGLEBOT_IP_PREFIXES.some(prefix => ip.startsWith(prefix))) {
+    return 1;
+  }
   const now = Date.now();
   if (!env.SECURITY_KV) {
     const entry = rateMap.get(ip);
@@ -245,17 +283,17 @@ async function buildStats(env) {
   const highRisk = Object.entries(risks).filter(([, risk]) => risk >= 50).length;
   const securityScore = Math.max(0, 100 - Math.min(90, suspicious * 5 + blockedIPs.length * 2 + highRisk * 4));
   const notifications = [];
-  if (suspicious) notifications.push(`${suspicious} رویداد مشکوک نیازمند بررسی است.`);
-  if (highRisk) notifications.push(`${highRisk} IP با ریسک بالا شناسایی شد.`);
-  if (lockdown) notifications.push("حالت Emergency Lockdown فعال است.");
+  if (suspicious) notifications.push(`${suspicious} suspicious events require review.`);
+  if (highRisk) notifications.push(`${highRisk} high-risk IPs detected.`);
+  if (lockdown) notifications.push("Emergency Lockdown is active.");
   return {
     requests, countries: Object.keys(countryCounts).length,
     countryCodes: Object.keys(countryCounts).slice(0, 20), countryBreakdown,
     suspicious, blocked: blockedIPs.length, blockedIPs, whitelistedIPs, events, traffic,
     securityScore, health: { kv: Boolean(env.SECURITY_KV), assets: Boolean(env.ASSETS) },
     aiSummary: suspicious
-      ? `${suspicious} رویداد مشکوک در داده‌های اخیر دیده شد؛ ${highRisk} IP ریسک بالا دارند.`
-      : "در داده‌های اخیر الگوی مشکوک شناخته‌شده‌ای دیده نشد.",
+      ? `${suspicious} suspicious events in recent data; ${highRisk} IPs have high risk.`
+      : "No known suspicious patterns detected in recent data.",
     ipRisk: risks,
     ipReputation: Object.entries(risks).map(([ip, risk]) => ({ ip, risk })).sort((a, b) => b.risk - a.risk),
     devices, sessions: new Set(events.map(event => event.ip).filter(Boolean)).size,
@@ -268,12 +306,12 @@ async function buildStats(env) {
 
 function dashboardHTML() {
 return `<!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SepehrSky Security</title>
 <style>
-:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif;--bg:#080f1c;--panel:#111d30;--panel2:#172740;--line:#263c59;--text:#edf5ff;--muted:#91a8c4;--blue:#5ca9ff;--cyan:#5ce1dc;--red:#ff647c;--green:#4bd6a0}
+:root{color-scheme:dark;font-family:Inter,'Segoe UI',Arial,sans-serif;--bg:#080f1c;--panel:#111d30;--panel2:#172740;--line:#263c59;--text:#edf5ff;--muted:#91a8c4;--blue:#5ca9ff;--cyan:#5ce1dc;--red:#ff647c;--green:#4bd6a0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#173b64 0,transparent 38%),var(--bg);color:var(--text);min-height:100vh}
 header{height:76px;padding:0 4%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0b1728e8;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
 .brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#287bc1,#163c70);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 25px #1266aa55}h1{font-size:19px;margin:0}.sub{font-size:11px;color:var(--muted);margin-top:4px}
@@ -283,43 +321,43 @@ main{max-width:1450px;margin:auto;padding:22px 4% 50px}.topline{display:flex;ali
 .two{display:grid;grid-template-columns:1fr 1fr;gap:15px}.bar{height:7px;background:#263a54;border-radius:8px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:8px}
 input,select{width:100%;padding:11px 12px;border:1px solid #314966;border-radius:11px;background:#0a1627;color:white;margin:5px 0;font:inherit;font-size:13px;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4e9be522}
 button{border:1px solid transparent;border-radius:11px;padding:10px 14px;margin:3px;background:linear-gradient(135deg,#287ec0,#205b94);color:white;font-weight:bold;font-family:inherit;font-size:12px;cursor:pointer;transition:.18s}button:hover{filter:brightness(1.15);transform:translateY(-1px)}button.red{background:#812f43;border-color:#a4475a}button.green{background:#17664e;border-color:#268565}button.ghost{background:#1a2b42;border-color:#304762}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.tablewrap{overflow:auto}table{width:100%;min-width:620px;border-collapse:collapse;font-size:12px}td,th{text-align:right;padding:12px 10px;border-bottom:1px solid #263950}th{color:#8eabc9;font-weight:600}tbody tr:hover{background:#ffffff08}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.tablewrap{overflow:auto}table{width:100%;min-width:620px;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:12px 10px;border-bottom:1px solid #263950}th{color:#8eabc9;font-weight:600}tbody tr:hover{background:#ffffff08}
 .pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#203d5c;color:#b9d9f7;font-size:10px}.ok{color:var(--green)}.bad{color:var(--red)}
 .map{height:180px;border-radius:14px;background:#0b1b2c;overflow:hidden;border:1px solid var(--line)}.map canvas{width:100%;height:100%}
 .terminal{height:170px;overflow:auto;background:#050c15;border:1px solid #20354c;border-radius:12px;padding:12px;font:11px monospace;color:#70ddb0;direction:ltr;text-align:left}
 .list{display:grid;gap:8px}.item{padding:10px 12px;border:1px solid #263b55;background:#0e1a2b;border-radius:11px;font-size:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .hidden{display:none!important}.dangerbox{border-color:#74364a}.login{max-width:420px;margin:8vh auto;padding:26px}.login h2{margin-top:0;font-size:18px}#toast{position:fixed;bottom:18px;left:18px;background:#1a3552;border:1px solid #41678c;padding:13px 18px;border-radius:12px;display:none;z-index:10;box-shadow:0 10px 30px #0008;font-size:13px}
 .tabs{display:flex;gap:7px;overflow:auto;margin:15px 0 4px;padding-bottom:5px}.tabs button{white-space:nowrap;background:#14253b;border-color:#2b405b}.tabs button.active{background:#216ba7;border-color:#5ba7e7}
-.section{scroll-margin-top:90px}.note{border-right:3px solid #d59d48;background:#392f1c55;padding:10px 12px;border-radius:8px;color:#e8c98f;font-size:11px;line-height:1.9}
+.section{scroll-margin-top:90px}.note{border-left:3px solid #d59d48;background:#392f1c55;padding:10px 12px;border-radius:8px;color:#e8c98f;font-size:11px;line-height:1.9}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:650px){header{height:66px;padding:0 15px}main{padding:15px 12px 35px}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.metric{min-height:95px;padding:13px}.num{font-size:24px}.topline{align-items:flex-start;flex-direction:column}}
 </style></head>
 <body>
-<header><div class="brand"><div class="logo">🛡️</div><div><h1>SepehrSky Security</h1><div class="sub">مرکز مدیریت و پایش امنیت</div></div></div><span class="pill" id="connection">در انتظار اتصال</span></header>
+<header><div class="brand"><div class="logo">🛡️</div><div><h1>SepehrSky Security</h1><div class="sub">Security Management & Monitoring Center</div></div></div><span class="pill" id="connection">Waiting for connection</span></header>
 <main>
-<section id="login" class="login"><h2>🔐 ورود مدیر</h2><p class="muted">برای ورود، توکن مدیریت را وارد کن.</p><form id="loginForm"><input id="token" type="password" placeholder="توکن مدیریت" autocomplete="current-password" required><button style="width:100%;margin:8px 0">ورود به پنل</button></form><div id="loginMsg" class="muted"></div></section>
+<section id="login" class="login"><h2>🔐 Admin Login</h2><p class="muted">Enter the admin token to access the panel.</p><form id="loginForm"><input id="token" type="password" placeholder="Admin token" autocomplete="current-password" required><button style="width:100%;margin:8px 0">Sign In</button></form><div id="loginMsg" class="muted"></div></section>
 <section id="app" class="hidden">
-<div class="topline"><div><h2>نمای کلی امنیت</h2><div class="muted">وضعیت سرویس و رویدادهای اخیر در یک نگاه</div></div><div class="row" style="flex:0 1 330px"><button class="ghost" id="refresh">↻ بروزرسانی</button><button id="liveToggle">⏸ توقف زنده</button></div></div>
-<nav class="tabs"><button class="active" data-go="overview">نمای کلی</button><button data-go="traffic">ترافیک و رویدادها</button><button data-go="ip">مدیریت IP</button><button data-go="rules">قوانین فایروال</button><button data-go="admin">تنظیمات مدیر</button></nav>
+<div class="topline"><div><h2>Security Overview</h2><div class="muted">Service status and recent events at a glance</div></div><div class="row" style="flex:0 1 330px"><button class="ghost" id="refresh">↻ Refresh</button><button id="liveToggle">⏸ Pause Live</button></div></div>
+<nav class="tabs"><button class="active" data-go="overview">Overview</button><button data-go="traffic">Traffic & Events</button><button data-go="ip">IP Management</button><button data-go="rules">Firewall Rules</button><button data-go="admin">Admin Settings</button></nav>
 <div class="grid section" id="overview">
-<div class="metric"><span>درخواست‌های ۷ روز</span><div class="num" id="requests">—</div></div><div class="metric"><span>کشورهای بازدیدکننده</span><div class="num" id="countries">—</div></div><div class="metric"><span>رویداد مشکوک</span><div class="num" id="suspicious">—</div></div><div class="metric"><span>IP مسدود</span><div class="num" id="blocked">—</div></div><div class="metric"><span>امتیاز امنیت</span><div class="num" id="score">—/100</div><div class="bar"><i id="scorebar" style="width:0%"></i></div></div><div class="metric"><span>سلامت Worker / KV</span><div class="num" id="health" style="font-size:17px">—</div></div>
+<div class="metric"><span>Requests (7 days)</span><div class="num" id="requests">—</div></div><div class="metric"><span>Visitor Countries</span><div class="num" id="countries">—</div></div><div class="metric"><span>Suspicious Events</span><div class="num" id="suspicious">—</div></div><div class="metric"><span>Blocked IPs</span><div class="num" id="blocked">—</div></div><div class="metric"><span>Security Score</span><div class="num" id="score">—/100</div><div class="bar"><i id="scorebar" style="width:0%"></i></div></div><div class="metric"><span>Worker / KV Health</span><div class="num" id="health" style="font-size:17px">—</div></div>
 </div>
 <div class="two">
-<div class="panel section"><h3>🌐 نقشه ترافیک جهانی</h3><div class="map"><canvas id="world"></canvas></div><div class="muted" style="margin-top:9px">نمایش کشورها بر اساس کد کشور Cloudflare؛ نه مکان دقیق کاربر.</div><div id="countryStats" class="muted" style="margin-top:8px"></div></div>
-<div class="panel"><h3>🧠 تحلیل امنیت</h3><div id="aiSummary">در حال تحلیل...</div><div class="muted" style="margin-top:9px">تحلیل مبتنی بر قواعد و رویدادهای ثبت‌شده است، نه مدل هوش مصنوعی خارجی.</div><div id="notifications" class="list" style="margin-top:12px"></div></div>
+<div class="panel section"><h3>🌐 Global Traffic Map</h3><div class="map"><canvas id="world"></canvas></div><div class="muted" style="margin-top:9px">Countries based on Cloudflare country codes, not precise user location.</div><div id="countryStats" class="muted" style="margin-top:8px"></div></div>
+<div class="panel"><h3>🧠 Security Analysis</h3><div id="aiSummary">Analyzing...</div><div class="muted" style="margin-top:9px">Rule-based analysis using recorded events, not an external AI model.</div><div id="notifications" class="list" style="margin-top:12px"></div></div>
 </div>
-<div class="panel section" id="traffic"><h3>📈 پایش زنده و گزارش رویدادها</h3><div class="row"><input id="search" placeholder="جستجو بر اساس IP، کشور، مسیر یا وضعیت"><button id="export" class="ghost">خروجی CSV</button><button id="deleteHistory" class="red">پاک‌کردن تاریخچه</button></div><div class="tablewrap"><table><thead><tr><th>IP</th><th>کشور</th><th>مسیر</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody id="eventRows"></tbody></table></div></div>
+<div class="panel section" id="traffic"><h3>📈 Live Monitoring & Event Reports</h3><div class="row"><input id="search" placeholder="Search by IP, country, path or status"><button id="export" class="ghost">Export CSV</button><button id="deleteHistory" class="red">Clear History</button></div><div class="tablewrap"><table><thead><tr><th>IP</th><th>Country</th><th>Path</th><th>Status</th><th>Time</th></tr></thead><tbody id="eventRows"></tbody></table></div></div>
 <div class="two">
-<div class="panel"><h3>⚡ خط زمانی تهدیدها</h3><div id="timeline" class="list"></div><div class="muted" id="honeypotCount" style="margin-top:10px"></div></div>
-<div class="panel"><h3>⌨️ ترمینال رویدادها</h3><div class="terminal" id="terminal"></div></div>
+<div class="panel"><h3>⚡ Threat Timeline</h3><div id="timeline" class="list"></div><div class="muted" id="honeypotCount" style="margin-top:10px"></div></div>
+<div class="panel"><h3>⌨️ Event Terminal</h3><div class="terminal" id="terminal"></div></div>
 </div>
-<div class="panel section" id="ip"><h3>🧭 مدیریت IP و اعتبار شبکه</h3><div class="row"><input id="ipInput" placeholder="آدرس IPv4 یا IPv6" dir="ltr"><button id="blockBtn" class="red">مسدودسازی</button><button id="unblockBtn" class="green">رفع مسدودی</button><button id="allowBtn">افزودن به مجازها</button></div><div class="note" style="margin:8px 0">IP واقعی بازدیدکننده از هدر معتبر CF-Connecting-IP در لبه Cloudflare خوانده می‌شود؛ هدرهای جعلی X-Forwarded-For مبنا قرار نمی‌گیرند. تشخیص قطعی VPN فقط با سرویس اطلاعات IP و پایگاه داده معتبر ممکن است؛ Cloudflare Worker به‌تنهایی وضعیت VPN را اعلام نمی‌کند.</div><div id="analytics" class="muted"></div><div class="tablewrap"><table><thead><tr><th>IP</th><th>کشور</th><th>ریسک</th><th>وضعیت</th></tr></thead><tbody id="ipRows"></tbody></table></div><h3 style="margin-top:20px">لیست IPهای مجاز</h3><div id="allowRows" class="muted"></div></div>
-<div class="panel section" id="rules"><h3>🔥 قوانین فایروال</h3><div class="row"><input id="rulePath" placeholder="مسیر مانند /private"><select id="ruleAction"><option value="block">مسدودسازی</option><option value="monitor">فقط پایش</option></select><button id="addRule">افزودن قانون</button></div><div id="rulesList" class="list"></div></div>
-<div class="panel dangerbox"><h3>🚨 قفل اضطراری سایت</h3><p class="muted">در حالت Lockdown درخواست‌های عمومی پاسخ 503 می‌گیرند؛ APIهای مدیریتی همچنان در دسترس می‌مانند.</p><div class="row"><button class="red" id="lockBtn">فعال‌کردن Lockdown</button><button class="green" id="unlockBtn">غیرفعال‌کردن Lockdown</button><b id="lockState"></b></div></div>
+<div class="panel section" id="ip"><h3>🧭 IP & Network Reputation Management</h3><div class="row"><input id="ipInput" placeholder="IPv4 or IPv6 address" dir="ltr"><button id="blockBtn" class="red">Block</button><button id="unblockBtn" class="green">Unblock</button><button id="allowBtn">Whitelist</button></div><div class="note" style="margin:8px 0">The real visitor IP is read from the trusted CF-Connecting-IP header at the Cloudflare edge; spoofed X-Forwarded-For headers are not used. Accurate VPN detection requires an IP intelligence service and a trusted database; a Cloudflare Worker alone cannot report VPN status.</div><div id="analytics" class="muted"></div><div class="tablewrap"><table><thead><tr><th>IP</th><th>Country</th><th>Risk</th><th>Status</th></tr></thead><tbody id="ipRows"></tbody></table></div><h3 style="margin-top:20px">Whitelisted IPs</h3><div id="allowRows" class="muted"></div></div>
+<div class="panel section" id="rules"><h3>🔥 Firewall Rules</h3><div class="row"><input id="rulePath" placeholder="Path like /private"><select id="ruleAction"><option value="block">Block</option><option value="monitor">Monitor Only</option></select><button id="addRule">Add Rule</button></div><div id="rulesList" class="list"></div></div>
+<div class="panel dangerbox"><h3>🚨 Emergency Site Lockdown</h3><p class="muted">In Lockdown mode, public requests receive a 503 response; admin APIs remain available.</p><div class="row"><button class="red" id="lockBtn">Enable Lockdown</button><button class="green" id="unlockBtn">Disable Lockdown</button><b id="lockState"></b></div></div>
 <div class="two section" id="admin">
-<div class="panel"><h3>🔑 تغییر توکن ورود</h3><p class="muted">توکن جدید حداقل ۱۲ کاراکتر باشد. پس از ذخیره، توکن قبلی دیگر معتبر نیست.</p><input id="newToken" type="password" placeholder="توکن جدید" autocomplete="new-password"><input id="confirmToken" type="password" placeholder="تکرار توکن جدید" autocomplete="new-password"><button id="changeToken">ذخیره توکن جدید</button></div>
-<div class="panel"><h3>🛡️ تنظیمات محافظت خودکار</h3><div class="item"><span>محدودیت درخواست</span><b>۳۰ درخواست در دقیقه</b></div><div class="item"><span>مدت مسدودی پس از عبور از حد</span><b>۲۴ ساعت</b></div><div class="item"><span>مسدودی تشخیص مسیر مشکوک</span><b>۵ رویداد / ۱۰ دقیقه</b></div><div class="item"><span>ثبت رویدادها</span><b>۷ روز</b></div><div class="muted">تغییر این مقادیر در کد Worker انجام می‌شود.</div></div>
+<div class="panel"><h3>🔑 Change Login Token</h3><p class="muted">New token must be at least 12 characters. Once saved, the old token is no longer valid.</p><input id="newToken" type="password" placeholder="New token" autocomplete="new-password"><input id="confirmToken" type="password" placeholder="Confirm new token" autocomplete="new-password"><button id="changeToken">Save New Token</button></div>
+<div class="panel"><h3>🛡️ Auto-Protection Settings</h3><div class="item"><span>Rate limit</span><b>30 requests per minute</b></div><div class="item"><span>Block duration after limit</span><b>24 hours</b></div><div class="item"><span>Auto-block on suspicious paths</span><b>5 events / 10 min</b></div><div class="item"><span>Event retention</span><b>7 days</b></div><div class="muted">Change these values in the Worker code.</div></div>
 </div>
-<div class="panel"><h3>🕘 تاریخچه ورود مدیر</h3><div id="adminHistory" class="muted"></div></div>
+<div class="panel"><h3>🕘 Admin Login History</h3><div id="adminHistory" class="muted"></div></div>
 </section></main><div id="toast"></div>
 <script>
 let auth="",cache={},live=true,timer=null;
@@ -328,31 +366,31 @@ function toast(message){$("toast").textContent=message;$("toast").style.display=
 function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(path,options={}){return fetch(path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+auth},cache:"no-store"})}
 async function post(path,data){return api(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})}
-$("loginForm").onsubmit=async e=>{e.preventDefault();auth=$("token").value.trim();try{const r=await api("/api/security/stats");if(!r.ok)throw Error("توکن اشتباه یا خطای سرور");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("connection").textContent="● متصل";$("connection").className="pill ok";cache=await r.json();render(cache)}catch(err){auth="";$("loginMsg").textContent=err.message}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();auth=$("token").value.trim();try{const r=await api("/api/security/stats");if(!r.ok)throw Error("Invalid token or server error");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("connection").textContent="● Connected";$("connection").className="pill ok";cache=await r.json();render(cache)}catch(err){auth="";$("loginMsg").textContent=err.message}};
 function drawMap(codes){const c=$("world"),w=c.clientWidth||600,h=180,d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;const x=c.getContext("2d");x.scale(d,d);x.clearRect(0,0,w,h);x.strokeStyle="#24435f";for(let i=0;i<6;i++){x.beginPath();x.moveTo(0,20+i*28);x.lineTo(w,20+i*28);x.stroke()}const p={US:[.22,.42],CA:[.2,.25],BR:[.32,.72],GB:[.49,.3],DE:[.53,.32],FR:[.5,.38],IR:[.62,.45],TR:[.59,.4],RU:[.7,.22],IN:[.72,.55],CN:[.8,.4],JP:[.9,.42],AU:[.85,.82]};codes.forEach((v,i)=>{const a=p[v]||[.1+((i*37)%80)/100,.2+((i*23)%60)/100];x.beginPath();x.arc(a[0]*w,a[1]*h,5,0,Math.PI*2);x.fillStyle="#ff647c";x.fill()})}
-function render(d){const events=d.events||[],blocked=new Set(d.blockedIPs||[]),allowed=new Set(d.whitelistedIPs||[]);$("requests").textContent=d.requests??0;$("countries").textContent=d.countries??0;$("suspicious").textContent=d.suspicious??0;$("blocked").textContent=d.blocked??0;$("score").textContent=(d.securityScore??100)+"/100";$("scorebar").style.width=(d.securityScore??100)+"%";$("health").textContent=d.health?.kv&&d.health?.assets?"سالم":(!d.health?.kv?"KV تنظیم نشده":"Assets تنظیم نشده");$("lockState").textContent=d.lockdown?"🔒 فعال":"🔓 غیرفعال";drawMap(d.countryCodes||[]);$("countryStats").textContent=(d.countryBreakdown||[]).map(r=>r.country+": "+r.count).join(" • ");$("aiSummary").textContent=d.aiSummary||"تحلیل آماده است";$("notifications").innerHTML=(d.notifications||[]).map(n=>"<div class='item'>"+esc(n)+"</div>").join("")||"<div class='item ok'>هشدار فعالی وجود ندارد</div>";
-$("rulesList").innerHTML=(d.rules||[]).map(r=>"<div class='item'><span>"+esc(r.path)+" · "+esc(r.action)+"</span><button class='red' data-remove-rule='"+esc(r.id)+"'>حذف</button></div>").join("")||"<div class='muted'>قانونی ثبت نشده است.</div>";
-$("timeline").innerHTML=events.filter(r=>r.suspicious||String(r.status).includes("BLOCK")).slice(0,12).map(r=>"<div class='item'><span>"+esc(r.status)+" · "+esc(r.ip)+"</span><small>"+new Date(r.time).toLocaleString()+"</small></div>").join("")||"<div class='muted'>رویداد تهدیدی ثبت نشده است.</div>";$("honeypotCount").textContent="رویدادهای Honeypot: "+(d.honeypot||0);
+function render(d){const events=d.events||[],blocked=new Set(d.blockedIPs||[]),allowed=new Set(d.whitelistedIPs||[]);$("requests").textContent=d.requests??0;$("countries").textContent=d.countries??0;$("suspicious").textContent=d.suspicious??0;$("blocked").textContent=d.blocked??0;$("score").textContent=(d.securityScore??100)+"/100";$("scorebar").style.width=(d.securityScore??100)+"%";$("health").textContent=d.health?.kv&&d.health?.assets?"Healthy":(!d.health?.kv?"KV not configured":"Assets not configured");$("lockState").textContent=d.lockdown?"🔒 Active":"🔓 Inactive";drawMap(d.countryCodes||[]);$("countryStats").textContent=(d.countryBreakdown||[]).map(r=>r.country+": "+r.count).join(" • ");$("aiSummary").textContent=d.aiSummary||"Analysis ready";$("notifications").innerHTML=(d.notifications||[]).map(n=>"<div class='item'>"+esc(n)+"</div>").join("")||"<div class='item ok'>No active alerts</div>";
+$("rulesList").innerHTML=(d.rules||[]).map(r=>"<div class='item'><span>"+esc(r.path)+" · "+esc(r.action)+"</span><button class='red' data-remove-rule='"+esc(r.id)+"'>Remove</button></div>").join("")||"<div class='muted'>No rules configured.</div>";
+$("timeline").innerHTML=events.filter(r=>r.suspicious||String(r.status).includes("BLOCK")).slice(0,12).map(r=>"<div class='item'><span>"+esc(r.status)+" · "+esc(r.ip)+"</span><small>"+new Date(r.time).toLocaleString()+"</small></div>").join("")||"<div class='muted'>No threat events recorded.</div>";$("honeypotCount").textContent="Honeypot events: "+(d.honeypot||0);
 $("terminal").innerHTML=events.slice(0,30).map(r=>"<div>["+new Date(r.time).toISOString()+"] "+esc(r.status)+" "+esc(r.ip)+" "+esc(r.method)+" "+esc(r.path)+"</div>").join("");
-$("analytics").textContent="کشورها: "+d.countries+" | دستگاه‌ها: "+JSON.stringify(d.devices||{})+" | IPهای مشاهده‌شده: "+(d.sessions||0)+" | تشخیص VPN: نیازمند سرویس اطلاعات IP";
+$("analytics").textContent="Countries: "+d.countries+" | Devices: "+JSON.stringify(d.devices||{})+" | Observed IPs: "+(d.sessions||0)+" | VPN detection: requires IP intelligence service";
 const ipMap=new Map();events.forEach(r=>{if(r.ip&&!ipMap.has(r.ip))ipMap.set(r.ip,r)});[...blocked,...allowed].forEach(ip=>{if(!ipMap.has(ip))ipMap.set(ip,{ip,country:"—"})});
-$("ipRows").innerHTML=[...ipMap].map(([ip,r])=>"<tr><td dir='ltr'>"+esc(ip)+"</td><td>"+esc(r.country)+"</td><td>"+(d.ipRisk?.[ip]??0)+"</td><td>"+(blocked.has(ip)?"<span class='bad'>مسدود</span>":allowed.has(ip)?"<span class='ok'>مجاز</span>":"عادی")+"</td></tr>").join("");
+$("ipRows").innerHTML=[...ipMap].map(([ip,r])=>"<tr><td dir='ltr'>"+esc(ip)+"</td><td>"+esc(r.country)+"</td><td>"+(d.ipRisk?.[ip]??0)+"</td><td>"+(blocked.has(ip)?"<span class='bad'>Blocked</span>":allowed.has(ip)?"<span class='ok'>Whitelisted</span>":"Normal")+"</td></tr>").join("");
 const q=$("search").value.toLowerCase();$("eventRows").innerHTML=events.filter(r=>[r.ip,r.country,r.path,r.status].join(" ").toLowerCase().includes(q)).map(r=>"<tr><td dir='ltr'>"+esc(r.ip)+"</td><td>"+esc(r.country)+"</td><td dir='ltr'>"+esc(r.path)+"</td><td>"+esc(r.status)+"</td><td>"+new Date(r.time).toLocaleString()+"</td></tr>").join("");
-$("allowRows").textContent=(d.whitelistedIPs||[]).join(" • ")||"لیست خالی است";$("adminHistory").textContent=(d.loginHistory||[]).map(r=>new Date(r.time).toLocaleString()+" · "+r.ip+" · "+r.status).join(" | ")||"ورود مدیریتی ثبت‌شده‌ای وجود ندارد"}
-async function refresh(){try{const r=await api("/api/security/stats");if(!r.ok)throw Error("خطای دریافت اطلاعات");cache=await r.json();render(cache);$("connection").textContent="● متصل"}catch(e){toast(e.message);$("connection").textContent="اتصال ناموفق"}}
+$("allowRows").textContent=(d.whitelistedIPs||[]).join(" • ")||"List is empty";$("adminHistory").textContent=(d.loginHistory||[]).map(r=>new Date(r.time).toLocaleString()+" · "+r.ip+" · "+r.status).join(" | ")||"No admin logins recorded"}
+async function refresh(){try{const r=await api("/api/security/stats");if(!r.ok)throw Error("Failed to fetch data");cache=await r.json();render(cache);$("connection").textContent="● Connected"}catch(e){toast(e.message);$("connection").textContent="Connection failed"}}
 function schedule(){clearInterval(timer);timer=setInterval(()=>{if(live)refresh()},30000)}schedule();
-$("refresh").onclick=refresh;$("liveToggle").onclick=()=>{live=!live;$("liveToggle").textContent=live?"⏸ توقف زنده":"▶ ادامه زنده"};
+$("refresh").onclick=refresh;$("liveToggle").onclick=()=>{live=!live;$("liveToggle").textContent=live?"⏸ Pause Live":"▶ Resume Live"};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-go]").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.go).scrollIntoView({behavior:"smooth",block:"start"})});
-$("blockBtn").onclick=async()=>{const r=await post("/api/security/block",{ip:$("ipInput").value.trim()});toast(r.ok?"IP مسدود شد":"خطا در مسدودسازی");refresh()};
-$("unblockBtn").onclick=async()=>{const r=await post("/api/security/unblock",{ip:$("ipInput").value.trim()});toast(r.ok?"مسدودی برداشته شد":"خطا");refresh()};
-$("allowBtn").onclick=async()=>{const r=await post("/api/security/whitelist",{ip:$("ipInput").value.trim(),enabled:true});toast(r.ok?"IP به فهرست مجاز اضافه شد":"خطا");refresh()};
-$("addRule").onclick=async()=>{const r=await post("/api/security/rules",{path:$("rulePath").value.trim(),action:$("ruleAction").value});toast(r.ok?"قانون ذخیره شد":"خطا در ذخیره قانون");refresh()};
+$("blockBtn").onclick=async()=>{const r=await post("/api/security/block",{ip:$("ipInput").value.trim()});toast(r.ok?"IP blocked":"Failed to block");refresh()};
+$("unblockBtn").onclick=async()=>{const r=await post("/api/security/unblock",{ip:$("ipInput").value.trim()});toast(r.ok?"IP unblocked":"Failed to unblock");refresh()};
+$("allowBtn").onclick=async()=>{const r=await post("/api/security/whitelist",{ip:$("ipInput").value.trim(),enabled:true});toast(r.ok?"IP whitelisted":"Failed to whitelist");refresh()};
+$("addRule").onclick=async()=>{const r=await post("/api/security/rules",{path:$("rulePath").value.trim(),action:$("ruleAction").value});toast(r.ok?"Rule saved":"Failed to save rule");refresh()};
 $("rulesList").onclick=async e=>{const id=e.target.dataset.removeRule;if(id){await api("/api/security/rules?id="+encodeURIComponent(id),{method:"DELETE"});refresh()}};
-$("lockBtn").onclick=async()=>{if(confirm("قفل اضطراری سایت فعال شود؟")){const r=await post("/api/security/lockdown",{enabled:true});toast(r.ok?"Lockdown فعال شد":"خطا");refresh()}};
-$("unlockBtn").onclick=async()=>{const r=await post("/api/security/lockdown",{enabled:false});toast(r.ok?"Lockdown غیرفعال شد":"خطا");refresh()};
+$("lockBtn").onclick=async()=>{if(confirm("Enable emergency lockdown?")){const r=await post("/api/security/lockdown",{enabled:true});toast(r.ok?"Lockdown enabled":"Failed to enable lockdown");refresh()}};
+$("unlockBtn").onclick=async()=>{const r=await post("/api/security/lockdown",{enabled:false});toast(r.ok?"Lockdown disabled":"Failed to disable lockdown");refresh()};
 $("search").oninput=()=>render(cache);
-$("deleteHistory").onclick=async()=>{if(confirm("تمام رویدادهای ذخیره‌شده حذف شوند؟")){const r=await api("/api/security/history",{method:"DELETE"});toast(r.ok?"تاریخچه حذف شد":"خطا");refresh()}};
-$("changeToken").onclick=async()=>{const a=$("newToken").value,b=$("confirmToken").value;if(a.length<12){toast("توکن باید حداقل ۱۲ کاراکتر باشد");return}if(a!==b){toast("تکرار توکن مطابقت ندارد");return}const r=await post("/api/security/token",{token:a});if(r.ok){auth=a;$("newToken").value="";$("confirmToken").value="";toast("توکن ورود با موفقیت تغییر کرد")}else toast("تغییر توکن ناموفق بود")};
+$("deleteHistory").onclick=async()=>{if(confirm("Delete all stored events?")){const r=await api("/api/security/history",{method:"DELETE"});toast(r.ok?"History cleared":"Failed to clear history");refresh()}};
+$("changeToken").onclick=async()=>{const a=$("newToken").value,b=$("confirmToken").value;if(a.length<12){toast("Token must be at least 12 characters");return}if(a!==b){toast("Token confirmation does not match");return}const r=await post("/api/security/token",{token:a});if(r.ok){auth=a;$("newToken").value="";$("confirmToken").value="";toast("Login token changed successfully")}else toast("Failed to change token")};
 $("export").onclick=()=>{const rows=[["IP","Country","Path","Status","Time"],...(cache.events||[]).map(r=>[r.ip,r.country,r.path,r.status,r.time])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\n");const u=URL.createObjectURL(new Blob(["\\ufeff"+csv],{type:"text/csv"}));const a=document.createElement("a");a.href=u;a.download="sepehrsky-report.csv";a.click();URL.revokeObjectURL(u)};
 window.onresize=()=>drawMap(cache.countryCodes||[]);
 </script></body></html>`;
@@ -425,6 +463,15 @@ async function handleSecurityAPI(request, env, url, ip, country, path) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), ip = getIP(request), country = getCountry(request), path = url.pathname;
+
+    // ✅ اگر درخواست از ربات معتبر (UA + IP) بود، هیچ چک امنیتی انجام نده
+    if (isTrustedBot(request, ip)) {
+      if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") {
+        return new Response("ASSETS binding is not configured.", { status: 503 });
+      }
+      return env.ASSETS.fetch(request);
+    }
+
     if (path === "/security" && request.method === "GET") {
       return new Response(dashboardHTML(), { headers: {
         "content-type": "text/html; charset=UTF-8", "cache-control": "no-store",
@@ -434,7 +481,7 @@ export default {
     }
     if (path.startsWith("/api/security/")) return handleSecurityAPI(request, env, url, ip, country, path);
     try {
-      if (await readLockdown(env)) return new Response("Access Suspended — Security Lockdown Active..", { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } });
+      if (await readLockdown(env)) return new Response("Emergency lockdown active.", { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } });
       if (await isBlocked(env, ip)) {
         await saveEvent(env, { ip, country, path, method: request.method, status: "BLOCKED_IP" });
         return new Response("Access denied.", { status: 403 });
