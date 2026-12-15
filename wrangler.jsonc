@@ -19,5 +19,13 @@
       "binding": "SECURITY_KV",
       "id": "03736cda39b14fce8f10cc8273e50c15"
     }
+  ],
+
+  "d1_databases": [
+    {
+      "binding": "SECURITY_DB",
+      "database_name": "sepehr-security",
+      "database_id": "605888a2-9e0f-4928-bc71-62db899f6efd"
+    }
   ]
 }
