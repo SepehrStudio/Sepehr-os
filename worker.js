@@ -177,11 +177,37 @@ async function setWhitelist(env, ip, enabled) {
     await kvDelete(env, `block:${ip}`);
   } else await kvDelete(env, `allow:${ip}`);
 }
+
+// ✅ [UPDATED] rate limit با D1 (شمارش اتمیک)
 async function countRate(env, ip) {
   if (GOOGLEBOT_IP_PREFIXES.some(prefix => ip.startsWith(prefix))) {
     return 1;
   }
   const now = Date.now();
+  const windowStart = Math.floor(now / RATE_WINDOW_MS);
+
+  if (env.SECURITY_DB) {
+    try {
+      const result = await env.SECURITY_DB.prepare(
+        `INSERT INTO rate_limit (ip, window_start, count)
+         VALUES (?, ?, 1)
+         ON CONFLICT(ip, window_start)
+         DO UPDATE SET count = count + 1
+         RETURNING count`
+      ).bind(ip, windowStart).first();
+
+      if (Math.random() < 0.01) {
+        await env.SECURITY_DB.prepare(
+          `DELETE FROM rate_limit WHERE window_start < ?`
+        ).bind(windowStart - 5).run();
+      }
+
+      return result?.count || 1;
+    } catch (e) {
+      console.error("D1 rate limit error:", e);
+    }
+  }
+
   if (!env.SECURITY_KV) {
     const entry = rateMap.get(ip);
     if (!entry || now - entry.start >= RATE_WINDOW_MS) {
@@ -282,7 +308,7 @@ async function buildStats(env) {
     requests, countries: Object.keys(countryCounts).length,
     countryCodes: Object.keys(countryCounts).slice(0, 20), countryBreakdown,
     suspicious, blocked: blockedIPs.length, blockedIPs, whitelistedIPs, events, traffic,
-    securityScore, health: { kv: Boolean(env.SECURITY_KV), assets: Boolean(env.ASSETS) },
+    securityScore, health: { kv: Boolean(env.SECURITY_KV), assets: Boolean(env.ASSETS), d1: Boolean(env.SECURITY_DB) },
     aiSummary: suspicious
       ? `${suspicious} suspicious events in recent data; ${highRisk} IPs have high risk.`
       : "No known suspicious patterns detected in recent data.",
@@ -379,7 +405,7 @@ function stealthLock(){stealthLocked=true;$("stealthMsg").textContent="⏳ Wrong
 function stealthHandleClick(square){if(stealthLocked)return;const current=STEALTH_PATTERN[stealthStep];if(!current)return;if(current.square!==square){stealthLock();return}stealthClickCount++;const sqEl=document.querySelector('.stealth-square[data-square="'+square+'"]');if(sqEl){sqEl.style.background="linear-gradient(145deg,#287ec0,#205b94)";sqEl.style.borderColor="#5ca9ff";setTimeout(()=>{sqEl.style.background="linear-gradient(145deg,#1a2b42,#0e1a2b)";sqEl.style.borderColor="#314966"},180)}if(stealthClickCount>=current.clicks){stealthStep++;stealthClickCount=0;if(stealthStep>=STEALTH_PATTERN.length){$("stealth").classList.add("hidden");$("app").classList.remove("hidden");$("connection").textContent="● Connected";$("connection").className="pill ok";refresh()}}}
 document.querySelectorAll(".stealth-square").forEach(sq=>{sq.addEventListener("click",()=>stealthHandleClick(sq.dataset.square))});
 function drawMap(codes){const c=$("world"),w=c.clientWidth||600,h=180,d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;const x=c.getContext("2d");x.scale(d,d);x.clearRect(0,0,w,h);x.strokeStyle="#24435f";for(let i=0;i<6;i++){x.beginPath();x.moveTo(0,20+i*28);x.lineTo(w,20+i*28);x.stroke()}const p={US:[.22,.42],CA:[.2,.25],BR:[.32,.72],GB:[.49,.3],DE:[.53,.32],FR:[.5,.38],IR:[.62,.45],TR:[.59,.4],RU:[.7,.22],IN:[.72,.55],CN:[.8,.4],JP:[.9,.42],AU:[.85,.82]};codes.forEach((v,i)=>{const a=p[v]||[.1+((i*37)%80)/100,.2+((i*23)%60)/100];x.beginPath();x.arc(a[0]*w,a[1]*h,5,0,Math.PI*2);x.fillStyle="#ff647c";x.fill()})}
-function render(d){const events=d.events||[],blocked=new Set(d.blockedIPs||[]),allowed=new Set(d.whitelistedIPs||[]);$("requests").textContent=d.requests??0;$("countries").textContent=d.countries??0;$("suspicious").textContent=d.suspicious??0;$("blocked").textContent=d.blocked??0;$("score").textContent=(d.securityScore??100)+"/100";$("scorebar").style.width=(d.securityScore??100)+"%";$("health").textContent=d.health?.kv&&d.health?.assets?"Healthy":(!d.health?.kv?"KV not configured":"Assets not configured");$("lockState").textContent=d.lockdown?"🔒 Active":"🔓 Inactive";drawMap(d.countryCodes||[]);$("countryStats").textContent=(d.countryBreakdown||[]).map(r=>r.country+": "+r.count).join(" • ");$("aiSummary").textContent=d.aiSummary||"Analysis ready";$("notifications").innerHTML=(d.notifications||[]).map(n=>"<div class='item'>"+esc(n)+"</div>").join("")||"<div class='item ok'>No active alerts</div>";
+function render(d){const events=d.events||[],blocked=new Set(d.blockedIPs||[]),allowed=new Set(d.whitelistedIPs||[]);$("requests").textContent=d.requests??0;$("countries").textContent=d.countries??0;$("suspicious").textContent=d.suspicious??0;$("blocked").textContent=d.blocked??0;$("score").textContent=(d.securityScore??100)+"/100";$("scorebar").style.width=(d.securityScore??100)+"%";$("health").textContent=d.health?.kv&&d.health?.assets&&d.health?.d1?"Healthy (KV+D1)":(d.health?.kv&&d.health?.assets?"Healthy (KV)":"Check bindings");$("lockState").textContent=d.lockdown?"🔒 Active":"🔓 Inactive";drawMap(d.countryCodes||[]);$("countryStats").textContent=(d.countryBreakdown||[]).map(r=>r.country+": "+r.count).join(" • ");$("aiSummary").textContent=d.aiSummary||"Analysis ready";$("notifications").innerHTML=(d.notifications||[]).map(n=>"<div class='item'>"+esc(n)+"</div>").join("")||"<div class='item ok'>No active alerts</div>";
 $("rulesList").innerHTML=(d.rules||[]).map(r=>"<div class='item'><span>"+esc(r.path)+" · "+esc(r.action)+"</span><button class='red' data-remove-rule='"+esc(r.id)+"'>Remove</button></div>").join("")||"<div class='muted'>No rules configured.</div>";
 $("timeline").innerHTML=events.filter(r=>r.suspicious||String(r.status).includes("BLOCK")).slice(0,12).map(r=>"<div class='item'><span>"+esc(r.status)+" · "+esc(r.ip)+"</span><small>"+new Date(r.time).toLocaleString()+"</small></div>").join("")||"<div class='muted'>No threat events recorded.</div>";$("honeypotCount").textContent="Honeypot events: "+(d.honeypot||0);
 $("terminal").innerHTML=events.slice(0,30).map(r=>"<div>["+new Date(r.time).toISOString()+"] "+esc(r.status)+" "+esc(r.ip)+" "+esc(r.method)+" "+esc(r.path)+"</div>").join("");
