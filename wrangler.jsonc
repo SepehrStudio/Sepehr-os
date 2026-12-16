@@ -26,6 +26,11 @@
       "binding": "SECURITY_DB",
       "database_name": "sepehr-security",
       "database_id": "605888a2-9e0f-4928-bc71-62db899f6efd"
+    },
+    {
+      "binding": "OTA_DB",
+      "database_name": "sepehros_ota",
+      "database_id": "39a55162-6cdc-4657-9fef-024be1bc62cd"
     }
   ]
 }
