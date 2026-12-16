@@ -32,6 +32,76 @@ const GOOGLEBOT_IP_PREFIXES = [
   "64.233.", "72.14.192.", "72.14.193.", "72.14.194.", "72.14.195."
 ];
 
+// ✅ [NEW] لیست کامل کشورهای جهان برای بلاک/آنبلاک
+const ALL_COUNTRIES = [
+  { code: "AF", name: "Afghanistan" }, { code: "AL", name: "Albania" }, { code: "DZ", name: "Algeria" },
+  { code: "AD", name: "Andorra" }, { code: "AO", name: "Angola" }, { code: "AG", name: "Antigua and Barbuda" },
+  { code: "AR", name: "Argentina" }, { code: "AM", name: "Armenia" }, { code: "AU", name: "Australia" },
+  { code: "AT", name: "Austria" }, { code: "AZ", name: "Azerbaijan" }, { code: "BS", name: "Bahamas" },
+  { code: "BH", name: "Bahrain" }, { code: "BD", name: "Bangladesh" }, { code: "BB", name: "Barbados" },
+  { code: "BY", name: "Belarus" }, { code: "BE", name: "Belgium" }, { code: "BZ", name: "Belize" },
+  { code: "BJ", name: "Benin" }, { code: "BT", name: "Bhutan" }, { code: "BO", name: "Bolivia" },
+  { code: "BA", name: "Bosnia and Herzegovina" }, { code: "BW", name: "Botswana" }, { code: "BR", name: "Brazil" },
+  { code: "BN", name: "Brunei" }, { code: "BG", name: "Bulgaria" }, { code: "BF", name: "Burkina Faso" },
+  { code: "BI", name: "Burundi" }, { code: "CV", name: "Cabo Verde" }, { code: "KH", name: "Cambodia" },
+  { code: "CM", name: "Cameroon" }, { code: "CA", name: "Canada" }, { code: "CF", name: "Central African Republic" },
+  { code: "TD", name: "Chad" }, { code: "CL", name: "Chile" }, { code: "CN", name: "China" },
+  { code: "CO", name: "Colombia" }, { code: "KM", name: "Comoros" }, { code: "CG", name: "Congo" },
+  { code: "CD", name: "Congo (DRC)" }, { code: "CR", name: "Costa Rica" }, { code: "CI", name: "Côte d'Ivoire" },
+  { code: "HR", name: "Croatia" }, { code: "CU", name: "Cuba" }, { code: "CY", name: "Cyprus" },
+  { code: "CZ", name: "Czechia" }, { code: "DK", name: "Denmark" }, { code: "DJ", name: "Djibouti" },
+  { code: "DM", name: "Dominica" }, { code: "DO", name: "Dominican Republic" }, { code: "EC", name: "Ecuador" },
+  { code: "EG", name: "Egypt" }, { code: "SV", name: "El Salvador" }, { code: "GQ", name: "Equatorial Guinea" },
+  { code: "ER", name: "Eritrea" }, { code: "EE", name: "Estonia" }, { code: "SZ", name: "Eswatini" },
+  { code: "ET", name: "Ethiopia" }, { code: "FJ", name: "Fiji" }, { code: "FI", name: "Finland" },
+  { code: "FR", name: "France" }, { code: "GA", name: "Gabon" }, { code: "GM", name: "Gambia" },
+  { code: "GE", name: "Georgia" }, { code: "DE", name: "Germany" }, { code: "GH", name: "Ghana" },
+  { code: "GR", name: "Greece" }, { code: "GD", name: "Grenada" }, { code: "GT", name: "Guatemala" },
+  { code: "GN", name: "Guinea" }, { code: "GW", name: "Guinea-Bissau" }, { code: "GY", name: "Guyana" },
+  { code: "HT", name: "Haiti" }, { code: "HN", name: "Honduras" }, { code: "HU", name: "Hungary" },
+  { code: "IS", name: "Iceland" }, { code: "IN", name: "India" }, { code: "ID", name: "Indonesia" },
+  { code: "IR", name: "Iran" }, { code: "IQ", name: "Iraq" }, { code: "IE", name: "Ireland" },
+  { code: "IL", name: "Israel" }, { code: "IT", name: "Italy" }, { code: "JM", name: "Jamaica" },
+  { code: "JP", name: "Japan" }, { code: "JO", name: "Jordan" }, { code: "KZ", name: "Kazakhstan" },
+  { code: "KE", name: "Kenya" }, { code: "KI", name: "Kiribati" }, { code: "KP", name: "North Korea" },
+  { code: "KR", name: "South Korea" }, { code: "KW", name: "Kuwait" }, { code: "KG", name: "Kyrgyzstan" },
+  { code: "LA", name: "Laos" }, { code: "LV", name: "Latvia" }, { code: "LB", name: "Lebanon" },
+  { code: "LS", name: "Lesotho" }, { code: "LR", name: "Liberia" }, { code: "LY", name: "Libya" },
+  { code: "LI", name: "Liechtenstein" }, { code: "LT", name: "Lithuania" }, { code: "LU", name: "Luxembourg" },
+  { code: "MG", name: "Madagascar" }, { code: "MW", name: "Malawi" }, { code: "MY", name: "Malaysia" },
+  { code: "MV", name: "Maldives" }, { code: "ML", name: "Mali" }, { code: "MT", name: "Malta" },
+  { code: "MH", name: "Marshall Islands" }, { code: "MR", name: "Mauritania" }, { code: "MU", name: "Mauritius" },
+  { code: "MX", name: "Mexico" }, { code: "FM", name: "Micronesia" }, { code: "MD", name: "Moldova" },
+  { code: "MC", name: "Monaco" }, { code: "MN", name: "Mongolia" }, { code: "ME", name: "Montenegro" },
+  { code: "MA", name: "Morocco" }, { code: "MZ", name: "Mozambique" }, { code: "MM", name: "Myanmar" },
+  { code: "NA", name: "Namibia" }, { code: "NR", name: "Nauru" }, { code: "NP", name: "Nepal" },
+  { code: "NL", name: "Netherlands" }, { code: "NZ", name: "New Zealand" }, { code: "NI", name: "Nicaragua" },
+  { code: "NE", name: "Niger" }, { code: "NG", name: "Nigeria" }, { code: "MK", name: "North Macedonia" },
+  { code: "NO", name: "Norway" }, { code: "OM", name: "Oman" }, { code: "PK", name: "Pakistan" },
+  { code: "PW", name: "Palau" }, { code: "PS", name: "Palestine" }, { code: "PA", name: "Panama" },
+  { code: "PG", name: "Papua New Guinea" }, { code: "PY", name: "Paraguay" }, { code: "PE", name: "Peru" },
+  { code: "PH", name: "Philippines" }, { code: "PL", name: "Poland" }, { code: "PT", name: "Portugal" },
+  { code: "QA", name: "Qatar" }, { code: "RO", name: "Romania" }, { code: "RU", name: "Russia" },
+  { code: "RW", name: "Rwanda" }, { code: "KN", name: "Saint Kitts and Nevis" }, { code: "LC", name: "Saint Lucia" },
+  { code: "VC", name: "Saint Vincent and the Grenadines" }, { code: "WS", name: "Samoa" }, { code: "SM", name: "San Marino" },
+  { code: "ST", name: "Sao Tome and Principe" }, { code: "SA", name: "Saudi Arabia" }, { code: "SN", name: "Senegal" },
+  { code: "RS", name: "Serbia" }, { code: "SC", name: "Seychelles" }, { code: "SL", name: "Sierra Leone" },
+  { code: "SG", name: "Singapore" }, { code: "SK", name: "Slovakia" }, { code: "SI", name: "Slovenia" },
+  { code: "SB", name: "Solomon Islands" }, { code: "SO", name: "Somalia" }, { code: "ZA", name: "South Africa" },
+  { code: "SS", name: "South Sudan" }, { code: "ES", name: "Spain" }, { code: "LK", name: "Sri Lanka" },
+  { code: "SD", name: "Sudan" }, { code: "SR", name: "Suriname" }, { code: "SE", name: "Sweden" },
+  { code: "CH", name: "Switzerland" }, { code: "SY", name: "Syria" }, { code: "TW", name: "Taiwan" },
+  { code: "TJ", name: "Tajikistan" }, { code: "TZ", name: "Tanzania" }, { code: "TH", name: "Thailand" },
+  { code: "TL", name: "Timor-Leste" }, { code: "TG", name: "Togo" }, { code: "TO", name: "Tonga" },
+  { code: "TT", name: "Trinidad and Tobago" }, { code: "TN", name: "Tunisia" }, { code: "TR", name: "Turkey" },
+  { code: "TM", name: "Turkmenistan" }, { code: "TV", name: "Tuvalu" }, { code: "UG", name: "Uganda" },
+  { code: "UA", name: "Ukraine" }, { code: "AE", name: "United Arab Emirates" }, { code: "GB", name: "United Kingdom" },
+  { code: "US", name: "United States" }, { code: "UY", name: "Uruguay" }, { code: "UZ", name: "Uzbekistan" },
+  { code: "VU", name: "Vanuatu" }, { code: "VA", name: "Vatican City" }, { code: "VE", name: "Venezuela" },
+  { code: "VN", name: "Vietnam" }, { code: "YE", name: "Yemen" }, { code: "ZM", name: "Zambia" },
+  { code: "ZW", name: "Zimbabwe" }
+];
+
 function isTrustedBot(request, ip) {
   const ua = request.headers.get("user-agent") || "";
   const claimsToBeBot = TRUSTED_BOTS.some(bot => ua.includes(bot));
@@ -178,6 +248,24 @@ async function setWhitelist(env, ip, enabled) {
   } else await kvDelete(env, `allow:${ip}`);
 }
 
+// ✅ [NEW] Country blocking helpers
+async function isCountryBlocked(env, countryCode) {
+  if (!countryCode || countryCode === "XX") return false;
+  return (await kvGet(env, `blockcountry:${countryCode.toUpperCase()}`)) === "1";
+}
+async function blockCountry(env, countryCode) {
+  const cc = countryCode.toUpperCase();
+  if (!ALL_COUNTRIES.some(c => c.code === cc)) throw new Error("Invalid country code");
+  await kvPut(env, `blockcountry:${cc}`, "1");
+}
+async function unblockCountry(env, countryCode) {
+  const cc = countryCode.toUpperCase();
+  await kvDelete(env, `blockcountry:${cc}`);
+}
+async function listBlockedCountries(env) {
+  return (await listKeys(env, "blockcountry:", 300)).map(k => k.name.slice("blockcountry:".length));
+}
+
 // ✅ [UPDATED] rate limit با D1 (شمارش اتمیک)
 async function countRate(env, ip) {
   if (GOOGLEBOT_IP_PREFIXES.some(prefix => ip.startsWith(prefix))) {
@@ -273,6 +361,7 @@ async function buildStats(env) {
   const events = await getEvents(env);
   const blockedIPs = await listIPs(env, "block:");
   const whitelistedIPs = await listIPs(env, "allow:");
+  const blockedCountries = await listBlockedCountries(env);
   const countryCounts = {};
   const devices = { mobile: 0, desktop: 0, tablet: 0, bot: 0 };
   const perIP = new Map();
@@ -318,7 +407,8 @@ async function buildStats(env) {
     rules, lockdown, honeypot: events.filter(event => event.honeypot).length,
     loginHistory, notifications,
     rateLimit: { requests: RATE_LIMIT, windowSeconds: 60, banHours: 24 },
-    vpnDetection: "unavailable_without_ip_intelligence"
+    vpnDetection: "unavailable_without_ip_intelligence",
+    blockedCountries
   };
 }
 
@@ -370,6 +460,12 @@ button{border:1px solid transparent;border-radius:11px;padding:10px 14px;margin:
 .section{scroll-margin-top:90px}.note{border-left:3px solid #d59d48;background:#392f1c55;padding:10px 12px;border-radius:8px;color:#e8c98f;font-size:11px;line-height:1.9}
 .stealth-square{aspect-ratio:1;border-radius:18px;background:linear-gradient(145deg,#1a2b42,#0e1a2b);border:2px solid #314966;display:grid;place-items:center;cursor:pointer;transition:.15s;user-select:none;font-size:28px;color:#5ca9ff}
 .stealth-square:hover{border-color:#5ca9ff}
+.country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:400px;overflow:auto;padding:4px}
+.country-card{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;border:1px solid #263b55;background:#0e1a2b;border-radius:10px;font-size:12px}
+.country-card.blocked{border-color:#a4475a;background:#2a1118}
+.country-card .cc{font-family:monospace;font-size:10px;color:#91a8c4;background:#172740;padding:2px 6px;border-radius:6px}
+.country-card .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.country-card button{padding:4px 8px;font-size:10px;margin:0}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:650px){header{height:66px;padding:0 15px}main{padding:15px 12px 35px}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.metric{min-height:95px;padding:13px}.num{font-size:24px}.topline{align-items:flex-start;flex-direction:column}}
 </style></head>
 <body>
@@ -389,7 +485,7 @@ button{border:1px solid transparent;border-radius:11px;padding:10px 14px;margin:
 </section>
 <section id="app" class="hidden">
 <div class="topline"><div><h2>Security Overview</h2><div class="muted">Service status and recent events at a glance</div></div><div class="row" style="flex:0 1 330px"><button class="ghost" id="refresh">↻ Refresh</button><button id="liveToggle">⏸ Pause Live</button></div></div>
-<nav class="tabs"><button class="active" data-go="overview">Overview</button><button data-go="traffic">Traffic & Events</button><button data-go="ip">IP Management</button><button data-go="rules">Firewall Rules</button><button data-go="admin">Admin Settings</button></nav>
+<nav class="tabs"><button class="active" data-go="overview">Overview</button><button data-go="traffic">Traffic & Events</button><button data-go="ip">IP Management</button><button data-go="countries">Countries</button><button data-go="rules">Firewall Rules</button><button data-go="admin">Admin Settings</button></nav>
 <div class="grid section" id="overview">
 <div class="metric"><span>Requests (7 days)</span><div class="num" id="requests">—</div></div><div class="metric"><span>Visitor Countries</span><div class="num" id="countries">—</div></div><div class="metric"><span>Suspicious Events</span><div class="num" id="suspicious">—</div></div><div class="metric"><span>Blocked IPs</span><div class="num" id="blocked">—</div></div><div class="metric"><span>Security Score</span><div class="num" id="score">—/100</div><div class="bar"><i id="scorebar" style="width:0%"></i></div></div><div class="metric"><span>Worker / KV Health</span><div class="num" id="health" style="font-size:17px">—</div></div>
 </div>
@@ -403,6 +499,23 @@ button{border:1px solid transparent;border-radius:11px;padding:10px 14px;margin:
 <div class="panel"><h3>⌨️ Event Terminal</h3><div class="terminal" id="terminal"></div></div>
 </div>
 <div class="panel section" id="ip"><h3>🧭 IP & Network Reputation Management</h3><div class="row"><input id="ipInput" placeholder="IPv4 or IPv6 address" dir="ltr"><button id="blockBtn" class="red">Block</button><button id="unblockBtn" class="green">Unblock</button><button id="allowBtn">Whitelist</button></div><div class="note" style="margin:8px 0">The real visitor IP is read from the trusted CF-Connecting-IP header at the Cloudflare edge; spoofed X-Forwarded-For headers are not used. Accurate VPN detection requires an IP intelligence service and a trusted database; a Cloudflare Worker alone cannot report VPN status.</div><div id="analytics" class="muted"></div><div class="tablewrap"><table><thead><tr><th>IP</th><th>Country</th><th>Risk</th><th>Status</th></tr></thead><tbody id="ipRows"></tbody></table></div><h3 style="margin-top:20px">Whitelisted IPs</h3><div id="allowRows" class="muted"></div></div>
+<!-- ✅ [NEW] Country Management Section -->
+<div class="panel section" id="countries">
+  <h3>🌍 Country Access Control <small>Block or allow entire countries</small></h3>
+  <p class="muted" style="margin-bottom:12px">
+    IPs from blocked countries receive <b>403 Region Not Available</b>. Trusted bots (Googlebot, Bingbot, etc.) are always allowed, even if their country is blocked.
+  </p>
+  <div class="row" style="margin-bottom:10px">
+    <input id="countrySearch" placeholder="Search country name or code...">
+    <select id="countryFilter">
+      <option value="all">All countries</option>
+      <option value="blocked">Blocked only</option>
+      <option value="allowed">Allowed only</option>
+    </select>
+  </div>
+  <div id="blockedCountriesList" class="list" style="margin-bottom:12px"></div>
+  <div id="countriesGrid" class="country-grid"></div>
+</div>
 <div class="panel section" id="rules"><h3>🔥 Firewall Rules</h3><div class="row"><input id="rulePath" placeholder="Path like /private"><select id="ruleAction"><option value="block">Block</option><option value="monitor">Monitor Only</option></select><button id="addRule">Add Rule</button></div><div id="rulesList" class="list"></div></div>
 <div class="panel dangerbox"><h3>🚨 Emergency Site Lockdown</h3><p class="muted">In Lockdown mode, public requests receive a 503 response; admin APIs remain available.</p><div class="row"><button class="red" id="lockBtn">Enable Lockdown</button><button class="green" id="unlockBtn">Disable Lockdown</button><b id="lockState"></b></div></div>
 <div class="two section" id="admin">
@@ -413,6 +526,7 @@ button{border:1px solid transparent;border-radius:11px;padding:10px 14px;margin:
 </section></main><div id="toast"></div>
 <script>
 let auth="",cache={},live=true,timer=null;
+const ALL_COUNTRIES = ${JSON.stringify(ALL_COUNTRIES)};
 const $=id=>document.getElementById(id);
 function toast(message){$("toast").textContent=message;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
 function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -426,18 +540,75 @@ function stealthLock(){stealthLocked=true;$("stealthMsg").textContent="⏳ Wrong
 function stealthHandleClick(square){if(stealthLocked)return;const current=STEALTH_PATTERN[stealthStep];if(!current)return;if(current.square!==square){stealthLock();return}stealthClickCount++;const sqEl=document.querySelector('.stealth-square[data-square="'+square+'"]');if(sqEl){sqEl.style.background="linear-gradient(145deg,#287ec0,#205b94)";sqEl.style.borderColor="#5ca9ff";setTimeout(()=>{sqEl.style.background="linear-gradient(145deg,#1a2b42,#0e1a2b)";sqEl.style.borderColor="#314966"},180)}if(stealthClickCount>=current.clicks){stealthStep++;stealthClickCount=0;if(stealthStep>=STEALTH_PATTERN.length){$("stealth").classList.add("hidden");$("app").classList.remove("hidden");$("connection").textContent="● Connected";$("connection").className="pill ok";refresh()}}}
 document.querySelectorAll(".stealth-square").forEach(sq=>{sq.addEventListener("click",()=>stealthHandleClick(sq.dataset.square))});
 function drawMap(codes){const c=$("world"),w=c.clientWidth||600,h=180,d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;const x=c.getContext("2d");x.scale(d,d);x.clearRect(0,0,w,h);x.strokeStyle="#24435f";for(let i=0;i<6;i++){x.beginPath();x.moveTo(0,20+i*28);x.lineTo(w,20+i*28);x.stroke()}const p={US:[.22,.42],CA:[.2,.25],BR:[.32,.72],GB:[.49,.3],DE:[.53,.32],FR:[.5,.38],IR:[.62,.45],TR:[.59,.4],RU:[.7,.22],IN:[.72,.55],CN:[.8,.4],JP:[.9,.42],AU:[.85,.82]};codes.forEach((v,i)=>{const a=p[v]||[.1+((i*37)%80)/100,.2+((i*23)%60)/100];x.beginPath();x.arc(a[0]*w,a[1]*h,5,0,Math.PI*2);x.fillStyle="#ff647c";x.fill()})}
-function render(d){const events=d.events||[],blocked=new Set(d.blockedIPs||[]),allowed=new Set(d.whitelistedIPs||[]);$("requests").textContent=d.requests??0;$("countries").textContent=d.countries??0;$("suspicious").textContent=d.suspicious??0;$("blocked").textContent=d.blocked??0;$("score").textContent=(d.securityScore??100)+"/100";$("scorebar").style.width=(d.securityScore??100)+"%";$("health").textContent=d.health?.kv&&d.health?.assets&&d.health?.d1?"Healthy (KV+D1)":(d.health?.kv&&d.health?.assets?"Healthy (KV)":"Check bindings");$("lockState").textContent=d.lockdown?"🔒 Active":"🔓 Inactive";drawMap(d.countryCodes||[]);$("countryStats").textContent=(d.countryBreakdown||[]).map(r=>r.country+": "+r.count).join(" • ");$("aiSummary").textContent=d.aiSummary||"Analysis ready";$("notifications").innerHTML=(d.notifications||[]).map(n=>"<div class='item'>"+esc(n)+"</div>").join("")||"<div class='item ok'>No active alerts</div>";
-$("rulesList").innerHTML=(d.rules||[]).map(r=>"<div class='item'><span>"+esc(r.path)+" · "+esc(r.action)+"</span><button class='red' data-remove-rule='"+esc(r.id)+"'>Remove</button></div>").join("")||"<div class='muted'>No rules configured.</div>";
-$("timeline").innerHTML=events.filter(r=>r.suspicious||String(r.status).includes("BLOCK")).slice(0,12).map(r=>"<div class='item'><span>"+esc(r.status)+" · "+esc(r.ip)+"</span><small>"+new Date(r.time).toLocaleString()+"</small></div>").join("")||"<div class='muted'>No threat events recorded.</div>";$("honeypotCount").textContent="Honeypot events: "+(d.honeypot||0);
-$("terminal").innerHTML=events.slice(0,30).map(r=>"<div>["+new Date(r.time).toISOString()+"] "+esc(r.status)+" "+esc(r.ip)+" "+esc(r.method)+" "+esc(r.path)+"</div>").join("");
-$("analytics").textContent="Countries: "+d.countries+" | Devices: "+JSON.stringify(d.devices||{})+" | Observed IPs: "+(d.sessions||0)+" | VPN detection: requires IP intelligence service";
-const ipMap=new Map();events.forEach(r=>{if(r.ip&&!ipMap.has(r.ip))ipMap.set(r.ip,r)});[...blocked,...allowed].forEach(ip=>{if(!ipMap.has(ip))ipMap.set(ip,{ip,country:"—"})});
-$("ipRows").innerHTML=[...ipMap].map(([ip,r])=>"<tr><td dir='ltr'>"+esc(ip)+"</td><td>"+esc(r.country)+"</td><td>"+(d.ipRisk?.[ip]??0)+"</td><td>"+(blocked.has(ip)?"<span class='bad'>Blocked</span>":allowed.has(ip)?"<span class='ok'>Whitelisted</span>":"Normal")+"</td></tr>").join("");
-const q=$("search").value.toLowerCase();$("eventRows").innerHTML=events.filter(r=>[r.ip,r.country,r.path,r.status].join(" ").toLowerCase().includes(q)).map(r=>"<tr><td dir='ltr'>"+esc(r.ip)+"</td><td>"+esc(r.country)+"</td><td dir='ltr'>"+esc(r.path)+"</td><td>"+esc(r.status)+"</td><td>"+new Date(r.time).toLocaleString()+"</td></tr>").join("");
-$("allowRows").textContent=(d.whitelistedIPs||[]).join(" • ")||"List is empty";$("adminHistory").textContent=(d.loginHistory||[]).map(r=>new Date(r.time).toLocaleString()+" · "+r.ip+" · "+r.status).join(" | ")||"No admin logins recorded"}
+function renderCountries(blockedCountries){
+  const blockedSet = new Set(blockedCountries||[]);
+  const q = ($("countrySearch")?.value||"").toLowerCase();
+  const filter = $("countryFilter")?.value || "all";
+
+  // Blocked list (top)
+  const blockedArr = [...blockedSet];
+  $("blockedCountriesList").innerHTML = blockedArr.length
+    ? blockedArr.map(cc=>{
+        const c = ALL_COUNTRIES.find(x=>x.code===cc) || {code:cc, name:cc};
+        return "<div class='item'><span><b>"+esc(c.name)+"</b> <span class='cc'>"+esc(c.code)+"</span></span><button class='green' onclick=\\"toggleCountry('"+esc(cc)+"', false)\\">Unblock</button></div>";
+      }).join("")
+    : "<div class='muted'>No countries blocked yet.</div>";
+
+  // Grid
+  let list = ALL_COUNTRIES.filter(c=>{
+    if(q && !(c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))) return false;
+    if(filter==="blocked") return blockedSet.has(c.code);
+    if(filter==="allowed") return !blockedSet.has(c.code);
+    return true;
+  });
+
+  $("countriesGrid").innerHTML = list.map(c=>{
+    const isB = blockedSet.has(c.code);
+    return "<div class='country-card "+(isB?"blocked":"")+"'><span class='cc'>"+esc(c.code)+"</span><span class='nm'>"+esc(c.name)+"</span><button class='"+(isB?"green":"red")+"' onclick=\\"toggleCountry('"+esc(c.code)+"', "+(isB?"false":"true")+")\\">"+(isB?"Allow":"Block")+"</button></div>";
+  }).join("");
+}
+
+window.toggleCountry = async function(code, block){
+  try {
+    const r = await post("/api/security/country", { code, blocked: block });
+    if(!r.ok){ const t = await r.text(); throw new Error(t); }
+    toast(block ? "Country blocked: "+code : "Country allowed: "+code);
+    refresh();
+  } catch(e){ toast("❌ "+e.message); }
+};
+
+function render(d){
+  const events=d.events||[],blocked=new Set(d.blockedIPs||[]),allowed=new Set(d.whitelistedIPs||[]);
+  const blockedCountries=d.blockedCountries||[];
+  $("requests").textContent=d.requests??0;
+  $("countries").textContent=d.countries??0;
+  $("suspicious").textContent=d.suspicious??0;
+  $("blocked").textContent=d.blocked??0;
+  $("score").textContent=(d.securityScore??100)+"/100";
+  $("scorebar").style.width=(d.securityScore??100)+"%";
+  $("health").textContent=d.health?.kv&&d.health?.assets&&d.health?.d1?"Healthy (KV+D1)":(d.health?.kv&&d.health?.assets?"Healthy (KV)":"Check bindings");
+  $("lockState").textContent=d.lockdown?"🔒 Active":"🔓 Inactive";
+  drawMap(d.countryCodes||[]);
+  $("countryStats").textContent=(d.countryBreakdown||[]).map(r=>r.country+": "+r.count).join(" • ");
+  $("aiSummary").textContent=d.aiSummary||"Analysis ready";
+  $("notifications").innerHTML=(d.notifications||[]).map(n=>"<div class='item'>"+esc(n)+"</div>").join("")||"<div class='item ok'>No active alerts</div>";
+  renderCountries(blockedCountries);
+  $("rulesList").innerHTML=(d.rules||[]).map(r=>"<div class='item'><span>"+esc(r.path)+" · "+esc(r.action)+"</span><button class='red' data-remove-rule='"+esc(r.id)+"'>Remove</button></div>").join("")||"<div class='muted'>No rules configured.</div>";
+  $("timeline").innerHTML=events.filter(r=>r.suspicious||String(r.status).includes("BLOCK")).slice(0,12).map(r=>"<div class='item'><span>"+esc(r.status)+" · "+esc(r.ip)+"</span><small>"+new Date(r.time).toLocaleString()+"</small></div>").join("")||"<div class='muted'>No threat events recorded.</div>";
+  $("honeypotCount").textContent="Honeypot events: "+(d.honeypot||0);
+  $("terminal").innerHTML=events.slice(0,30).map(r=>"<div>["+new Date(r.time).toISOString()+"] "+esc(r.status)+" "+esc(r.ip)+" "+esc(r.method)+" "+esc(r.path)+"</div>").join("");
+  $("analytics").textContent="Countries: "+d.countries+" | Devices: "+JSON.stringify(d.devices||{})+" | Observed IPs: "+(d.sessions||0)+" | VPN detection: requires IP intelligence service";
+  const ipMap=new Map();events.forEach(r=>{if(r.ip&&!ipMap.has(r.ip))ipMap.set(r.ip,r)});[...blocked,...allowed].forEach(ip=>{if(!ipMap.has(ip))ipMap.set(ip,{ip,country:"—"})});
+  $("ipRows").innerHTML=[...ipMap].map(([ip,r])=>"<tr><td dir='ltr'>"+esc(ip)+"</td><td>"+esc(r.country)+"</td><td>"+(d.ipRisk?.[ip]??0)+"</td><td>"+(blocked.has(ip)?"<span class='bad'>Blocked</span>":allowed.has(ip)?"<span class='ok'>Whitelisted</span>":"Normal")+"</td></tr>").join("");
+  const q=$("search").value.toLowerCase();
+  $("eventRows").innerHTML=events.filter(r=>[r.ip,r.country,r.path,r.status].join(" ").toLowerCase().includes(q)).map(r=>"<tr><td dir='ltr'>"+esc(r.ip)+"</td><td>"+esc(r.country)+"</td><td dir='ltr'>"+esc(r.path)+"</td><td>"+esc(r.status)+"</td><td>"+new Date(r.time).toLocaleString()+"</td></tr>").join("");
+  $("allowRows").textContent=(d.whitelistedIPs||[]).join(" • ")||"List is empty";
+  $("adminHistory").textContent=(d.loginHistory||[]).map(r=>new Date(r.time).toLocaleString()+" · "+r.ip+" · "+r.status).join(" | ")||"No admin logins recorded";
+}
 async function refresh(){try{const r=await api("/api/security/stats");if(!r.ok)throw Error("Failed to fetch data");cache=await r.json();render(cache);$("connection").textContent="● Connected"}catch(e){toast(e.message);$("connection").textContent="Connection failed"}}
 function schedule(){clearInterval(timer);timer=setInterval(()=>{if(live)refresh()},30000)}schedule();
-$("refresh").onclick=refresh;$("liveToggle").onclick=()=>{live=!live;$("liveToggle").textContent=live?"⏸ Pause Live":"▶ Resume Live"};
+$("refresh").onclick=refresh;
+$("liveToggle").onclick=()=>{live=!live;$("liveToggle").textContent=live?"⏸ Pause Live":"▶ Resume Live"};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-go]").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.go).scrollIntoView({behavior:"smooth",block:"start"})});
 $("blockBtn").onclick=async()=>{const r=await post("/api/security/block",{ip:$("ipInput").value.trim()});toast(r.ok?"IP blocked":"Failed to block");refresh()};
 $("unblockBtn").onclick=async()=>{const r=await post("/api/security/unblock",{ip:$("ipInput").value.trim()});toast(r.ok?"IP unblocked":"Failed to unblock");refresh()};
@@ -451,6 +622,8 @@ $("deleteHistory").onclick=async()=>{if(confirm("Delete all stored events?")){co
 $("changeToken").onclick=async()=>{const a=$("newToken").value,b=$("confirmToken").value;if(a.length<12){toast("Token must be at least 12 characters");return}if(a!==b){toast("Token confirmation does not match");return}const r=await post("/api/security/token",{token:a});if(r.ok){auth=a;$("newToken").value="";$("confirmToken").value="";toast("Login token changed successfully")}else toast("Failed to change token")};
 $("export").onclick=()=>{const rows=[["IP","Country","Path","Status","Time"],...(cache.events||[]).map(r=>[r.ip,r.country,r.path,r.status,r.time])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\n");const u=URL.createObjectURL(new Blob(["\\ufeff"+csv],{type:"text/csv"}));const a=document.createElement("a");a.href=u;a.download="sepehrsky-report.csv";a.click();URL.revokeObjectURL(u)};
 window.onresize=()=>drawMap(cache.countryCodes||[]);
+$("countrySearch")?.addEventListener("input", ()=>renderCountries(cache.blockedCountries||[]));
+$("countryFilter")?.addEventListener("change", ()=>renderCountries(cache.blockedCountries||[]));
 </script></body></html>`;
 }
 
@@ -480,6 +653,16 @@ async function handleSecurityAPI(request, env, url, ip, country, path) {
       const body = await bodyJSON(request);
       if (typeof body.enabled !== "boolean") return json({ error: "Invalid enabled" }, 400);
       await setWhitelist(env, body.ip, body.enabled); return json({ success: true, ip: body.ip, enabled: body.enabled });
+    }
+    // ✅ [NEW] Country block/unblock API
+    if (url.pathname === "/api/security/country" && request.method === "POST") {
+      const body = await bodyJSON(request);
+      if (typeof body.code !== "string" || body.code.length !== 2 || typeof body.blocked !== "boolean") {
+        return json({ error: "Invalid country payload" }, 400);
+      }
+      if (body.blocked) await blockCountry(env, body.code);
+      else await unblockCountry(env, body.code);
+      return json({ success: true, code: body.code.toUpperCase(), blocked: body.blocked });
     }
     if (url.pathname === "/api/security/history" && request.method === "DELETE") {
       let deleted = 0, cursor;
@@ -529,7 +712,6 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    // ✅ OTA endpoint (public, no auth)
     if (path === "/api/ota/latest" && request.method === "GET") {
       return handleOtaLatest(request, env);
     }
@@ -547,6 +729,11 @@ export default {
       if (await isBlocked(env, ip)) {
         await saveEvent(env, { ip, country, path, method: request.method, status: "BLOCKED_IP" });
         return new Response("Access denied.", { status: 403 });
+      }
+      // ✅ [NEW] Country block check (after block IP, before rate limit)
+      if (await isCountryBlocked(env, country)) {
+        await saveEvent(env, { ip, country, path, method: request.method, status: "COUNTRY_BLOCKED", suspicious: true });
+        return new Response("Region not available.", { status: 403, headers: { "cache-control": "no-store" } });
       }
       const whitelisted = await isWhitelisted(env, ip);
       if (!whitelisted) {
