@@ -322,6 +322,27 @@ async function buildStats(env) {
   };
 }
 
+// ✅ OTA API
+async function handleOtaLatest(request, env) {
+  try {
+    if (!env.OTA_DB) {
+      return json({ error: "OTA database not configured" }, 503);
+    }
+    const row = await env.OTA_DB.prepare(
+      `SELECT version, download_url, sha256, size_bytes, notes, published_at
+       FROM ota_releases
+       WHERE is_active = 1
+       ORDER BY published_at DESC
+       LIMIT 1`
+    ).first();
+    if (!row) return json({ update: null });
+    return json({ update: row });
+  } catch (e) {
+    console.error("OTA error:", e);
+    return json({ error: "OTA unavailable" }, 500);
+  }
+}
+
 function dashboardHTML() {
 return `<!doctype html>
 <html lang="en" dir="ltr">
@@ -506,6 +527,11 @@ export default {
         return new Response("ASSETS binding is not configured.", { status: 503 });
       }
       return env.ASSETS.fetch(request);
+    }
+
+    // ✅ OTA endpoint (public, no auth)
+    if (path === "/api/ota/latest" && request.method === "GET") {
+      return handleOtaLatest(request, env);
     }
 
     if (path === "/security" && request.method === "GET") {
