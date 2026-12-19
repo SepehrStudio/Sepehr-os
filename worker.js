@@ -170,7 +170,7 @@ function constantTimeEqual(a, b) {
 }
 
 // ✅ [NEW] Rubika notification
-const RUBIKA_BOT_TOKEN = "Sepehr_rob_token";
+const RUBIKA_BOT_TOKEN = "DCHGEI0AGQNAGUFCDAADASEZFIVIHBTBAZAHNHHGTXQHTIKFAGNDZJMYCHBNRMXL";
 
 async function sendRubika(env, message) {
   if (!RUBIKA_BOT_TOKEN) return false;
