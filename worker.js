@@ -179,7 +179,7 @@ async function sendRubika(env, message) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        chat_id: env.RUBIKA_CHAT_ID || "me",
+        chat_id: env.RUBIKA_CHAT_ID || "b0IGuhX0B2DR00d0e00b1da84535405f",
         text: message
       })
     });
