@@ -32,7 +32,6 @@ const GOOGLEBOT_IP_PREFIXES = [
   "64.233.", "72.14.192.", "72.14.193.", "72.14.194.", "72.14.195."
 ];
 
-// ✅ [NEW] لیست کامل کشورهای جهان برای بلاک/آنبلاک
 const ALL_COUNTRIES = [
   { code: "AF", name: "Afghanistan" }, { code: "AL", name: "Albania" }, { code: "DZ", name: "Algeria" },
   { code: "AD", name: "Andorra" }, { code: "AO", name: "Angola" }, { code: "AG", name: "Antigua and Barbuda" },
@@ -169,13 +168,43 @@ function constantTimeEqual(a, b) {
   }
   return diff === 0;
 }
-async function adminOK(request, env) {
+
+// ✅ [NEW] Rubika notification
+const RUBIKA_BOT_TOKEN = "Sepehr_rob_token";
+
+async function sendRubika(env, message) {
+  if (!RUBIKA_BOT_TOKEN) return false;
+  try {
+    const res = await fetch(`https://botapi.rubika.ir/v3/${RUBIKA_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: env.RUBIKA_CHAT_ID || "me",
+        text: message
+      })
+    });
+    return res.ok;
+  } catch (e) {
+    console.error("Rubika error:", e);
+    return false;
+  }
+}
+
+async function adminOK(request, env, ip, country) {
   const header = request.headers.get("Authorization") || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   const stored = env.SECURITY_KV ? await env.SECURITY_KV.get("config:admin_token") : null;
   const expected = stored || env.ADMIN_TOKEN || "Sepehr.9094.m";
-  return Boolean(expected && constantTimeEqual(token, expected));
+  const ok = Boolean(expected && constantTimeEqual(token, expected));
+
+  // ✅ [NEW] notify on failed login
+  if (!ok && ip && ip !== "unknown") {
+    await sendRubika(env, `🔐 <b>تلاش ناموفق ورود</b>\n\nIP: <code>${ip}</code>\nCountry: ${country || "XX"}\nTime: ${new Date().toISOString()}`);
+  }
+
+  return ok;
 }
+
 async function bodyJSON(request) {
   const length = Number(request.headers.get("content-length") || 0);
   if (length > MAX_BODY_BYTES) throw new Error("BODY_TOO_LARGE");
@@ -248,7 +277,6 @@ async function setWhitelist(env, ip, enabled) {
   } else await kvDelete(env, `allow:${ip}`);
 }
 
-// ✅ [NEW] Country blocking helpers
 async function isCountryBlocked(env, countryCode) {
   if (!countryCode || countryCode === "XX") return false;
   return (await kvGet(env, `blockcountry:${countryCode.toUpperCase()}`)) === "1";
@@ -266,7 +294,6 @@ async function listBlockedCountries(env) {
   return (await listKeys(env, "blockcountry:", 300)).map(k => k.name.slice("blockcountry:".length));
 }
 
-// ✅ [UPDATED] rate limit با D1 (شمارش اتمیک)
 async function countRate(env, ip) {
   if (GOOGLEBOT_IP_PREFIXES.some(prefix => ip.startsWith(prefix))) {
     return 1;
@@ -309,6 +336,7 @@ async function countRate(env, ip) {
   await kvPut(env, key, String(count), { expirationTtl: 120 });
   return count;
 }
+
 async function suspiciousEvent(env, event) {
   await saveEvent(env, { ...event, suspicious: true });
   if (!env.SECURITY_KV || !event.ip || event.ip === "unknown") return;
@@ -323,6 +351,8 @@ async function suspiciousEvent(env, event) {
   if (state.count >= AUTO_BLOCK_THRESHOLD) {
     await blockIP(env, event.ip, AUTO_BLOCK_TTL_SECONDS);
     await saveEvent(env, { ...event, time: now, status: "AUTO_BLOCKED", suspicious: true });
+    // ✅ [NEW] notify auto-block
+    await sendRubika(env, `🚫 <b>Auto-Block</b>\n\nIP: <code>${event.ip}</code>\nCountry: ${event.country || "XX"}\nPath: <code>${event.path || "/"}</code>\nStatus: AUTO_BLOCKED\nTime: ${new Date(now).toISOString()}`);
   }
 }
 function calculateRisk(events) {
@@ -412,7 +442,6 @@ async function buildStats(env) {
   };
 }
 
-// ✅ OTA API
 async function handleOtaLatest(request, env) {
   try {
     if (!env.OTA_DB) {
@@ -499,7 +528,6 @@ button{border:1px solid transparent;border-radius:11px;padding:10px 14px;margin:
 <div class="panel"><h3>⌨️ Event Terminal</h3><div class="terminal" id="terminal"></div></div>
 </div>
 <div class="panel section" id="ip"><h3>🧭 IP & Network Reputation Management</h3><div class="row"><input id="ipInput" placeholder="IPv4 or IPv6 address" dir="ltr"><button id="blockBtn" class="red">Block</button><button id="unblockBtn" class="green">Unblock</button><button id="allowBtn">Whitelist</button></div><div class="note" style="margin:8px 0">The real visitor IP is read from the trusted CF-Connecting-IP header at the Cloudflare edge; spoofed X-Forwarded-For headers are not used. Accurate VPN detection requires an IP intelligence service and a trusted database; a Cloudflare Worker alone cannot report VPN status.</div><div id="analytics" class="muted"></div><div class="tablewrap"><table><thead><tr><th>IP</th><th>Country</th><th>Risk</th><th>Status</th></tr></thead><tbody id="ipRows"></tbody></table></div><h3 style="margin-top:20px">Whitelisted IPs</h3><div id="allowRows" class="muted"></div></div>
-<!-- ✅ [NEW] Country Management Section -->
 <div class="panel section" id="countries">
   <h3>🌍 Country Access Control <small>Block or allow entire countries</small></h3>
   <p class="muted" style="margin-bottom:12px">
@@ -545,7 +573,6 @@ function renderCountries(blockedCountries){
   const q = ($("countrySearch")?.value||"").toLowerCase();
   const filter = $("countryFilter")?.value || "all";
 
-  // Blocked list (top)
   const blockedArr = [...blockedSet];
   $("blockedCountriesList").innerHTML = blockedArr.length
     ? blockedArr.map(cc=>{
@@ -554,7 +581,6 @@ function renderCountries(blockedCountries){
       }).join("")
     : "<div class='muted'>No countries blocked yet.</div>";
 
-  // Grid
   let list = ALL_COUNTRIES.filter(c=>{
     if(q && !(c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))) return false;
     if(filter==="blocked") return blockedSet.has(c.code);
@@ -629,7 +655,7 @@ $("countryFilter")?.addEventListener("change", ()=>renderCountries(cache.blocked
 
 async function handleSecurityAPI(request, env, url, ip, country, path) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "allow": "GET, POST, DELETE, OPTIONS" } });
-  if (!await adminOK(request, env)) return json({ error: "Unauthorized" }, 401);
+  if (!await adminOK(request, env, ip, country)) return json({ error: "Unauthorized" }, 401);
   try {
     if (url.pathname === "/api/security/stats" && request.method === "GET") {
       await recordAdminLogin(env, request, ip, country);
@@ -641,20 +667,30 @@ async function handleSecurityAPI(request, env, url, ip, country, path) {
         return json({ error: "Token must be 12-256 characters." }, 400);
       await kvPut(env, "config:admin_token", body.token);
       await saveEvent(env, { ip, country, path, method: request.method, status: "ADMIN_TOKEN_CHANGED" });
+      // ✅ [NEW] notify token change
+      await sendRubika(env, `🔑 <b>تغییر توکن ادمین</b>\n\nBy IP: <code>${ip}</code>\nCountry: ${country || "XX"}\nTime: ${new Date().toISOString()}`);
       return json({ success: true });
     }
     if (url.pathname === "/api/security/block" && request.method === "POST") {
-      const body = await bodyJSON(request); await blockIP(env, body.ip); return json({ success: true, blocked: body.ip });
+      const body = await bodyJSON(request); await blockIP(env, body.ip);
+      // ✅ [NEW] notify manual block
+      await sendRubika(env, `🚫 <b>بلاک دستی IP</b>\n\nIP: <code>${body.ip}</code>\nBy: <code>${ip}</code>\nTime: ${new Date().toISOString()}`);
+      return json({ success: true, blocked: body.ip });
     }
     if (url.pathname === "/api/security/unblock" && request.method === "POST") {
-      const body = await bodyJSON(request); await unblockIP(env, body.ip); return json({ success: true, unblocked: body.ip });
+      const body = await bodyJSON(request); await unblockIP(env, body.ip);
+      // ✅ [NEW] notify manual unblock
+      await sendRubika(env, `✅ <b>آنبلاک IP</b>\n\nIP: <code>${body.ip}</code>\nBy: <code>${ip}</code>\nTime: ${new Date().toISOString()}`);
+      return json({ success: true, unblocked: body.ip });
     }
     if (url.pathname === "/api/security/whitelist" && request.method === "POST") {
       const body = await bodyJSON(request);
       if (typeof body.enabled !== "boolean") return json({ error: "Invalid enabled" }, 400);
-      await setWhitelist(env, body.ip, body.enabled); return json({ success: true, ip: body.ip, enabled: body.enabled });
+      await setWhitelist(env, body.ip, body.enabled);
+      // ✅ [NEW] notify whitelist
+      await sendRubika(env, `${body.enabled ? "✅" : "❌"} <b>${body.enabled ? "افزودن به Whitelist" : "حذف از Whitelist"}</b>\n\nIP: <code>${body.ip}</code>\nBy: <code>${ip}</code>\nTime: ${new Date().toISOString()}`);
+      return json({ success: true, ip: body.ip, enabled: body.enabled });
     }
-    // ✅ [NEW] Country block/unblock API
     if (url.pathname === "/api/security/country" && request.method === "POST") {
       const body = await bodyJSON(request);
       if (typeof body.code !== "string" || body.code.length !== 2 || typeof body.blocked !== "boolean") {
@@ -662,6 +698,8 @@ async function handleSecurityAPI(request, env, url, ip, country, path) {
       }
       if (body.blocked) await blockCountry(env, body.code);
       else await unblockCountry(env, body.code);
+      // ✅ [NEW] notify country block
+      await sendRubika(env, `${body.blocked ? "🌍🚫" : "🌍✅"} <b>Country ${body.blocked ? "Blocked" : "Unblocked"}</b>\n\nCode: <code>${body.code.toUpperCase()}</code>\nBy: <code>${ip}</code>\nTime: ${new Date().toISOString()}`);
       return json({ success: true, code: body.code.toUpperCase(), blocked: body.blocked });
     }
     if (url.pathname === "/api/security/history" && request.method === "DELETE") {
@@ -671,6 +709,8 @@ async function handleSecurityAPI(request, env, url, ip, country, path) {
         await Promise.all(page.keys.map(key => env.SECURITY_KV.delete(key.name)));
         deleted += page.keys.length; cursor = page.list_complete ? undefined : page.cursor;
       } while (cursor);
+      // ✅ [NEW] notify history clear
+      await sendRubika(env, `🗑️ <b>پاک کردن تاریخچه رویدادها</b>\n\n${deleted} event(s) deleted\nBy: <code>${ip}</code>\nTime: ${new Date().toISOString()}`);
       return json({ success: true, deleted });
     }
     if (url.pathname === "/api/security/rules" && request.method === "POST") {
@@ -680,18 +720,26 @@ async function handleSecurityAPI(request, env, url, ip, country, path) {
       const rules = await readRules(env);
       if (rules.length >= MAX_RULES) return json({ error: "Rule limit reached" }, 400);
       rules.push({ id: crypto.randomUUID(), path: body.path, action: body.action });
-      await kvPut(env, "config:rules", JSON.stringify(rules)); return json({ success: true, rules });
+      await kvPut(env, "config:rules", JSON.stringify(rules));
+      // ✅ [NEW] notify rule added
+      await sendRubika(env, `🔥 <b>قانون فایروال جدید</b>\n\nPath: <code>${body.path}</code>\nAction: ${body.action}\nBy: <code>${ip}</code>\nTime: ${new Date().toISOString()}`);
+      return json({ success: true, rules });
     }
     if (url.pathname === "/api/security/rules" && request.method === "DELETE") {
       const id = url.searchParams.get("id");
       const rules = (await readRules(env)).filter(rule => rule.id !== id);
-      await kvPut(env, "config:rules", JSON.stringify(rules)); return json({ success: true, rules });
+      await kvPut(env, "config:rules", JSON.stringify(rules));
+      // ✅ [NEW] notify rule removed
+      await sendRubika(env, `🔥 <b>حذف قانون فایروال</b>\n\nRule ID: <code>${id}</code>\nBy: <code>${ip}</code>\nTime: ${new Date().toISOString()}`);
+      return json({ success: true, rules });
     }
     if (url.pathname === "/api/security/lockdown" && request.method === "POST") {
       const body = await bodyJSON(request);
       if (typeof body.enabled !== "boolean") return json({ error: "Invalid enabled" }, 400);
       await kvPut(env, "config:lockdown", body.enabled ? "1" : "0");
       await saveEvent(env, { ip, country, path, method: request.method, status: body.enabled ? "LOCKDOWN_ENABLED" : "LOCKDOWN_DISABLED" });
+      // ✅ [NEW] notify lockdown
+      await sendRubika(env, `${body.enabled ? "🚨" : "🔓"} <b>Lockdown ${body.enabled ? "ENABLED" : "DISABLED"}</b>\n\nBy: <code>${ip}</code>\nCountry: ${country || "XX"}\nTime: ${new Date().toISOString()}`);
       return json({ success: true, enabled: body.enabled });
     }
     return json({ error: "Not found" }, 404);
@@ -730,7 +778,6 @@ export default {
         await saveEvent(env, { ip, country, path, method: request.method, status: "BLOCKED_IP" });
         return new Response("Access denied.", { status: 403 });
       }
-      // ✅ [NEW] Country block check (after block IP, before rate limit)
       if (await isCountryBlocked(env, country)) {
         await saveEvent(env, { ip, country, path, method: request.method, status: "COUNTRY_BLOCKED", suspicious: true });
         return new Response("Region not available.", { status: 403, headers: { "cache-control": "no-store" } });
@@ -741,6 +788,8 @@ export default {
         if (count > RATE_LIMIT) {
           if (ip !== "unknown" && env.SECURITY_KV) await blockIP(env, ip, RATE_BAN_TTL_SECONDS);
           await suspiciousEvent(env, { ip, country, path, method: request.method, status: "RATE_LIMITED_24H" });
+          // ✅ [NEW] notify rate limit
+          await sendRubika(env, `⚡ <b>Rate Limit Exceeded</b>\n\nIP: <code>${ip}</code>\nCountry: ${country || "XX"}\nPath: <code>${path}</code>\nBlocked for 24h\nTime: ${new Date().toISOString()}`);
           return new Response("Too many requests. IP blocked for 24 hours.", {
             status: 429, headers: { "retry-after": String(RATE_BAN_TTL_SECONDS) }
           });
