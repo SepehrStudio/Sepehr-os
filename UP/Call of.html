@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call of Duty: Tactical Ops - 100 Stages</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        body {
+            background-color: #080c14;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            max-height: 900px;
+            position: relative;
+            background: radial-gradient(circle at center, #131c2e 0%, #070a12 100%);
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 242, 254, 0.25);
+            border: 2px solid #1e293b;
+        }
+
+        #main-menu {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(7,10,18,0.96), rgba(15,23,42,0.96)), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=500&q=80') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        #main-menu h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: #00f2fe;
+            text-shadow: 0 0 20px rgba(0,242,254,0.6);
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        #main-menu p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .menu-btn {
+            background: linear-gradient(45deg, #00b4db, #0083b0);
+            color: white;
+            border: none;
+            padding: 14px 45px;
+            font-size: 1.2rem;
+            font-family: 'Orbitron', sans-serif;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,180,219,0.4);
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,180,219,0.6);
+        }
+
+        .hud {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+            z-index: 10;
+        }
+
+        .hud span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 25px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .dir-controls {
+            display: flex;
+            gap: 15px;
+            pointer-events: auto;
+        }
+
+        .touch-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(0, 242, 254, 0.4);
+            color: #00f2fe;
+            border-radius: 50%;
+            width: 65px;
+            height: 65px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        #btn-fire {
+            pointer-events: auto;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.5), rgba(185, 28, 28, 0.8));
+            border-color: #ef4444;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 15px rgba(239,68,68,0.5);
+        }
+
+        .overlay-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(8, 12, 20, 0.92);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            z-index: 40;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .overlay-screen h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: #ef4444;
+        }
+
+        .overlay-screen p {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+        }
+
+        #stage-banner {
+            position: absolute;
+            top: 35%;
+            width: 100%;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: #fbbf24;
+            text-shadow: 0 0 20px rgba(251,191,36,0.6);
+            z-index: 25;
+            display: none;
+            pointer-events: none;
+            animation: fadeInOut 2s forwards;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: scale(0.8); }
+            20% { opacity: 1; transform: scale(1); }
+            80% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="main-menu">
+            <h1>CALL OF DUTY: TACTICAL OPS</h1>
+            <p>100 Stages Campaign + Sound Effects</p>
+            <button class="menu-btn" onclick="startGame()">PLAY GAME</button>
+        </div>
+
+        <div id="stage-banner">STAGE 1</div>
+
+        <div class="hud" id="game-hud" style="display: none;">
+            <span id="stage-info">Stage: 1/100</span>
+            <span id="weapon-info">🔫 Normal</span>
+            <span id="score-info">🪙 0</span>
+            <span id="health-info">❤️ 100%</span>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="controls" id="game-controls" style="display: none;">
+            <div class="dir-controls">
+                <div class="touch-btn" id="btn-left">◀</div>
+                <div class="touch-btn" id="btn-right">▶</div>
+            </div>
+            <div class="touch-btn" id="btn-fire">⚡</div>
+        </div>
+
+        <div class="overlay-screen" id="game-over-screen">
+            <h2 id="end-title">MISSION FAILED</h2>
+            <p id="end-stats">Total Score: 0</p>
+            <button class="menu-btn" onclick="restartGame()">TRY AGAIN</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                let now = audioCtx.currentTime;
+
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                if (type === 'shoot') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+                    gainNode.gain.setValueAtTime(0.15, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'hit') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.linearRampToValueAtTime(80, now + 0.08);
+                    gainNode.gain.setValueAtTime(0.2, now);
+                    gainNode.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'enemy_death') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.linearRampToValueAtTime(40, now + 0.2);
+                    gainNode.gain.setValueAtTime(0.25, now);
+                    gainNode.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === 'boss_death') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.exponentialRampToValueAtTime(20, now + 0.6);
+                    gainNode.gain.setValueAtTime(0.4, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                } else if (type === 'powerup') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.2);
+                    gainNode.gain.setValueAtTime(0.2, now);
+                    gainNode.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === 'damage') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(100, now);
+                    osc.frequency.linearRampToValueAtTime(40, now + 0.3);
+                    gainNode.gain.setValueAtTime(0.3, now);
+                    gainNode.gain.linearRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                }
+            } catch (e) {}
+        }
+
+        let gameState = 'MENU';
+        let currentStage = 1;
+        let score = 0;
+        let coins = 0;
+        let health = 100;
+        
+        let weaponType = 'normal';
+        let weaponTimer = 0;
+
+        let player = {
+            x: canvas.width / 2 - 25,
+            y: canvas.height - 140,
+            width: 50,
+            height: 50,
+            speed: 9
+        };
+
+        let bullets = [];
+        let enemies = [];
+        let gifts = [];
+
+        let enemiesSpawnedInStage = 0;
+        let enemiesToSpawnThisStage = 10;
+        let enemyKillCount = 0;
+        let stageType = 'normal';
+        let stageTransitioning = false;
+
+        let moveLeft = false;
+        let moveRight = false;
+
+        const btnLeft = document.getElementById('btn-left');
+        const btnRight = document.getElementById('btn-right');
+
+        btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); moveLeft = true; });
+        btnLeft.addEventListener('touchend', (e) => { e.preventDefault(); moveLeft = false; });
+        btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); moveRight = true; });
+        btnRight.addEventListener('touchend', (e) => { e.preventDefault(); moveRight = false; });
+        
+        document.getElementById('btn-fire').addEventListener('touchstart', (e) => { e.preventDefault(); fireWeapon(); });
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') moveLeft = true;
+            if (e.key === 'ArrowRight') moveRight = true;
+            if (e.key === ' ') fireWeapon();
+        });
+        window.addEventListener('keyup', e => {
+            if (e.key === 'ArrowLeft') moveLeft = false;
+            if (e.key === 'ArrowRight') moveRight = false;
+        });
+
+        function startGame() {
+            initAudio();
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('game-hud').style.display = 'flex';
+            document.getElementById('game-controls').style.display = 'flex';
+            currentStage = 1;
+            score = 0;
+            coins = 0;
+            health = 100;
+            weaponType = 'normal';
+            gameState = 'PLAYING';
+            initStage();
+            loop();
+        }
+
+        function initStage() {
+            enemies = [];
+            bullets = [];
+            gifts = [];
+            enemyKillCount = 0;
+            enemiesSpawnedInStage = 0;
+            stageTransitioning = false;
+
+            if (currentStage === 100) {
+                stageType = 'final_boss';
+                enemiesToSpawnThisStage = 1;
+            } else if (currentStage % 10 === 0) {
+                stageType = 'boss';
+                enemiesToSpawnThisStage = 1;
+            } else if (currentStage % 5 === 0) {
+                stageType = 'miniboss';
+                enemiesToSpawnThisStage = 2;
+            } else {
+                stageType = 'normal';
+                enemiesToSpawnThisStage = 8 + Math.floor(currentStage * 0.5);
+            }
+
+            let bannerText = `Stage ${currentStage}/100`;
+            if (stageType === 'miniboss') bannerText += ' - MINI-BOSS BATTLE!';
+            if (stageType === 'boss') bannerText += ' - BOSS TIER!';
+            if (stageType === 'final_boss') bannerText += ' - ULTIMATE COMMANDER!';
+
+            showStageBanner(bannerText);
+        }
+
+        function showStageBanner(text) {
+            const banner = document.getElementById('stage-banner');
+            banner.innerText = text;
+            banner.style.display = 'block';
+            setTimeout(() => {
+                banner.style.display = 'none';
+            }, 2000);
+        }
+
+        function fireWeapon() {
+            if (gameState !== 'PLAYING') return;
+            playSound('shoot');
+
+            if (weaponType === 'laser') {
+                bullets.push({ x: player.x + player.width / 2 - 2, y: player.y, width: 4, height: 26, speed: 20, color: '#ef4444', damage: 1 });
+            } else if (weaponType === 'shotgun') {
+                bullets.push({ x: player.x + 5, y: player.y, width: 6, height: 16, speed: 15, dx: -2, color: '#fbbf24', damage: 1 });
+                bullets.push({ x: player.x + 22, y: player.y, width: 6, height: 16, speed: 17, dx: 0, color: '#fbbf24', damage: 1 });
+                bullets.push({ x: player.x + 40, y: player.y, width: 6, height: 16, speed: 15, dx: 2, color: '#fbbf24', damage: 1 });
+            } else if (weaponType === 'lightning') {
+                bullets.push({ x: player.x + 20, y: player.y, width: 10, height: 25, speed: 18, dx: 0, color: '#00f2fe', damage: 2 });
+                bullets.push({ x: player.x - 5, y: player.y + 10, width: 8, height: 20, speed: 18, dx: -1, color: '#00f2fe', damage: 2 });
+                bullets.push({ x: player.x + 45, y: player.y + 10, width: 8, height: 20, speed: 18, dx: 1, color: '#00f2fe', damage: 2 });
+            } else if (weaponType === 'plasma') {
+                bullets.push({ x: player.x + player.width / 2 - 8, y: player.y, width: 16, height: 22, speed: 14, dx: 0, color: '#a855f7', damage: 4 });
+            } else {
+                bullets.push({ x: player.x + player.width / 2 - 4, y: player.y, width: 8, height: 18, speed: 16, dx: 0, color: '#fbbf24', damage: 1 });
+            }
+        }
+
+        function spawnManager() {
+            if (stageTransitioning) return;
+
+            if (stageType === 'final_boss' || stageType === 'boss') {
+                if (enemies.length === 0 && enemiesSpawnedInStage === 0) {
+                    enemiesSpawnedInStage = 1;
+                    let bossHp = currentStage === 100 ? 500 : 150 + currentStage * 5;
+                    enemies.push({
+                        x: canvas.width / 2 - 65,
+                        y: -130,
+                        width: 130,
+                        height: 130,
+                        speed: 1.0,
+                        hp: bossHp,
+                        maxHp: bossHp,
+                        isBoss: true
+                    });
+                }
+                return;
+            }
+
+            if (stageType === 'miniboss') {
+                if (enemiesSpawnedInStage < 2 && enemies.length < 2) {
+                    enemiesSpawnedInStage++;
+                    let miniHp = 50 + currentStage * 2;
+                    enemies.push({
+                        x: enemiesSpawnedInStage === 1 ? 40 : canvas.width - 120,
+                        y: -80,
+                        width: 80,
+                        height: 80,
+                        speed: 1.3,
+                        hp: miniHp,
+                        maxHp: miniHp,
+                        isMiniBoss: true
+                    });
+                }
+                return;
+            }
+
+            if (enemiesSpawnedInStage < enemiesToSpawnThisStage && Math.random() < 0.08) {
+                enemiesSpawnedInStage++;
+                const isStrong = currentStage > 10 && Math.random() < 0.2;
+                let enemyHp = isStrong ? Math.min(1 + Math.floor(currentStage / 20), 5) : 1;
+                enemies.push({
+                    x: Math.random() * (canvas.width - 45),
+                    y: -50,
+                    width: isStrong ? 46 : 40,
+                    height: isStrong ? 46 : 40,
+                    speed: 1.8 + Math.random() * 1.2,
+                    hp: enemyHp,
+                    maxHp: enemyHp,
+                    isBoss: false
+                });
+            }
+        }
+
+        function update() {
+            if (gameState !== 'PLAYING') return;
+
+            if (moveLeft && player.x > 0) player.x -= player.speed;
+            if (moveRight && player.x < canvas.width - player.width) player.x += player.speed;
+
+            if (weaponType !== 'normal') {
+                weaponTimer--;
+                if (weaponTimer <= 0) weaponType = 'normal';
+            }
+
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                bullets[i].y -= bullets[i].speed;
+                if (bullets[i].dx) bullets[i].x += bullets[i].dx;
+
+                if (bullets[i].y < 0 || bullets[i].x < 0 || bullets[i].x > canvas.width) {
+                    bullets.splice(i, 1);
+                }
+            }
+
+            for (let i = gifts.length - 1; i >= 0; i--) {
+                gifts[i].y += 3;
+                if (
+                    player.x < gifts[i].x + gifts[i].width &&
+                    player.x + player.width > gifts[i].x &&
+                    player.y < gifts[i].y + gifts[i].height &&
+                    player.y + player.height > gifts[i].y
+                ) {
+                    playSound('powerup');
+                    if (gifts[i].type === 'laser') {
+                        weaponType = 'laser';
+                        weaponTimer = 300;
+                    } else if (gifts[i].type === 'shotgun') {
+                        weaponType = 'shotgun';
+                        weaponTimer = 300;
+                    } else if (gifts[i].type === 'lightning') {
+                        weaponType = 'lightning';
+                        weaponTimer = 350;
+                    } else if (gifts[i].type === 'plasma') {
+                        weaponType = 'plasma';
+                        weaponTimer = 250;
+                    } else if (gifts[i].type === 'coin') {
+                        coins += 50;
+                    } else if (gifts[i].type === 'health') {
+                        health = Math.min(100, health + 25);
+                    }
+                    gifts.splice(i, 1);
+                    continue;
+                }
+                if (gifts[i].y > canvas.height) gifts.splice(i, 1);
+            }
+
+            spawnManager();
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                let en = enemies[i];
+                en.y += en.speed;
+
+                if (en.y > canvas.height) {
+                    enemies.splice(i, 1);
+                    playSound('damage');
+                    health -= en.isBoss ? 45 : (en.isMiniBoss ? 25 : 10);
+                    if (health <= 0) {
+                        health = 0;
+                        triggerGameOver(false);
+                    }
+
+                    // بررسی پایان مرحله حتی با رد شدن دشمنان در حالت عادی
+                    checkStageCompletionCondition();
+                    continue;
+                }
+
+                for (let j = bullets.length - 1; j >= 0; j--) {
+                    let b = bullets[j];
+                    if (
+                        b &&
+                        b.x < en.x + en.width &&
+                        b.x + b.width > en.x &&
+                        b.y < en.y + en.height &&
+                        b.y + b.height > en.y
+                    ) {
+                        en.hp -= b.damage || 1;
+                        bullets.splice(j, 1);
+                        playSound('hit');
+
+                        if (en.hp <= 0) {
+                            if (en.isBoss) {
+                                playSound('boss_death');
+                            } else {
+                                playSound('enemy_death');
+                            }
+
+                            score += en.isBoss ? 2500 : (en.isMiniBoss ? 800 : 100);
+                            coins += en.isBoss ? 1000 : (en.isMiniBoss ? 300 : 10);
+
+                            if (Math.random() < 0.3 || en.isBoss || en.isMiniBoss) {
+                                const rewardTypes = ['laser', 'shotgun', 'lightning', 'plasma', 'coin', 'health'];
+                                const chosenType = rewardTypes[Math.floor(Math.random() * rewardTypes.length)];
+                                gifts.push({
+                                    x: en.x,
+                                    y: en.y,
+                                    width: 32,
+                                    height: 32,
+                                    type: chosenType
+                                });
+                            }
+
+                            enemies.splice(i, 1);
+                            enemyKillCount++;
+
+                            checkStageCompletionCondition();
+                        }
+                        break;
+                    }
+                }
+            }
+
+            let weaponNames = { 'normal': '🔫 Normal', 'laser': '🔴 Laser', 'shotgun': '🟡 Shotgun', 'lightning': '⚡ Lightning', 'plasma': '🟣 Plasma' };
+            document.getElementById('stage-info').innerText = `Stage: ${currentStage}/100`;
+            document.getElementById('weapon-info').innerText = weaponNames[weaponType];
+            document.getElementById('score-info').innerText = `🪙 ${coins}`;
+            document.getElementById('health-info').innerText = `❤️ ${health}%`;
+        }
+
+        function checkStageCompletionCondition() {
+            if (stageTransitioning) return;
+
+            let stageCompleted = false;
+
+            if (stageType === 'normal') {
+                if (enemiesSpawnedInStage >= enemiesToSpawnThisStage && enemies.length === 0) {
+                    stageCompleted = true;
+                }
+            } else if (stageType === 'miniboss') {
+                if (enemiesSpawnedInStage >= 2 && enemies.length === 0) {
+                    stageCompleted = true;
+                }
+            } else if (stageType === 'boss' || stageType === 'final_boss') {
+                if (enemiesSpawnedInStage >= 1 && enemies.length === 0) {
+                    stageCompleted = true;
+                }
+            }
+
+            if (stageCompleted) {
+                stageTransitioning = true;
+                setTimeout(() => {
+                    triggerStageComplete();
+                }, 400);
+            }
+        }
+
+        function triggerStageComplete() {
+            if (currentStage >= 100) {
+                triggerGameOver(true);
+            } else {
+                currentStage++;
+                initStage();
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.03)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            gifts.forEach(g => {
+                let colorMap = { 'laser': '#ef4444', 'shotgun': '#fbbf24', 'lightning': '#00f2fe', 'plasma': '#a855f7', 'coin': '#f59e0b', 'health': '#10b981' };
+                ctx.fillStyle = colorMap[g.type] || '#fff';
+                ctx.beginPath();
+                ctx.roundRect(g.x, g.y, g.width, g.height, 8);
+                ctx.fill();
+                ctx.fillStyle = '#000';
+                ctx.font = '13px sans-serif';
+                let iconMap = { 'laser': '🔴', 'shotgun': '💥', 'lightning': '⚡', 'plasma': '🟣', 'coin': '🪙', 'health': '❤️' };
+                ctx.fillText(iconMap[g.type] || '🎁', g.x + 6, g.y + 22);
+            });
+
+            let playerColorMap = { 'normal': '#10b981', 'laser': '#ef4444', 'shotgun': '#f59e0b', 'lightning': '#00f2fe', 'plasma': '#a855f7' };
+            ctx.fillStyle = playerColorMap[weaponType] || '#10b981';
+            ctx.beginPath();
+            ctx.roundRect(player.x, player.y, player.width, player.height, 10);
+            ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(player.x + 18, player.y + 12, 14, 20);
+
+            bullets.forEach(b => {
+                ctx.fillStyle = b.color;
+                ctx.shadowColor = b.color;
+                ctx.shadowBlur = 10;
+                ctx.fillRect(b.x, b.y, b.width, b.height);
+                ctx.shadowBlur = 0;
+            });
+
+            enemies.forEach(en => {
+                if (en.isBoss) {
+                    ctx.fillStyle = currentStage === 100 ? '#450a0a' : '#7f1d1d';
+                    ctx.beginPath();
+                    ctx.roundRect(en.x, en.y, en.width, en.height, 16);
+                    ctx.fill();
+                    ctx.strokeStyle = currentStage === 100 ? '#f87171' : '#ef4444';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fillRect(en.x + 22, en.y + 35, 22, 16);
+                    ctx.fillRect(en.x + 86, en.y + 35, 22, 16);
+
+                    ctx.fillStyle = '#222';
+                    ctx.fillRect(en.x, en.y - 18, en.width, 10);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(en.x, en.y - 18, en.width * (en.hp / en.maxHp), 10);
+                } else if (en.isMiniBoss) {
+                    ctx.fillStyle = '#7c2d12';
+                    ctx.beginPath();
+                    ctx.roundRect(en.x, en.y, en.width, en.height, 12);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ea580c';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#222';
+                    ctx.fillRect(en.x, en.y - 15, en.width, 8);
+                    ctx.fillStyle = '#ea580c';
+                    ctx.fillRect(en.x, en.y - 15, en.width * (en.hp / en.maxHp), 8);
+                } else {
+                    ctx.fillStyle = en.maxHp > 1 ? '#dc2626' : '#b91c1c';
+                    ctx.beginPath();
+                    ctx.roundRect(en.x, en.y, en.width, en.height, 6);
+                    ctx.fill();
+                    ctx.fillStyle = '#f87171';
+                    ctx.fillRect(en.x + 8, en.y + 10, en.width - 16, 8);
+                }
+            });
+        }
+
+        function loop() {
+            if (gameState === 'PLAYING') {
+                update();
+                draw();
+                requestAnimationFrame(loop);
+            }
+        }
+
+        function triggerGameOver(isWin) {
+            gameState = 'GAMEOVER';
+            document.getElementById('game-hud').style.display = 'none';
+            document.getElementById('game-controls').style.display = 'none';
+            
+            const screen = document.getElementById('game-over-screen');
+            const title = document.getElementById('end-title');
+            const stats = document.getElementById('end-stats');
+
+            if (isWin) {
+                title.innerText = 'VICTORY!';
+                title.style.color = '#10b981';
+                stats.innerText = `You conquered all 100 stages!\nFinal Score: ${score} | Coins: ${coins}`;
+            } else {
+                title.innerText = 'MISSION FAILED';
+                title.style.color = '#ef4444';
+                stats.innerText = `Stage Reached: ${currentStage}/100\nTotal Score: ${score}`;
+            }
+            screen.style.display = 'flex';
+        }
+
+        function restartGame() {
+            document.getElementById('game-over-screen').style.display = 'none';
+            startGame();
+        }
+    </script>
+</body>
+</html>
