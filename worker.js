@@ -1,5 +1,3 @@
-import { waitUntil } from "cloudflare:workers";
-
 const RATE_LIMIT = 30;
 const RATE_WINDOW_MS = 60_000;
 const RATE_BAN_TTL_SECONDS = 24 * 60 * 60;
@@ -197,7 +195,6 @@ async function sendRubika(env, message, inlineKeypad = null) {
   }
 }
 
-// ✅ Inline Keypad builder
 function buildInlineMenu() {
   return {
     rows: [
@@ -228,8 +225,8 @@ function buildInlineMenu() {
   };
 }
 
-// ✅ Rubika Webhook Handler
-async function handleRubikaWebhook(request, env) {
+// ✅ Rubika Webhook Handler (ReceiveUpdate)
+async function handleRubikaWebhook(request, env, ctx) {
   try {
     const body = await bodyJSON(request);
     const message = body?.new_message;
@@ -243,13 +240,13 @@ async function handleRubikaWebhook(request, env) {
       return json({ ok: true });
     }
 
-    // ✅ پردازش و ارسال پیام رو به waitUntil بسپار
     const work = (async () => {
       const reply = await processRubikaCommand(env, text, buttonId);
       if (reply) await sendRubika(env, reply);
     })();
 
-    waitUntil(work);
+    // ✅ استفاده از ctx.waitUntil
+    ctx.waitUntil(work);
 
     return json({ ok: true });
   } catch (e) {
@@ -258,8 +255,33 @@ async function handleRubikaWebhook(request, env) {
   }
 }
 
+// ✅ [NEW] Rubika Inline Message Webhook (برای کلیک روی دکمه‌های Inline)
+async function handleRubikaInlineWebhook(request, env, ctx) {
+  try {
+    const body = await bodyJSON(request);
+    const chatId = body?.chat_id;
+    const buttonId = body?.aux_data?.button_id || body?.button_id || body?.aux?.button_id || null;
+
+    if (chatId !== env.RUBIKA_CHAT_ID && chatId !== RUBIKA_CHAT_ID) {
+      return json({ ok: true });
+    }
+
+    if (buttonId) {
+      const work = (async () => {
+        const reply = await processRubikaCommand(env, "", buttonId);
+        if (reply) await sendRubika(env, reply);
+      })();
+      ctx.waitUntil(work);
+    }
+
+    return json({ ok: true });
+  } catch (e) {
+    console.error("Rubika inline webhook error:", e);
+    return json({ ok: true });
+  }
+}
+
 async function processRubikaCommand(env, text, buttonId = null) {
-  // ✅ اگه button_id بود، ازش استفاده کن
   if (buttonId) {
     if (buttonId === "stats") return processRubikaCommand(env, "/stats");
     if (buttonId === "health") return processRubikaCommand(env, "/health");
@@ -275,9 +297,8 @@ async function processRubikaCommand(env, text, buttonId = null) {
   const args = parts.slice(1);
 
   if (cmd === "help" || cmd === "start") {
-    // ✅ ارسال منو با inline keypad
     await sendRubika(env, `🛡️ <b>Security Bot Commands</b>\n\n📊 <b>Stats:</b>\n/stats — Full stats\n/health — System health\n/blocked — Blocked IPs\n/whitelist — Whitelisted IPs\n/countries — Blocked countries\n\n🚫 <b>IP:</b>\n/block &lt;ip&gt;\n/unblock &lt;ip&gt;\n/allow &lt;ip&gt;\n/remove &lt;ip&gt;\n\n🌍 <b>Country:</b>\n/blockcountry &lt;code&gt;\n/unblockcountry &lt;code&gt;\n\n🚨 <b>Lockdown:</b>\n/lockdown on\n/lockdown off\n\n🔥 <b>Rules:</b>\n/rules\n/addrule &lt;path&gt; &lt;action&gt;\n/delrule &lt;id&gt;`, buildInlineMenu());
-    return null; // پیام رو خودمون فرستادیم
+    return null;
   }
 
   if (cmd === "stats") {
@@ -933,7 +954,7 @@ async function handleSecurityAPI(request, env, url, ip, country, path) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url), ip = getIP(request), country = getCountry(request), path = url.pathname;
 
     if (isTrustedBot(request, ip)) {
@@ -947,9 +968,12 @@ export default {
       return handleOtaLatest(request, env);
     }
 
-    // ✅ Rubika webhook
+    // ✅ Rubika webhooks
     if (path === "/api/rubika/webhook" && request.method === "POST") {
-      return handleRubikaWebhook(request, env);
+      return handleRubikaWebhook(request, env, ctx);
+    }
+    if (path === "/api/rubika/inline" && request.method === "POST") {
+      return handleRubikaInlineWebhook(request, env, ctx);
     }
 
     if (path === "/security" && request.method === "GET") {
