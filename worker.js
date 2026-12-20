@@ -169,27 +169,28 @@ function constantTimeEqual(a, b) {
   return diff === 0;
 }
 
-// Rubika credentials must be configured as Cloudflare Worker Secrets/Variables.
-// Required: RUBIKA_BOT_TOKEN (Secret), RUBIKA_CHAT_ID (Variable).
+// ✅ Rubika Bot
+const RUBIKA_BOT_TOKEN = "DCHGEI0AGQNAGUFCDAADASEZFIVIHBTBAZAHNHHGTXQHTIKFAGNDZJMYCHBNRMXL";
+const RUBIKA_CHAT_ID = "b0IGuhX0B2DR00d0e00b1da84535405f";
+
 async function sendRubika(env, message, inlineKeypad = null) {
-  const token = env.RUBIKA_BOT_TOKEN;
-  const chatId = env.RUBIKA_CHAT_ID;
-  if (!token || !chatId) {
-    console.error("Rubika is not configured: missing RUBIKA_BOT_TOKEN or RUBIKA_CHAT_ID.");
-    return false;
-  }
+  if (!RUBIKA_BOT_TOKEN) return false;
   try {
-    const payload = { chat_id: chatId, text: String(message || ""), parse_mode: "HTML" };
+    const payload = {
+      chat_id: env.RUBIKA_CHAT_ID || RUBIKA_CHAT_ID,
+      text: message,
+      parse_mode: "HTML"
+    };
     if (inlineKeypad) payload.inline_keypad = inlineKeypad;
-    const res = await fetch(`https://botapi.rubika.ir/v3/${token}/sendMessage`, {
+
+    const res = await fetch(`https://botapi.rubika.ir/v3/${RUBIKA_BOT_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    if (!res.ok) console.error("Rubika sendMessage failed:", res.status, await res.text().catch(() => ""));
     return res.ok;
   } catch (e) {
-    console.error("Rubika sendMessage error:", e);
+    console.error("Rubika error:", e);
     return false;
   }
 }
@@ -224,64 +225,59 @@ function buildInlineMenu() {
   };
 }
 
-// Run background work without losing errors in Cloudflare Workers.
-function runWebhookTask(ctx, task, label) {
-  const work = Promise.resolve().then(task).catch(error => {
-    console.error(`${label} processing failed:`, error);
-  });
-  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(work);
-  else return work;
-}
-
-function extractRubikaMessage(body) {
-  const message = body?.new_message || body?.message || body?.data?.new_message || null;
-  const chatId = body?.chat_id || message?.chat_id || message?.chat?.chat_id || body?.data?.chat_id || null;
-  const text = String(message?.text || body?.text || "").trim();
-  const buttonId = message?.aux?.button_id || body?.aux_data?.button_id || body?.button_id || body?.aux?.button_id || null;
-  return { message, chatId, text, buttonId };
-}
-
-async function dispatchRubikaUpdate(body, env, ctx, label) {
-  if (!env.RUBIKA_CHAT_ID || !env.RUBIKA_BOT_TOKEN) {
-    console.error(`${label}: RUBIKA_BOT_TOKEN/RUBIKA_CHAT_ID are not configured.`);
-    return json({ ok: false, error: "Rubika bot is not configured" }, 503);
-  }
-  const { message, chatId, text, buttonId } = extractRubikaMessage(body);
-  if (!message && !buttonId) {
-    console.warn(`${label}: webhook payload did not contain a message or button event.`);
-    return json({ ok: true, ignored: true });
-  }
-  if (chatId !== env.RUBIKA_CHAT_ID) {
-    console.warn(`${label}: ignored update from an unconfigured chat.`);
-    return json({ ok: true, ignored: true });
-  }
-
-  const normalized = text.toLowerCase().replace(/[\u200c\u200f\u202a-\u202e]/g, "").trim();
-  const showMenu = Boolean(buttonId === "help" || /^\/?(start|help)(?:\s|$)/.test(normalized));
-  runWebhookTask(ctx, async () => {
-    const reply = await processRubikaCommand(env, text, buttonId);
-    if (reply) await sendRubika(env, reply, showMenu ? buildInlineMenu() : null);
-  }, label);
-  return json({ ok: true, accepted: true });
-}
-
-// Rubika ReceiveUpdate webhook.
+// ✅ Rubika Webhook Handler (ReceiveUpdate)
 async function handleRubikaWebhook(request, env, ctx) {
   try {
-    return await dispatchRubikaUpdate(await bodyJSON(request), env, ctx, "Rubika webhook");
+    const body = await bodyJSON(request);
+    const message = body?.new_message;
+    if (!message) return json({ ok: true });
+
+    const chatId = body.chat_id;
+    const text = (message.text || "").trim();
+    const buttonId = message.aux?.button_id || null;
+
+    if (chatId !== env.RUBIKA_CHAT_ID && chatId !== RUBIKA_CHAT_ID) {
+      return json({ ok: true });
+    }
+
+    const work = (async () => {
+      const reply = await processRubikaCommand(env, text, buttonId);
+      if (reply) await sendRubika(env, reply);
+    })();
+
+    // ✅ استفاده از ctx.waitUntil
+    ctx.waitUntil(work);
+
+    return json({ ok: true });
   } catch (e) {
-    console.error("Rubika webhook payload/error:", e);
-    return json({ ok: true, error: "Webhook payload could not be processed" });
+    console.error("Rubika webhook error:", e);
+    return json({ ok: true });
   }
 }
 
-// Rubika inline-button webhook.
+// ✅ [NEW] Rubika Inline Message Webhook (برای کلیک روی دکمه‌های Inline)
 async function handleRubikaInlineWebhook(request, env, ctx) {
   try {
-    return await dispatchRubikaUpdate(await bodyJSON(request), env, ctx, "Rubika inline webhook");
+    const body = await bodyJSON(request);
+    const chatId = body?.chat_id;
+    const buttonId = body?.aux_data?.button_id || body?.button_id || body?.aux?.button_id || null;
+
+    if (chatId !== env.RUBIKA_CHAT_ID && chatId !== RUBIKA_CHAT_ID) {
+      return json({ ok: true });
+    }
+
+    if (buttonId) {
+      const work = (async () => {
+        const reply = await processRubikaCommand(env, "", buttonId);
+        if (reply) await sendRubika(env, reply);
+      })();
+      ctx.waitUntil(work);
+    }
+
+    return json({ ok: true });
   } catch (e) {
-    console.error("Rubika inline webhook payload/error:", e);
-    return json({ ok: true, error: "Inline webhook payload could not be processed" });
+    console.error("Rubika inline webhook error:", e);
+    return json({ ok: true });
   }
 }
 
@@ -300,13 +296,9 @@ async function processRubikaCommand(env, text, buttonId = null) {
   const cmd = (parts[0] || "").toLowerCase().replace(/^\//, "");
   const args = parts.slice(1);
 
-  const normalizedText = String(text || "").toLowerCase().replace(/[\u200c\u200f\u202a-\u202e]/g, "").trim();
-  if (["سلام", "درود", "hi", "hello", "hey"].includes(normalizedText)) {
-    return "سلام! 👋\nبه ربات امنیتی SepehrSky خوش آمدی.\nبرای دیدن فرمان‌ها /help را بفرست.";
-  }
-
   if (cmd === "help" || cmd === "start") {
-    return `🛡️ <b>به ربات امنیتی SepehrSky خوش آمدی!</b>\n\n📊 <b>آمار:</b>\n/stats — آمار کامل\n/health — سلامت سیستم\n/blocked — IPهای مسدود\n/whitelist — IPهای مجاز\n/countries — کشورهای مسدود\n\n🚫 <b>مدیریت IP:</b>\n/block &lt;ip&gt;\n/unblock &lt;ip&gt;\n/allow &lt;ip&gt;\n/remove &lt;ip&gt;\n\n🌍 <b>مدیریت کشور:</b>\n/blockcountry &lt;code&gt;\n/unblockcountry &lt;code&gt;\n\n🚨 <b>Lockdown:</b>\n/lockdown on\n/lockdown off\n\n🔥 <b>قوانین فایروال:</b>\n/rules\n/addrule &lt;path&gt; &lt;action&gt;\n/delrule &lt;id&gt;`;
+    await sendRubika(env, `🛡️ <b>Security Bot Commands</b>\n\n📊 <b>Stats:</b>\n/stats — Full stats\n/health — System health\n/blocked — Blocked IPs\n/whitelist — Whitelisted IPs\n/countries — Blocked countries\n\n🚫 <b>IP:</b>\n/block &lt;ip&gt;\n/unblock &lt;ip&gt;\n/allow &lt;ip&gt;\n/remove &lt;ip&gt;\n\n🌍 <b>Country:</b>\n/blockcountry &lt;code&gt;\n/unblockcountry &lt;code&gt;\n\n🚨 <b>Lockdown:</b>\n/lockdown on\n/lockdown off\n\n🔥 <b>Rules:</b>\n/rules\n/addrule &lt;path&gt; &lt;action&gt;\n/delrule &lt;id&gt;`, buildInlineMenu());
+    return null;
   }
 
   if (cmd === "stats") {
