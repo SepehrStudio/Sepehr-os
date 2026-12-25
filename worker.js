@@ -111,6 +111,60 @@ function isTrustedBot(request, ip) {
   return true;
 }
 
+// ============================================================
+// ✅ NEW: Branded Error Page (exact screenshot design)
+// ============================================================
+function renderErrorPage(status, codeText, description) {
+  return new Response(`<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Error ${status} (Forbidden)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #ffffff;
+    color: #111111;
+    font-family: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    padding: 28px 22px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .brand {
+    color: #1da1f2;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+    margin-bottom: 34px;
+  }
+  .code-line {
+    font-size: 17px;
+    margin-bottom: 26px;
+    color: #111111;
+  }
+  .code-line strong { font-weight: 700; }
+  .description {
+    font-size: 17px;
+    color: #111111;
+    max-width: 520px;
+  }
+</style>
+</head>
+<body>
+  <div class="brand">Sepehrstudio</div>
+  <div class="code-line"><strong>${status}.</strong> ${codeText}</div>
+  <div class="description">${description}</div>
+</body>
+</html>`, {
+    status,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store"
+    }
+  });
+}
+
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -225,7 +279,6 @@ function buildInlineMenu() {
   };
 }
 
-// ✅ Rubika Webhook Handler (ReceiveUpdate)
 async function handleRubikaWebhook(request, env, ctx) {
   try {
     const body = await bodyJSON(request);
@@ -245,7 +298,6 @@ async function handleRubikaWebhook(request, env, ctx) {
       if (reply) await sendRubika(env, reply);
     })();
 
-    // ✅ استفاده از ctx.waitUntil
     ctx.waitUntil(work);
 
     return json({ ok: true });
@@ -255,7 +307,6 @@ async function handleRubikaWebhook(request, env, ctx) {
   }
 }
 
-// ✅ [NEW] Rubika Inline Message Webhook (برای کلیک روی دکمه‌های Inline)
 async function handleRubikaInlineWebhook(request, env, ctx) {
   try {
     const body = await bodyJSON(request);
@@ -985,14 +1036,28 @@ export default {
     }
     if (path.startsWith("/api/security/")) return handleSecurityAPI(request, env, url, ip, country, path);
     try {
-      if (await readLockdown(env)) return new Response("Emergency lockdown active.", { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } });
+      if (await readLockdown(env)) {
+        return renderErrorPage(
+          503,
+          "lockdown is active",
+          "The service is temporarily unavailable due to emergency lockdown. Please try again later."
+        );
+      }
       if (await isBlocked(env, ip)) {
         await saveEvent(env, { ip, country, path, method: request.method, status: "BLOCKED_IP" });
-        return new Response("Access denied.", { status: 403 });
+        return renderErrorPage(
+          403,
+          "access denied",
+          "Your client does not have permission to get URL / from this server."
+        );
       }
       if (await isCountryBlocked(env, country)) {
         await saveEvent(env, { ip, country, path, method: request.method, status: "COUNTRY_BLOCKED", suspicious: true });
-        return new Response("Region not available.", { status: 403, headers: { "cache-control": "no-store" } });
+        return renderErrorPage(
+          403,
+          "this country is not available",
+          "Your client does not have permission to get URL / from this server."
+        );
       }
       const whitelisted = await isWhitelisted(env, ip);
       if (!whitelisted) {
@@ -1001,16 +1066,22 @@ export default {
           if (ip !== "unknown" && env.SECURITY_KV) await blockIP(env, ip, RATE_BAN_TTL_SECONDS);
           await suspiciousEvent(env, { ip, country, path, method: request.method, status: "RATE_LIMITED_24H" });
           await sendRubika(env, `⚡ <b>Rate Limit Exceeded</b>\n\nIP: <code>${ip}</code>\nCountry: ${country || "XX"}\nPath: <code>${path}</code>\nBlocked for 24h\nTime: ${new Date().toISOString()}`);
-          return new Response("Too many requests. IP blocked for 24 hours.", {
-            status: 429, headers: { "retry-after": String(RATE_BAN_TTL_SECONDS) }
-          });
+          return renderErrorPage(
+            429,
+            "too many requests",
+            "You have exceeded the request limit. IP is blocked for 24 hours."
+          );
         }
       }
       const rules = await readRules(env);
       const matchingRule = rules.find(rule => normalizePath(path).includes(normalizePath(rule.path)));
       if (!whitelisted && (isSuspicious(path) || matchingRule?.action === "block")) {
         await suspiciousEvent(env, { ip, country, path, method: request.method, status: "SUSPICIOUS", honeypot: isSuspicious(path) });
-        return new Response("Request blocked.", { status: 403 });
+        return renderErrorPage(
+          403,
+          "request blocked",
+          "Your client does not have permission to get URL / from this server."
+        );
       }
       if (matchingRule?.action === "monitor") await saveEvent(env, { ip, country, path, method: request.method, status: "CUSTOM_RULE_MONITOR" });
       if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") return new Response("ASSETS binding is not configured.", { status: 503 });
@@ -1018,7 +1089,11 @@ export default {
       await saveEvent(env, { ip, country, path, method: request.method, status: `OK_${response.status}`, ua: request.headers.get("user-agent") || "", network: getNetwork(request) });
       return response;
     } catch (error) {
-      return new Response("Service temporarily unavailable.", { status: 503, headers: { "cache-control": "no-store" } });
+      return renderErrorPage(
+        503,
+        "service unavailable",
+        "Service temporarily unavailable. Please try again later."
+      );
     }
   }
 };
