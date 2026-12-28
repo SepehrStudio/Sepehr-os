@@ -120,11 +120,6 @@ The project was created by **Sepehr**, a 12-year-old developer from Iran, who wa
 
 ### 🕶️ Stealth Verification
 - After token login, a **4-square pattern** is required:
-```
-
-TL × 6  →  BR × 2  →  BL × 7  →  TL × 5  →  TR × 3
-
-```
 - Wrong pattern → 5-second lockout
 - Pattern is stored in JavaScript (not configurable via UI)
 
